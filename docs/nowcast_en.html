@@ -799,7 +799,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='magBtn'){MAGLI
 document.addEventListener('DOMContentLoaded',magBtnSet);
 // ---- DXpeditions on the air (NG3K Announced DX Operations, written to ops.json by ja1bbe/dxpeditions; used with the kind permission of Bill Feidt, NG3K)
 var OPS_URL='https://ja1bbe.github.io/dxpeditions/ops.json',OPSD=null,OPS_P=null,OPS_FAIL=false,DXP_HITS=[],DXP_CYC={},DXP_W=0;
-var DXP_ON=(()=>{try{return localStorage.getItem('en.dxpOn')==='1'}catch(e){return false}})();
+var DXP_ON=(()=>{try{return localStorage.getItem('en.dxpOn')!=='0'}catch(e){return true}})();
 function loadOps(){if(!OPS_P)OPS_P=fetch(OPS_URL,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
   .then(d=>{OPSD=d;OPS_FAIL=false;dxpNoteSet();drawMap(LASTP);if(typeof glTTRender==='function')glTTRender();return d})
   .catch(e=>{OPSD=null;OPS_FAIL=true;dxpNoteSet();return null});return OPS_P}
@@ -1498,6 +1498,6 @@ loadLand();window.addEventListener('resize',()=>drawMap(LASTP));
 load();loadIono();setInterval(load,5*60e3);setInterval(loadIono,15*60e3);setInterval(()=>{dayNight();bandGuide(lastV);targetRender()},60e3);
 })();
 </script>
-<p style="text-align:center;color:#666;font-size:.72rem;margin:18px 0 8px">Version: 2026-11-28</p>
+<p style="text-align:center;color:#666;font-size:.72rem;margin:18px 0 8px">Version: 2026-11-29</p>
 </body>
 </html>
