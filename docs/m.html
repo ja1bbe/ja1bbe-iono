@@ -1429,17 +1429,19 @@ function renderGuide(g, now) {
 // ---- 狙い目（2026-12-02 追加。検証中）：物理の目安の時間帯を、その時刻に短経路・長経路がオーロラ帯にかかるかで分け、向きを添える
 function aimPlan(g, now) {
   if (!AUR) return '';
-  const sp = [], lp = [];
+  const sp = [], lp = [], lpd = [];
   for (let h = 0; h < 24; h++) { const d = new Date(now); d.setUTCHours(h, 30, 0, 0); let t = d.getTime(); if (t < now - 30 * 60e3) t += 864e5;
-    sp.push(pathStats(g.az, g.km, t).aur ?? 0); lp.push(pathStats((g.az + 180) % 360, 2 * Math.PI * EARTH - g.km, t).aur ?? 0); }
+    sp.push(pathStats(g.az, g.km, t).aur ?? 0); const L = pathStats((g.az + 180) % 360, 2 * Math.PI * EARTH - g.km, t); lp.push(L.aur ?? 0); lpd.push(L.dark); }
+  // 長経路がそのバンドの組に向く明るさか（ローバンドは大半が夜、ハイバンドは大半が昼、ミドルは昼と夜が混ざる）
+  const lpFit = (k, h) => k === 'low' ? lpd[h] >= 0.8 : k === 'high' ? lpd[h] <= 0.4 : lpd[h] > 0.2 && lpd[h] < 0.8;
   if (!sp.some(x => x >= 10)) return '';
-  const ph = gPhysics(g, now), T = { sp: w=>`短経路で：${w}`, lp: w=>`長経路も試す価値あり（短経路はオーロラ帯にかかる）：${w}`, sk: w=>`ずらした方位も試す価値あり（両方の経路がオーロラ帯にかかる）：${w}`, lowlp: w=>`長経路で（短経路はオーロラ帯にかかるか、夜になりません）：${w}` }, NM = { high: 'ハイバンド', mid: 'ミドル', low: 'ローバンド' }, out = [];
+  const ph = gPhysics(g, now), T = { sp: w=>`短経路で：${w}`, lp: w=>`長経路も試す価値あり（短経路はオーロラ帯にかかる）：${w}`, sk: w=>`短経路はオーロラ帯にかかり、長経路はかかるか明るさが合わないので、ずらした方位も試す価値あり：${w}`, lowlp: w=>`長経路で（短経路はオーロラ帯にかかるか、夜になりません）：${w}` }, NM = { high: 'ハイバンド', mid: 'ミドル', low: 'ローバンド' }, out = [];
   for (const k of ['high', 'mid', 'low']) {
     let hrs = ph[k].map((x, h) => x.v === 2 ? h : -1).filter(h => h >= 0);
     if (!hrs.length && k === 'high') hrs = ph.high.map((x, h) => x.v >= 1 ? h : -1).filter(h => h >= 0);
     if (k === 'low') hrs = hrs.filter(h => !ph.low[h].lp);
     if (!hrs.length) continue;
-    const a = hrs.filter(h => sp[h] < 10), b = hrs.filter(h => sp[h] >= 10 && lp[h] < 10), c = hrs.filter(h => sp[h] >= 10 && lp[h] >= 10);
+    const a = hrs.filter(h => sp[h] < 10), b = hrs.filter(h => sp[h] >= 10 && lp[h] < 10 && lpFit(k, h)), c = hrs.filter(h => sp[h] >= 10 && !(lp[h] < 10 && lpFit(k, h)));
     const ps = [a.length ? T.sp(gWindows(a)) : '', b.length ? T.lp(gWindows(b)) : '', c.length ? T.sk(gWindows(c)) : ''].filter(Boolean);
     out.push(ps.length === 1 ? `・${NM[k]}　${ps[0]}` : `・${NM[k]}<br>${ps.map(x => '　　' + x).join('<br>')}`);
   }
@@ -1450,7 +1452,7 @@ function aimPlan(g, now) {
 function aimNow(g, now) {
   if (!AUR) return '';
   const sp = pathStats(g.az, g.km, now), lp = pathStats((g.az + 180) % 360, 2 * Math.PI * EARTH - g.km, now);
-  return (sp.aur ?? 0) >= 10 && (lp.aur ?? 0) < 10 ? `<br><b style="color:#5fd0f0">→ いまは短経路がオーロラ帯にかかり、長経路はかかりません。長経路も試す価値あり。</b>` : '';
+  return (sp.aur ?? 0) >= 10 && (lp.aur ?? 0) < 10 ? `<br><b style="color:#5fd0f0">→ いまは短経路がオーロラ帯にかかり、長経路はかかりません。長経路も試す価値あり</b>（長経路は経路の ${Math.round(lp.dark * 100)}% が夜。ローバンドは夜、ハイバンドは昼の経路が向きます）` : '';
 }
 
 // ---- 概要：いまの見込み（お薦めのバンド・方位・グレイラインダクト・24時間でそろう時間帯）
