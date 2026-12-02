@@ -1,18 +1,48 @@
 {
- "updated": "2026-11-22",
+ "updated": "2026-12-03",
  "note": "JA1BBE: DXCC entities not yet confirmed on LoTW (Mixed). needed = not worked yet; worked = worked but not confirmed on LoTW.",
  "entities": [
   {
+   "name": "Afghanistan",
+   "status": "worked",
+   "bands": "20m"
+  },
+  {
+   "name": "Albania",
+   "status": "worked",
+   "bands": "20m 15m"
+  },
+  {
+   "name": "American Samoa",
+   "status": "worked",
+   "bands": "40m 30m 20m"
+  },
+  {
    "name": "Amsterdam & St. Paul Is.",
    "status": "needed"
+  },
+  {
+   "name": "Angola",
+   "status": "worked",
+   "bands": "40m 20m"
   },
   {
    "name": "Annobon Island",
    "status": "needed"
   },
   {
+   "name": "Armenia",
+   "status": "worked",
+   "bands": "17m 15m 10m"
+  },
+  {
    "name": "Ascension Island",
    "status": "needed"
+  },
+  {
+   "name": "Austral Islands",
+   "status": "worked",
+   "bands": "40m"
   },
   {
    "name": "Aves Island",
@@ -25,6 +55,16 @@
   {
    "name": "Baker & Howland Islands",
    "status": "needed"
+  },
+  {
+   "name": "Bangladesh",
+   "status": "worked",
+   "bands": "15m 12m"
+  },
+  {
+   "name": "Barbados",
+   "status": "worked",
+   "bands": "15m"
   },
   {
    "name": "Botswana",
@@ -43,8 +83,34 @@
    "status": "needed"
   },
   {
+   "name": "Cameroon",
+   "status": "worked",
+   "bands": "40m 20m 17m"
+  },
+  {
+   "name": "Central African Republic",
+   "status": "worked",
+   "bands": "40m 20m 15m"
+  },
+  {
+   "name": "Chad",
+   "status": "worked",
+   "bands": "20m"
+  },
+  {
+   "name": "Chesterfield Islands",
+   "status": "worked",
+   "bands": "20m 17m 15m"
+  },
+  {
    "name": "Christmas Island",
-   "status": "needed"
+   "status": "worked",
+   "bands": "20m 17m 15m 12m 10m"
+  },
+  {
+   "name": "Cocos (Keeling) Islands",
+   "status": "worked",
+   "bands": "15m"
   },
   {
    "name": "Cocos Island",
@@ -53,6 +119,16 @@
   {
    "name": "Comoros",
    "status": "needed"
+  },
+  {
+   "name": "Conway Reef",
+   "status": "worked",
+   "bands": "40m"
+  },
+  {
+   "name": "Cote d'Ivoire",
+   "status": "worked",
+   "bands": "20m"
   },
   {
    "name": "Crozet Island",
@@ -73,6 +149,16 @@
   {
    "name": "Dominica",
    "status": "needed"
+  },
+  {
+   "name": "Easter Island",
+   "status": "worked",
+   "bands": "10m"
+  },
+  {
+   "name": "Egypt",
+   "status": "worked",
+   "bands": "15m"
   },
   {
    "name": "El Salvador",
@@ -111,6 +197,11 @@
    "status": "needed"
   },
   {
+   "name": "Guadeloupe",
+   "status": "worked",
+   "bands": "15m"
+  },
+  {
    "name": "Guantanamo Bay",
    "status": "needed"
   },
@@ -127,12 +218,28 @@
    "status": "needed"
   },
   {
-   "name": "ITU HQ",
-   "status": "needed"
+   "name": "Honduras",
+   "status": "worked",
+   "bands": "20m"
+  },
+  {
+   "name": "Iraq",
+   "status": "worked",
+   "bands": "20m"
+  },
+  {
+   "name": "Jan Mayen",
+   "status": "worked",
+   "bands": "20m"
   },
   {
    "name": "Johnston Island",
    "status": "needed"
+  },
+  {
+   "name": "Jordan",
+   "status": "worked",
+   "bands": "20m"
   },
   {
    "name": "Juan Fernandez Islands",
@@ -199,12 +306,23 @@
    "status": "needed"
   },
   {
+   "name": "Minami Torishima",
+   "status": "worked",
+   "bands": "40m 15m"
+  },
+  {
    "name": "Monaco",
    "status": "needed"
   },
   {
    "name": "Montserrat",
-   "status": "needed"
+   "status": "worked",
+   "bands": "20m"
+  },
+  {
+   "name": "Mount Athos",
+   "status": "worked",
+   "bands": "40m"
   },
   {
    "name": "N.Z. Subantarctic Is.",
@@ -215,8 +333,18 @@
    "status": "needed"
   },
   {
+   "name": "Nicaragua",
+   "status": "worked",
+   "bands": "40m 20m"
+  },
+  {
    "name": "Niger",
    "status": "needed"
+  },
+  {
+   "name": "Nigeria",
+   "status": "worked",
+   "bands": "20m"
   },
   {
    "name": "Palestine",
@@ -243,8 +371,18 @@
    "status": "needed"
   },
   {
+   "name": "Republic of the Congo",
+   "status": "worked",
+   "bands": "30m 20m"
+  },
+  {
    "name": "Revillagigedo",
    "status": "needed"
+  },
+  {
+   "name": "Rotuma Island",
+   "status": "worked",
+   "bands": "40m 15m 10m"
   },
   {
    "name": "Saba & St. Eustatius",
@@ -261,6 +399,16 @@
   {
    "name": "San Felix & San Ambrosio",
    "status": "needed"
+  },
+  {
+   "name": "Sao Tome & Principe",
+   "status": "worked",
+   "bands": "40m 20m"
+  },
+  {
+   "name": "Senegal",
+   "status": "worked",
+   "bands": "40m 20m"
   },
   {
    "name": "Sierra Leone",
@@ -315,8 +463,18 @@
    "status": "needed"
   },
   {
+   "name": "Svalbard",
+   "status": "worked",
+   "bands": "40m 20m"
+  },
+  {
    "name": "Syria",
    "status": "needed"
+  },
+  {
+   "name": "Tajikistan",
+   "status": "worked",
+   "bands": "20m 15m"
   },
   {
    "name": "Togo",
@@ -335,12 +493,27 @@
    "status": "needed"
   },
   {
+   "name": "Tunisia",
+   "status": "worked",
+   "bands": "15m"
+  },
+  {
    "name": "Turkmenistan",
    "status": "needed"
   },
   {
    "name": "Turks & Caicos Islands",
    "status": "needed"
+  },
+  {
+   "name": "Tuvalu",
+   "status": "worked",
+   "bands": "40m 20m"
+  },
+  {
+   "name": "UK Base Areas on Cyprus",
+   "status": "worked",
+   "bands": "15m"
   },
   {
    "name": "Uganda",
@@ -353,186 +526,6 @@
   {
    "name": "Wake Island",
    "status": "needed"
-  },
-  {
-   "name": "Afghanistan",
-   "status": "worked",
-   "bands": "20m"
-  },
-  {
-   "name": "Albania",
-   "status": "worked",
-   "bands": "20m 15m"
-  },
-  {
-   "name": "American Samoa",
-   "status": "worked",
-   "bands": "40m 30m 20m"
-  },
-  {
-   "name": "Angola",
-   "status": "worked",
-   "bands": "40m"
-  },
-  {
-   "name": "Armenia",
-   "status": "worked",
-   "bands": "40m 17m 15m 10m"
-  },
-  {
-   "name": "Austral Islands",
-   "status": "worked",
-   "bands": "40m"
-  },
-  {
-   "name": "Bangladesh",
-   "status": "worked",
-   "bands": "40m 15m 12m"
-  },
-  {
-   "name": "Barbados",
-   "status": "worked",
-   "bands": "15m"
-  },
-  {
-   "name": "Cameroon",
-   "status": "worked",
-   "bands": "40m 20m 17m"
-  },
-  {
-   "name": "Central African Republic",
-   "status": "worked",
-   "bands": "40m 20m"
-  },
-  {
-   "name": "Chad",
-   "status": "worked",
-   "bands": "20m"
-  },
-  {
-   "name": "Chesterfield Islands",
-   "status": "worked",
-   "bands": "20m 17m 15m"
-  },
-  {
-   "name": "Cocos (Keeling) Islands",
-   "status": "worked",
-   "bands": "15m"
-  },
-  {
-   "name": "Conway Reef",
-   "status": "worked",
-   "bands": "40m"
-  },
-  {
-   "name": "Cote d'Ivoire",
-   "status": "worked",
-   "bands": "20m"
-  },
-  {
-   "name": "Easter Island",
-   "status": "worked",
-   "bands": "10m"
-  },
-  {
-   "name": "Egypt",
-   "status": "worked",
-   "bands": "15m"
-  },
-  {
-   "name": "Guadeloupe",
-   "status": "worked",
-   "bands": "15m"
-  },
-  {
-   "name": "Honduras",
-   "status": "worked",
-   "bands": "20m"
-  },
-  {
-   "name": "Iran",
-   "status": "worked",
-   "bands": "20m 17m"
-  },
-  {
-   "name": "Iraq",
-   "status": "worked",
-   "bands": "20m"
-  },
-  {
-   "name": "Jan Mayen",
-   "status": "worked",
-   "bands": "20m"
-  },
-  {
-   "name": "Jordan",
-   "status": "worked",
-   "bands": "20m"
-  },
-  {
-   "name": "Minami Torishima",
-   "status": "worked",
-   "bands": "40m 15m"
-  },
-  {
-   "name": "Mount Athos",
-   "status": "worked",
-   "bands": "40m"
-  },
-  {
-   "name": "Nicaragua",
-   "status": "worked",
-   "bands": "40m 20m"
-  },
-  {
-   "name": "Nigeria",
-   "status": "worked",
-   "bands": "20m"
-  },
-  {
-   "name": "Republic of the Congo",
-   "status": "worked",
-   "bands": "30m"
-  },
-  {
-   "name": "Rotuma Island",
-   "status": "worked",
-   "bands": "40m 15m 10m"
-  },
-  {
-   "name": "Sao Tome & Principe",
-   "status": "worked",
-   "bands": "40m 20m"
-  },
-  {
-   "name": "Senegal",
-   "status": "worked",
-   "bands": "40m 20m"
-  },
-  {
-   "name": "Svalbard",
-   "status": "worked",
-   "bands": "40m 20m"
-  },
-  {
-   "name": "Tajikistan",
-   "status": "worked",
-   "bands": "20m 15m"
-  },
-  {
-   "name": "Tunisia",
-   "status": "worked",
-   "bands": "15m"
-  },
-  {
-   "name": "Tuvalu",
-   "status": "worked",
-   "bands": "40m 20m"
-  },
-  {
-   "name": "UK Base Areas on Cyprus",
-   "status": "worked",
-   "bands": "15m"
   },
   {
    "name": "Western Sahara",
