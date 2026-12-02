@@ -89,7 +89,8 @@ h2{color:var(--gold);font-size:1.1rem;margin:26px 0 10px;font-weight:700}
 .card .v{font-family:var(--mono);font-size:1.7rem;font-weight:500;line-height:1.3}
 .card .v small{font-size:.8rem;color:var(--muted);margin-left:4px;font-family:var(--sans)}
 .card .s{font-size:.82rem}
-.stale .card{opacity:.55}
+.stale .card{opacity:.45;filter:grayscale(1)}
+.staleban{margin:0 0 8px;padding:6px 10px;border:1px dashed var(--line);border-radius:6px;color:var(--muted);font-size:.85rem}
 .stale .card .v::after{content:'（古い値）';font-size:.75rem;color:var(--muted);margin-left:6px;font-family:var(--sans)}
 .l1{border-top-color:var(--c1)}.l2{border-top-color:var(--c2)}.l3{border-top-color:var(--c3)}.l4{border-top-color:var(--c4)}.l5{border-top-color:var(--c5)}
 .t1{color:var(--c1)}.t2{color:var(--c2)}.t3{color:var(--c3)}.t4{color:var(--c4)}.t5{color:var(--c5)}
@@ -150,6 +151,7 @@ details.tier[open]>summary{margin-bottom:16px}
 .pk.rec .pb{color:var(--gold)}
 .pk .ps{font-size:.76rem;color:var(--muted)}
 .pk .pw{font-size:.72rem;color:#f08a4b}
+.pk .pgo{font-size:.72rem;color:var(--gold);margin-top:2px}
 .pk .pa{font-size:.76rem;font-weight:700;color:#5fd0f0}
 .rgl{border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .rghead,.rg>summary{display:grid;grid-template-columns:minmax(9rem,1.2fr) 6.5rem 2.6fr 6rem;gap:12px;align-items:center;padding:8px 12px}
@@ -268,6 +270,7 @@ h4.stp span{flex:none;white-space:nowrap;font-size:.75rem;font-weight:700;color:
 
 <section class="verdict pick" id="pick">
   <div class="lab">いまのお薦め（方面とバンド）<span class="kd kd-pre">予測</span><span class="kd kd-phy">物理</span><span style="color:#d64545;font-size:.9em;margin-left:6px">（検証中）</span></div>
+  <p class="fn" style="margin:0 0 4px;color:var(--ink)">札を押すと、その方面の経路・時間帯・向きを詳しく見られます。</p>
   <p class="swh">← 横にスライドして9方面を見る →</p>
   <div class="picks" id="pickList"><span class="fn">計算しています…</span></div>
   <p class="fn" style="margin:8px 0 0">金色の札は、日本の局がこの時刻の前後1時間に受信できた割合（直近28日間の記録）からの見込み（予測）、紫の破線の札は、記録が少ないときに経路の昼夜と SFI から選んだ物理の目安です。角度は短経路の方位。短経路がオーロラ帯にかかるときは、水色の「→ 長経路」「→ ずらした方位」で試す価値のある向きを添えます（検証中。地磁気が静かなときは出ません）。押すと、その方面を3段目「DXハンティング」の相手に入れます。</p>
@@ -311,10 +314,11 @@ h4.stp span{flex:none;white-space:nowrap;font-size:.75rem;font-weight:700;color:
   <div class="lab">交信したい相手までの経路（自局と相手を、それぞれグリッドロケータまたはコールサインで入力）</div>
   <div class="tgt-form">
     <label>自局 <input id="myGrid" value="PM95vq" maxlength="15" autocomplete="off" spellcheck="false" aria-label="自局のグリッドロケータまたはコールサイン" placeholder="PM95 / JA1BBE"></label>
-    <label>相手 <input id="dxIn" placeholder="ZF2AA / FK89" maxlength="15" autocomplete="off" spellcheck="false" aria-label="相手のコールサインまたはグリッドロケータ"></label>
+    <label>相手 <input id="dxIn" placeholder="VP2V / FK78" maxlength="15" autocomplete="off" spellcheck="false" aria-label="相手のコールサインまたはグリッドロケータ"></label>
     <button id="dxGo" type="button">経路を調べる</button>
     <button id="dxClr" class="sub" type="button">消す</button>
   </div>
+  <p class="fn" style="margin:2px 0 4px">相手はコールサインだけで大丈夫です（例：VP2V、3B8、W1AW）。グリッドロケータ（例：FK78）でも入れられます。迷ったら、1段目「いまのお薦め」の札を押すと、その方面が入ります。</p>
   <p class="fn" id="stInfo"></p>
   <p class="fn" id="ndNote" style="display:none"></p>
   <p class="fn" id="exNote" style="display:none;color:var(--gold)"></p>
@@ -348,6 +352,7 @@ h4.stp span{flex:none;white-space:nowrap;font-size:.75rem;font-weight:700;color:
 <p class="fn">予報はNOAA宇宙天気予報センターによるもので、主にCME（コロナ質量放出）の到来予想や、約27日周期で繰り返す高速太陽風にもとづきます。CMEの到着時刻の予測には一般に半日程度の誤差があるため、予報の時刻は幅を持って見てください。Kpが5以上（G1以上）の予報は、欧州・北米・カリブなど北回りのパスが弱まる可能性を示します。<a style="color:var(--gold)" href="https://www.swpc.noaa.gov/products/3-day-forecast" target="_blank" rel="noopener">NOAAの3日間予報</a></p></div>
 
 <h3 class="sub">電離層（国分寺）<span class="kd kd-obs">実測</span></h3>
+<p class="staleban" id="ionoStale" style="display:none"></p>
 <div class="grid" id="ionoCards"></div>
 <div class="charts" id="ionoCharts" style="margin-top:10px"><div class="chart"><div class="n">見かけの高さ（直近6時間・km）</div><div id="hfChart"></div></div>
 <div class="chart"><div class="n">foF2（直近6時間・MHz）</div><div id="foChart"></div></div></div>
@@ -604,6 +609,7 @@ function ionoRender(){
   if(L.foF2!=null){c.push(card('foF2',L.foF2.toFixed(1),'MHz',2,'F2層の臨界周波数'));const muf=L.foF2*3;c.push(card('MUFの目安',muf.toFixed(0),'MHz',muf>=28?1:muf>=21?2:muf>=14?3:4,'foF2×3（約3,000km）'))}
   if(h!=null)c.push(card('見かけの高さ（'+hn+'）',h.toFixed(0),'km',dh!=null&&dh>=50?4:2,dh==null?'1時間前との比較なし':(dh>=0?'1時間で +':'1時間で ')+dh.toFixed(0)+' km'+(dh>=50?'（急上昇）':'')));
   c.push(card('Spread-F',L.spreadF?'有':'無','',L.spreadF?4:1,L.spreadF?'反射が乱れ、フェージングが増えやすい':'兆候なし'));
+  {const sb=$('ionoStale');if(sb){sb.style.display=age>90?'':'none';if(age>90)sb.textContent=`古い値です：約${age<180?Math.round(age)+'分':Math.round(age/60)+'時間'}前の観測（NICT が1日1回、日本時間20時30分ごろにまとめて公開）。いまの電離層の状態とは違うことがあります。`}}
   $('ionoCards').innerHTML=c.join('');$('ionoCards').classList.toggle('stale',age>90);const dl=age>90||new Date(L.t+9*3600e3).getUTCDate()!==new Date(Date.now()+9*3600e3).getUTCDate();
   line('hfChart',IONO.recent.filter(r=>(r.hF2??r.hF)!=null).map(r=>[r.t,r.hF2??r.hF]),'#d8b14a',dl);
   line('foChart',IONO.recent.filter(r=>r.foF2!=null).map(r=>[r.t,r.foF2]),'#7fd3c6',dl);
@@ -719,7 +725,7 @@ function pickRender(picks){PICKS=picks;const el=$('pickList');if(!el)return;
   el.innerHTML=picks.map((x,i)=>{const nm=x.n.replace(/（.*/,''),sub=x.src==='rec'?`記録 ${x.rate}%`:'物理の目安';
     const warn=x.aur!=null&&x.aur>=30?'<span class="pw">オーロラ帯を通過</span>':'';
     const aim=!x.aim?'':x.aim.k==='lp'?`<span class="pa" title="短経路がオーロラ帯にかかるので、長経路も試す価値あり">→ 長経路 ${Math.round(x.aim.az)}°</span>`:x.aim.k==='sk'?`<span class="pa" title="短経路も長経路もオーロラ帯にかかるので、ずらした方位も試す価値あり">→ ずらした方位 ${Math.round(x.aim.az)}°</span>`:'<span class="pa">向きを変えても避けにくい</span>';
-    return `<button type="button" class="pk ${x.src}" data-i="${i}" title="${esc(x.n)}を3段目の相手に入れる"><span class="pn">${esc(nm)}</span><span class="pb">${x.b}</span><span class="ps">${sub}・${Math.round(x.az)}°</span>${aim}${warn}</button>`}).join('')}
+    return `<button type="button" class="pk ${x.src}" data-i="${i}" title="${esc(x.n)}を3段目の相手に入れる"><span class="pn">${esc(nm)}</span><span class="pb">${x.b}</span><span class="ps">${sub}・${Math.round(x.az)}°</span>${aim}${warn}<span class="pgo">詳しく見る ›</span></button>`}).join('')}
 document.addEventListener('click',async e=>{const b=e.target&&e.target.closest&&e.target.closest('.pk,.rgo');if(!b)return;const x=PICKS[+b.dataset.i];if(!x)return;
   const t3=$('t3');if(t3&&!t3.open)t3.open=true;$('dxIn').value=llToGrid(x.la,x.lo).slice(0,4);await findTarget();
   if(TARGET){TARGET.label=esc(x.n);TARGET.short=x.n.replace(/（.*/,'');targetRender()}

@@ -88,7 +88,8 @@ h2{color:var(--gold);font-size:1.1rem;margin:26px 0 10px;font-weight:700}
 .card .v{font-family:var(--mono);font-size:1.7rem;font-weight:500;line-height:1.3}
 .card .v small{font-size:.8rem;color:var(--muted);margin-left:4px;font-family:var(--sans)}
 .card .s{font-size:.82rem}
-.stale .card{opacity:.55}
+.stale .card{opacity:.45;filter:grayscale(1)}
+.staleban{margin:0 0 8px;padding:6px 10px;border:1px dashed var(--line);border-radius:6px;color:var(--muted);font-size:.85rem}
 .stale .card .v::after{content:'(old value)';font-size:.75rem;color:var(--muted);margin-left:6px;font-family:var(--sans)}
 .l1{border-top-color:var(--c1)}.l2{border-top-color:var(--c2)}.l3{border-top-color:var(--c3)}.l4{border-top-color:var(--c4)}.l5{border-top-color:var(--c5)}
 .t1{color:var(--c1)}.t2{color:var(--c2)}.t3{color:var(--c3)}.t4{color:var(--c4)}.t5{color:var(--c5)}
@@ -304,10 +305,11 @@ h4.stp span{flex:none;white-space:nowrap;font-size:.75rem;font-weight:700;color:
   <div class="lab">Path between two stations (enter a callsign or grid locator for each station)</div>
   <div class="tgt-form">
     <label>Your station <input id="myGrid" value="PM95vq" maxlength="15" autocomplete="off" spellcheck="false" aria-label="Your grid locator or callsign" placeholder="FN31 / W1AW"></label>
-    <label>Other station <input id="dxIn" placeholder="JA1BBE / PM95" maxlength="15" autocomplete="off" spellcheck="false" aria-label="Callsign or grid locator of the other station"></label>
+    <label>Other station <input id="dxIn" placeholder="VP2V / FK78" maxlength="15" autocomplete="off" spellcheck="false" aria-label="Callsign or grid locator of the other station"></label>
     <button id="dxGo" type="button">Show path</button>
     <button id="dxClr" class="sub" type="button">Clear</button>
   </div>
+  <p class="fn" style="margin:2px 0 4px">A callsign is enough (e.g. VP2V, 3B8, JA1BBE). A grid locator (e.g. FK78) also works.</p>
   <p class="fn" id="stInfo"></p>
   <p class="fn" id="exNote" style="display:none;color:var(--gold)"></p>
   <p class="fn" id="dxWarn" style="display:none;color:#f08a4b"></p>
@@ -338,6 +340,7 @@ h4.stp span{flex:none;white-space:nowrap;font-size:.75rem;font-weight:700;color:
 <p class="fn" id="kpfSum" style="color:#d6d6d6"></p>
 <p class="fn">The forecast is from the NOAA Space Weather Prediction Center and is based mainly on expected CME arrivals and recurring high-speed solar wind (about 27-day period). CME arrival times are generally uncertain by about half a day, so read the forecast times with a margin. A forecast of Kp 5 or more (G1 or more) means that paths over high latitudes may weaken. <a style="color:var(--gold)" href="https://www.swpc.noaa.gov/products/3-day-forecast" target="_blank" rel="noopener">NOAA 3-day forecast</a></p></div>
 <h3 class="sub">Ionosphere over Japan (Kokubunji, NICT) — JA side, for reference<span class="kd kd-obs">Observed</span></h3>
+<p class="staleban" id="ionoStale" style="display:none"></p>
 <div class="grid" id="ionoCards"></div>
 <div class="charts" id="ionoCharts" style="margin-top:10px"><div class="chart"><div class="n">Virtual height (last 6 hours, km)</div><div id="hfChart"></div></div>
 <div class="chart"><div class="n">foF2 (last 6 hours, MHz)</div><div id="foChart"></div></div></div>
@@ -547,6 +550,7 @@ function ionoRender(){
   if(L.foF2!=null){c.push(card('foF2',L.foF2.toFixed(1),'MHz',2,'F2 critical frequency'));const muf=L.foF2*3;c.push(card('MUF guide',muf.toFixed(0),'MHz',muf>=28?1:muf>=21?2:muf>=14?3:4,'foF2 × 3 (about 3,000 km)'))}
   if(h!=null)c.push(card('Virtual height ('+hn+')',h.toFixed(0),'km',dh!=null&&dh>=50?4:2,dh==null?'no comparison with 1 h ago':(dh>=0?'+':'')+dh.toFixed(0)+' km in 1 h'+(dh>=50?' (rapid rise)':'')));
   c.push(card('Spread-F',L.spreadF?'Yes':'No','',L.spreadF?4:1,L.spreadF?'Disturbed reflection, more fading':'No sign'));
+  {const sb=$('ionoStale');if(sb){sb.style.display=age>90?'':'none';if(age>90)sb.textContent=`Old values: observed about ${age<180?Math.round(age)+' min':Math.round(age/60)+' h'} ago (NICT publishes once a day, around 11:30 UTC). The ionosphere now may differ.`}}
   $('ionoCards').innerHTML=c.join('');$('ionoCards').classList.toggle('stale',age>90);const dl=age>90||new Date(L.t+LOC_OFF*3600e3).getUTCDate()!==new Date(Date.now()+LOC_OFF*3600e3).getUTCDate();
   line('hfChart',IONO.recent.filter(r=>(r.hF2??r.hF)!=null).map(r=>[r.t,r.hF2??r.hF]),'#d8b14a',dl);
   line('foChart',IONO.recent.filter(r=>r.foF2!=null).map(r=>[r.t,r.foF2]),'#7fd3c6',dl);
