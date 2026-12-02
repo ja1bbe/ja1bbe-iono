@@ -150,6 +150,7 @@ details.tier[open]>summary{margin-bottom:16px}
 .pk.rec .pb{color:var(--gold)}
 .pk .ps{font-size:.76rem;color:var(--muted)}
 .pk .pw{font-size:.72rem;color:#f08a4b}
+.pk .pa{font-size:.76rem;font-weight:700;color:#5fd0f0}
 .rgl{border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .rghead,.rg>summary{display:grid;grid-template-columns:minmax(9rem,1.2fr) 6.5rem 2.6fr 6rem;gap:12px;align-items:center;padding:8px 12px}
 .rghead{font-size:.74rem;line-height:1.35;color:var(--muted);background:var(--panel2)}
@@ -626,6 +627,19 @@ const GMPOLE={lat:80.8,lon:-72.6};                    // 地磁気北極（双�
 const R=Math.PI/180,EARTH=6371;
 let AUR=null;   // {grid:Float32Array(360*181), obs, fc, nmax}
 function aurAt(lat,lon){if(!AUR)return null;let L=Math.round(lon);L=((L%360)+360)%360;const la=Math.max(-90,Math.min(90,Math.round(lat)));return AUR.grid[L*181+la+90]}
+// 別の時刻のオーロラ帯（2026-12-02 追加。検証中）：オーロラ帯は太陽と地磁気の極に対してほぼ同じ形を保ち、地球はその下を自転する。
+// いまの OVATION の形が磁気地方時に対して変わらないと仮定し、その時刻に同じ地磁気緯度・磁気地方時になる地点の、いまの値を読む。
+function v3_(la,lo){return[Math.cos(la*R)*Math.cos(lo*R),Math.cos(la*R)*Math.sin(lo*R),Math.sin(la*R)]}
+function ll3_(v){return[Math.asin(Math.max(-1,Math.min(1,v[2])))/R,Math.atan2(v[1],v[0])/R]}
+function geo2mag(la,lo){const[x,y,z]=v3_(la,lo-GMPOLE.lon),c=(90-GMPOLE.lat)*R;return ll3_([x*Math.cos(c)-z*Math.sin(c),y,x*Math.sin(c)+z*Math.cos(c)])}
+function mag2geo(ml,mo){const[x,y,z]=v3_(ml,mo),c=(90-GMPOLE.lat)*R,g=ll3_([x*Math.cos(c)+z*Math.sin(c),y,-x*Math.sin(c)+z*Math.cos(c)]);return[g[0],g[1]+GMPOLE.lon]}
+function subSolar(t){const d=new Date(t),doy=(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,0))/864e5;
+  const hr=d.getUTCHours()+d.getUTCMinutes()/60,g=2*Math.PI/365*(doy-1+(hr-12)/24);
+  const eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+  const dec=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+  return[dec*180/Math.PI,(720-hr*60-eq)/4]}
+function aurAtT(lat,lon,t){if(!AUR)return null;const now=Date.now();if(t==null||Math.abs(t-now)<45*60e3)return aurAt(lat,lon);
+  const[ml,mo]=geo2mag(lat,lon),sT=geo2mag(...subSolar(t))[1],sN=geo2mag(...subSolar(now))[1],p=mag2geo(ml,mo-sT+sN);return aurAt(p[0],p[1])}
 function magLat(lat,lon){return Math.asin(Math.sin(lat*R)*Math.sin(GMPOLE.lat*R)+Math.cos(lat*R)*Math.cos(GMPOLE.lat*R)*Math.cos((lon-GMPOLE.lon)*R))/R}
 function bearingDist(la1,lo1,la2,lo2){const p1=la1*R,p2=la2*R,dl=(lo2-lo1)*R;
   const d=Math.acos(Math.min(1,Math.sin(p1)*Math.sin(p2)+Math.cos(p1)*Math.cos(p2)*Math.cos(dl)));
@@ -636,7 +650,7 @@ function dest(la,lo,az,km){const d=km/EARTH,p1=la*R,t=az*R;const p2=Math.asin(Ma
 function pathStats(az,km,t){let dark=0,n=0,mm=-90,au=null;
   for(let x=0;x<=km;x+=200){const[la,lo]=dest(STATION.lat,STATION.lon,az,x);n++;
     if(sunElev(la,lo,t)<-6)dark++;const m=magLat(la,lo);if(Math.abs(m)>Math.abs(mm)||mm===-90)mm=m;
-    const a=aurAt(la,lo);if(a!=null)au=Math.max(au??0,a)}
+    const a=aurAtT(la,lo,t);if(a!=null)au=Math.max(au??0,a)}
   return{az,km,dark:dark/n,mag:mm,aur:au}}
 // ---- オーロラ帯を避ける「ずらした方位」（試す価値の目安）
 // 電離層の傾きや散乱で曲がって届く経路を、途中で折れ曲がる2本の大圏で近似する。大圏から左右60°まで5°刻みで、
@@ -704,7 +718,8 @@ var PICKS=[];
 function pickRender(picks){PICKS=picks;const el=$('pickList');if(!el)return;
   el.innerHTML=picks.map((x,i)=>{const nm=x.n.replace(/（.*/,''),sub=x.src==='rec'?`記録 ${x.rate}%`:'物理の目安';
     const warn=x.aur!=null&&x.aur>=30?'<span class="pw">オーロラ帯を通過</span>':'';
-    return `<button type="button" class="pk ${x.src}" data-i="${i}" title="${esc(x.n)}を3段目の相手に入れる"><span class="pn">${esc(nm)}</span><span class="pb">${x.b}</span><span class="ps">${sub}・${Math.round(x.az)}°</span>${warn}</button>`}).join('')}
+    const aim=!x.aim?'':x.aim.k==='lp'?`<span class="pa" title="短経路がオーロラ帯にかかるので、長経路も試す価値あり">→ 長経路 ${Math.round(x.aim.az)}°</span>`:x.aim.k==='sk'?`<span class="pa" title="短経路も長経路もオーロラ帯にかかるので、ずらした方位も試す価値あり">→ ずらした方位 ${Math.round(x.aim.az)}°</span>`:'<span class="pa">向きを変えても避けにくい</span>';
+    return `<button type="button" class="pk ${x.src}" data-i="${i}" title="${esc(x.n)}を3段目の相手に入れる"><span class="pn">${esc(nm)}</span><span class="pb">${x.b}</span><span class="ps">${sub}・${Math.round(x.az)}°</span>${aim}${warn}</button>`}).join('')}
 document.addEventListener('click',async e=>{const b=e.target&&e.target.closest&&e.target.closest('.pk,.rgo');if(!b)return;const x=PICKS[+b.dataset.i];if(!x)return;
   const t3=$('t3');if(t3&&!t3.open)t3.open=true;$('dxIn').value=llToGrid(x.la,x.lo).slice(0,4);await findTarget();
   if(TARGET){TARGET.label=esc(x.n);TARGET.short=x.n.replace(/（.*/,'');targetRender()}
@@ -716,7 +731,9 @@ function dayNight(){
   const dnEl=$('dn'),wasOpen=new Set([...dnEl.querySelectorAll('details[open]')].map(d=>d.dataset.k));
   dnEl.innerHTML=P.map(([n,la,lo],i)=>{const e=sunElev(la,lo,now),[l,c]=dnState(e);
     const g=bearingDist(JA[0],JA[1],la,lo),sp=pathStats(g.az,g.km,now),lp=pathStats((g.az+180)%360,2*Math.PI*EARTH-g.km,now);
-    const pk=regionPick(la,lo,g,sp,lp,now);picks.push({n,la,lo,az:g.az,aur:sp.aur,...pk});
+    const pk=regionPick(la,lo,g,sp,lp,now);let aim=null;
+    if(AUR&&(sp.aur??0)>=10){if((lp.aur??0)<10)aim={k:'lp',az:(g.az+180)%360};else{const sk=skewSearch(g,la,lo);aim=sk?{k:'sk',az:sk.az}:{k:'no'}}}
+    picks.push({n,la,lo,az:g.az,aur:sp.aur,aim,...pk});
     if(sp.aur!=null&&sp.aur>=30)northBad.push(n.replace(/（.*/,''));
     const adv=advise(sp,lp),m=adv.match(/^<span class="adv t\d">.*?<\/span>/),head=m?m[0]:adv,nm=n.replace(/（.*/,''),city=(n.match(/（(.*)）/)||[])[1]||'';
     return `<details class="rg" data-k="${i}"${wasOpen.has(String(i))?' open':''}><summary><span class="rgn"><b>${nm}</b><span class="rgs">${city}</span></span>`+
@@ -1633,6 +1650,6 @@ document.addEventListener('click',e=>{if(!e.target||e.target.id!=='resetView')re
 load();loadIono();setInterval(load,5*60e3);setInterval(loadIono,15*60e3);setInterval(()=>{dayNight();bandGuide(lastV);targetRender()},60e3);
 })();
 </script>
-<p style="text-align:center;color:#666;font-size:.72rem;margin:18px 0 8px">版：2026-11-29</p>
+<p style="text-align:center;color:#666;font-size:.72rem;margin:18px 0 8px">版：2026-12-02</p>
 </body>
 </html>
