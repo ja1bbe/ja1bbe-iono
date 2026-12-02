@@ -1349,6 +1349,33 @@ function renderGuide(g, now) {
     put('dxRes', P.ePart); put('dxSum', sumHTML(g, now, P)); };
   if (SUMMARY) fill(); else { fill(); loadSummary().then(fill).catch(fill); }
 }
+// ---- 狙い目（2026-12-02 追加。検証中）：物理の目安の時間帯を、その時刻に短経路・長経路がオーロラ帯にかかるかで分け、向きを添える
+function aimPlan(g, now) {
+  if (!AUR) return '';
+  const sp = [], lp = [];
+  for (let h = 0; h < 24; h++) { const d = new Date(now); d.setUTCHours(h, 30, 0, 0); let t = d.getTime(); if (t < now - 30 * 60e3) t += 864e5;
+    sp.push(pathStats(g.az, g.km, t).aur ?? 0); lp.push(pathStats((g.az + 180) % 360, 2 * Math.PI * EARTH - g.km, t).aur ?? 0); }
+  if (!sp.some(x => x >= 10)) return '';
+  const ph = gPhysics(g, now), T = { sp: w=>`short path: ${w}`, lp: w=>`long path worth a try (short path on the auroral oval): ${w}`, sk: w=>`skewed heading worth a try (both paths on the oval): ${w}`, lowlp: w=>`long path (short path on the oval or not dark): ${w}` }, NM = { high: 'High bands', mid: 'Mid bands', low: 'Low bands' }, out = [];
+  for (const k of ['high', 'mid', 'low']) {
+    let hrs = ph[k].map((x, h) => x.v === 2 ? h : -1).filter(h => h >= 0);
+    if (!hrs.length && k === 'high') hrs = ph.high.map((x, h) => x.v >= 1 ? h : -1).filter(h => h >= 0);
+    if (k === 'low') hrs = hrs.filter(h => !ph.low[h].lp);
+    if (!hrs.length) continue;
+    const a = hrs.filter(h => sp[h] < 10), b = hrs.filter(h => sp[h] >= 10 && lp[h] < 10), c = hrs.filter(h => sp[h] >= 10 && lp[h] >= 10);
+    const ps = [a.length ? T.sp(gWindows(a)) : '', b.length ? T.lp(gWindows(b)) : '', c.length ? T.sk(gWindows(c)) : ''].filter(Boolean);
+    out.push(ps.length === 1 ? `・${NM[k]}　${ps[0]}` : `・${NM[k]}<br>${ps.map(x => '　　' + x).join('<br>')}`);
+  }
+  const lowLp = ph.low.map((x, h) => x.v === 2 && x.lp ? h : -1).filter(h => h >= 0);
+  if (lowLp.length) out.push(`・${NM.low}　${T.lowlp(gWindows(lowLp))}`);
+  return out.length ? `<div style="color:#5fd0f0;font-weight:700">${out.join('<br>')}</div><p class="gfine" style="margin:2px 0 0">Physics-guide hours split by whether the path crosses the auroral oval at that hour (current NOAA OVATION shape carried to each hour; edge paths often still work; under test).</p>` : '';
+}
+function aimNow(g, now) {
+  if (!AUR) return '';
+  const sp = pathStats(g.az, g.km, now), lp = pathStats((g.az + 180) % 360, 2 * Math.PI * EARTH - g.km, now);
+  return (sp.aur ?? 0) >= 10 && (lp.aur ?? 0) < 10 ? `<br><b style="color:#5fd0f0">→ The short path is on the auroral oval now and the long path is not; the long path is worth a try.</b>` : '';
+}
+
 // ---- Summary: the outlook now (recommended bands, beam headings, grey-line duct, hours where records and physics agree)
 function sumHTML(g, now, P) {
   const L = 2 * Math.PI * EARTH - g.km, km = x => (x >= 1000 ? Math.round(x / 100) * 100 : Math.round(x)).toLocaleString('en-US');
@@ -1360,7 +1387,8 @@ function sumHTML(g, now, P) {
     : 'No records yet of stations in Japan receiving your country, so this cannot be shown (see the physics guide in Details).';
   return `<div class="sumbox"><div class="sh"><span>Summary: the outlook now</span><span style="color:var(--c5);font-size:.85em;font-weight:400">under evaluation</span></div>${P.bz || ''}
     ${row('Recommended bands now<br>'+'<span class="kd kd-pre">Forecast</span>', REC_SUM || '—')}
-    ${row('Beam heading', `Short path <b class="az">${Math.round(g.az)}°</b> (${km(g.km)} km)　Long path <b class="az">${Math.round((g.az + 180) % 360)}°</b> (${km(L)} km)`)}
+    ${row('Beam heading', `Short path <b class="az">${Math.round(g.az)}°</b> (${km(g.km)} km)　Long path <b class="az">${Math.round((g.az + 180) % 360)}°</b> (${km(L)} km)` + aimNow(g, now))}
+    ${(() => { const a = aimPlan(g, now); return a ? row('Best bets<br><span class="kd kd-phy">Physics</span>', a) : ''; })()}
     ${gl ? row('Long-distance low bands<br><span class="kd kd-phy">Physics</span><span class="kd kd-obs">Observed</span>', `<div class="gld ${gl.on ? 'on' : ''}" style="margin:0">${gl.html}</div>`) : ''}
     ${row('Next 24 hours<br><span class="kd kd-pre">Forecast</span><span class="kd kd-phy">Physics</span>', `<span style="font-size:.85em;color:var(--muted)">Hours where the records from Japan and the physics guide agree</span><br>${ag}`)}</div>`;
 }
