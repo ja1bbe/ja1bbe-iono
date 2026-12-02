@@ -1358,14 +1358,14 @@ function aimPlan(g, now) {
   // 長経路がそのバンドの組に向く明るさか（ローバンドは大半が夜、ハイバンドは大半が昼、ミドルは昼と夜が混ざる）
   const lpFit = (k, h) => k === 'low' ? lpd[h] >= 0.8 : k === 'high' ? lpd[h] <= 0.4 : lpd[h] > 0.2 && lpd[h] < 0.8;
   if (!sp.some(x => x >= 10)) return '';
-  const ph = gPhysics(g, now), T = { sp: w=>`short path: ${w}`, lp: w=>`long path worth a try (short path on the auroral oval): ${w}`, sk: w=>`skewed heading worth a try (short path on the oval; long path on the oval or wrong day/night for the band): ${w}`, lowlp: w=>`long path (short path on the oval or not dark): ${w}` }, NM = { high: 'High bands', mid: 'Mid bands', low: 'Low bands' }, out = [];
+  const ph = gPhysics(g, now), T = { sp: w=>`short path: ${w}`, lp: w=>`long path worth a try (short path on the auroral oval): ${w}`, sk: w=>`skewed heading worth a try (long path also on the oval): ${w}`, sk2: (k, w) => `skewed heading worth a try (long path ${k === 'low' ? 'mostly sunlit, poor for low bands' : k === 'high' ? 'mostly dark, poor for high bands' : 'all day or all night'}): ${w}`, lowlp: w=>`long path (short path on the oval or not dark): ${w}` }, NM = { high: 'High bands', mid: 'Mid bands', low: 'Low bands' }, out = [];
   for (const k of ['high', 'mid', 'low']) {
     let hrs = ph[k].map((x, h) => x.v === 2 ? h : -1).filter(h => h >= 0);
     if (!hrs.length && k === 'high') hrs = ph.high.map((x, h) => x.v >= 1 ? h : -1).filter(h => h >= 0);
     if (k === 'low') hrs = hrs.filter(h => !ph.low[h].lp);
     if (!hrs.length) continue;
-    const a = hrs.filter(h => sp[h] < 10), b = hrs.filter(h => sp[h] >= 10 && lp[h] < 10 && lpFit(k, h)), c = hrs.filter(h => sp[h] >= 10 && !(lp[h] < 10 && lpFit(k, h)));
-    const ps = [a.length ? T.sp(gWindows(a)) : '', b.length ? T.lp(gWindows(b)) : '', c.length ? T.sk(gWindows(c)) : ''].filter(Boolean);
+    const a = hrs.filter(h => sp[h] < 10), b = hrs.filter(h => sp[h] >= 10 && lp[h] < 10 && lpFit(k, h)), c = hrs.filter(h => sp[h] >= 10 && lp[h] >= 10), c2 = hrs.filter(h => sp[h] >= 10 && lp[h] < 10 && !lpFit(k, h));
+    const ps = [a.length ? T.sp(gWindows(a)) : '', b.length ? T.lp(gWindows(b)) : '', c.length ? T.sk(gWindows(c)) : '', c2.length ? T.sk2(k, gWindows(c2)) : ''].filter(Boolean);
     out.push(ps.length === 1 ? `・${NM[k]}　${ps[0]}` : `・${NM[k]}<br>${ps.map(x => '　　' + x).join('<br>')}`);
   }
   const lowLp = ph.low.map((x, h) => x.v === 2 && x.lp ? h : -1).filter(h => h >= 0);

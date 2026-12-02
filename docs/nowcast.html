@@ -1435,14 +1435,14 @@ function aimPlan(g, now) {
   // 長経路がそのバンドの組に向く明るさか（ローバンドは大半が夜、ハイバンドは大半が昼、ミドルは昼と夜が混ざる）
   const lpFit = (k, h) => k === 'low' ? lpd[h] >= 0.8 : k === 'high' ? lpd[h] <= 0.4 : lpd[h] > 0.2 && lpd[h] < 0.8;
   if (!sp.some(x => x >= 10)) return '';
-  const ph = gPhysics(g, now), T = { sp: w=>`短経路で：${w}`, lp: w=>`長経路も試す価値あり（短経路はオーロラ帯にかかる）：${w}`, sk: w=>`短経路はオーロラ帯にかかり、長経路はかかるか明るさが合わないので、ずらした方位も試す価値あり：${w}`, lowlp: w=>`長経路で（短経路はオーロラ帯にかかるか、夜になりません）：${w}` }, NM = { high: 'ハイバンド', mid: 'ミドル', low: 'ローバンド' }, out = [];
+  const ph = gPhysics(g, now), T = { sp: w=>`短経路で：${w}`, lp: w=>`長経路も試す価値あり（短経路はオーロラ帯にかかる）：${w}`, sk: w=>`ずらした方位も試す価値あり（長経路もオーロラ帯にかかる）：${w}`, sk2: (k, w) => `ずらした方位も試す価値あり（長経路は${k === 'low' ? '昼の区間が多く、ローバンドに向かない' : k === 'high' ? '夜の区間が多く、ハイバンドに向かない' : '昼か夜に偏っている'}）：${w}`, lowlp: w=>`長経路で（短経路はオーロラ帯にかかるか、夜になりません）：${w}` }, NM = { high: 'ハイバンド', mid: 'ミドル', low: 'ローバンド' }, out = [];
   for (const k of ['high', 'mid', 'low']) {
     let hrs = ph[k].map((x, h) => x.v === 2 ? h : -1).filter(h => h >= 0);
     if (!hrs.length && k === 'high') hrs = ph.high.map((x, h) => x.v >= 1 ? h : -1).filter(h => h >= 0);
     if (k === 'low') hrs = hrs.filter(h => !ph.low[h].lp);
     if (!hrs.length) continue;
-    const a = hrs.filter(h => sp[h] < 10), b = hrs.filter(h => sp[h] >= 10 && lp[h] < 10 && lpFit(k, h)), c = hrs.filter(h => sp[h] >= 10 && !(lp[h] < 10 && lpFit(k, h)));
-    const ps = [a.length ? T.sp(gWindows(a)) : '', b.length ? T.lp(gWindows(b)) : '', c.length ? T.sk(gWindows(c)) : ''].filter(Boolean);
+    const a = hrs.filter(h => sp[h] < 10), b = hrs.filter(h => sp[h] >= 10 && lp[h] < 10 && lpFit(k, h)), c = hrs.filter(h => sp[h] >= 10 && lp[h] >= 10), c2 = hrs.filter(h => sp[h] >= 10 && lp[h] < 10 && !lpFit(k, h));
+    const ps = [a.length ? T.sp(gWindows(a)) : '', b.length ? T.lp(gWindows(b)) : '', c.length ? T.sk(gWindows(c)) : '', c2.length ? T.sk2(k, gWindows(c2)) : ''].filter(Boolean);
     out.push(ps.length === 1 ? `・${NM[k]}　${ps[0]}` : `・${NM[k]}<br>${ps.map(x => '　　' + x).join('<br>')}`);
   }
   const lowLp = ph.low.map((x, h) => x.v === 2 && x.lp ? h : -1).filter(h => h >= 0);
