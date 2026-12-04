@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-03",
- "note": "JA1BBE: DXCC entities not yet confirmed on LoTW (Mixed). needed = not worked yet; worked = worked but not confirmed on LoTW.",
+ "updated": "2026-12-04",
+ "note": "JA1BBE (incl. JP3WVZ, own call): DXCC entities not yet confirmed on LoTW (Mixed). needed = not worked yet; worked = worked but not confirmed on LoTW.",
  "entities": [
   {
    "name": "Afghanistan",
@@ -33,7 +33,7 @@
   {
    "name": "Armenia",
    "status": "worked",
-   "bands": "17m 15m 10m"
+   "bands": "40m 17m 15m 10m"
   },
   {
    "name": "Ascension Island",
@@ -59,7 +59,7 @@
   {
    "name": "Bangladesh",
    "status": "worked",
-   "bands": "15m 12m"
+   "bands": "160m 40m 15m 12m"
   },
   {
    "name": "Barbados",
@@ -110,7 +110,7 @@
   {
    "name": "Cocos (Keeling) Islands",
    "status": "worked",
-   "bands": "15m"
+   "bands": "40m 15m"
   },
   {
    "name": "Cocos Island",
@@ -158,7 +158,7 @@
   {
    "name": "Egypt",
    "status": "worked",
-   "bands": "15m"
+   "bands": "160m 15m"
   },
   {
    "name": "El Salvador",
@@ -166,7 +166,8 @@
   },
   {
    "name": "Equatorial Guinea",
-   "status": "needed"
+   "status": "worked",
+   "bands": "40m"
   },
   {
    "name": "Eritrea",
@@ -220,7 +221,7 @@
   {
    "name": "Honduras",
    "status": "worked",
-   "bands": "20m"
+   "bands": "40m 20m"
   },
   {
    "name": "Iraq",
@@ -308,7 +309,7 @@
   {
    "name": "Minami Torishima",
    "status": "worked",
-   "bands": "40m 15m"
+   "bands": "160m 40m 15m"
   },
   {
    "name": "Monaco",
@@ -390,11 +391,13 @@
   },
   {
    "name": "Sable Island",
-   "status": "needed"
+   "status": "worked",
+   "bands": "17m"
   },
   {
    "name": "San Andres & Providencia",
-   "status": "needed"
+   "status": "worked",
+   "bands": "40m"
   },
   {
    "name": "San Felix & San Ambrosio",
@@ -465,7 +468,7 @@
   {
    "name": "Svalbard",
    "status": "worked",
-   "bands": "40m 20m"
+   "bands": "160m 40m 20m"
   },
   {
    "name": "Syria",
