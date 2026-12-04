@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JA1BBE DXCC 交信状況</title>
+<style>
+  :root {
+    --bg: #ffffff; --ink: #1d2733; --sub: #5d6b7a; --line: #d9e0e7;
+    --sea: #eef4f9; --land: #dfe5dc; --border: #c3cbc0;
+    --conf: #2e8b57; --work: #e0a100; --need: #d23b3b; --off: #b7c0c9;
+    --tipbg: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 12px 16px 16px; }
+  h1 { font-size: 18px; margin: 0 0 2px; }
+  .meta { color: var(--sub); font-size: 13px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0; font-size: 14px; }
+  .stats b { font-size: 18px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: 0; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 8px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: #fff; color: var(--ink); padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: #1d2733; color: #fff; }
+  select, .reset { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+  .reset { cursor: pointer; }
+  .mapbox { position: relative; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--sea); touch-action: none; }
+  svg { display: block; width: 100%; height: auto; }
+  .land { fill: var(--land); stroke: var(--border); stroke-width: .4; }
+  .sphere { fill: var(--sea); stroke: #b9c7d3; stroke-width: .8; }
+  .grat { fill: none; stroke: #d5e0ea; stroke-width: .4; }
+  .pt { stroke: #fff; stroke-width: .8; }
+  .pt.hl { stroke: #1d2733; stroke-width: 2; }
+  .home { fill: #1d2733; }
+  .tip { position: absolute; pointer-events: none; background: var(--tipbg); border: 1px solid var(--line);
+    border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.15); padding: 8px 10px; font-size: 13px; line-height: 1.5;
+    max-width: 280px; display: none; z-index: 5; }
+  .tip .t { font-weight: 700; font-size: 14px; }
+  .tip .s { color: var(--sub); }
+  .bands { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+  .b { font-size: 11px; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line); color: #9aa6b2; }
+  .b.w { background: #fff4d6; border-color: #e8c35a; color: #6b5200; }
+  .b.q { background: #dff1e6; border-color: #7cc39a; color: #1d5c39; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--sub); margin-top: 8px; }
+  .note { font-size: 12px; color: var(--sub); margin-top: 6px; line-height: 1.6; }
+  .err { padding: 30px; text-align: center; color: var(--sub); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title">JA1BBE DXCC 交信状況</h1>
+  <div class="meta" id="meta">読み込み中…</div>
+  <div class="stats" id="stats"></div>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="表示する範囲">
+      <button data-f="all" aria-pressed="true">すべて</button>
+      <button data-f="need" aria-pressed="false">未交信</button>
+      <button data-f="work" aria-pressed="false">未確認</button>
+      <button data-f="conf" aria-pressed="false">確認済み</button>
+    </div>
+    <label style="font-size:13px">バンド
+      <select id="band"><option value="">全バンド</option></select>
+    </label>
+    <button class="reset" id="reset" type="button">全体に戻す</button>
+  </div>
+  <div class="mapbox" id="mapbox">
+    <svg id="map" viewBox="0 0 960 500" aria-label="DXCC エンティティの地図"></svg>
+    <div class="tip" id="tip"></div>
+  </div>
+  <div class="legend">
+    <span><span class="dot" style="background:var(--conf)"></span>LoTW で確認済み</span>
+    <span><span class="dot" style="background:var(--work)"></span>交信済み・LoTW 未確認</span>
+    <span><span class="dot" style="background:var(--need)"></span>未交信</span>
+    <span><span class="dot" style="background:#1d2733"></span>自局</span>
+  </div>
+  <div class="note" id="note">
+    点にマウスを当てる（スマートフォンでは軽く触れる）と、そのエンティティで交信したバンドと LoTW の確認状況が出ます。
+    ホイールやピンチで拡大できます。バンドを選ぶと、そのバンドでの状況で色分けします。
+    位置はエンティティの代表地点です。DXCC の数え方は LoTW（Mixed）に合わせています。
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo-projection@4.0.0/dist/d3-geo-projection.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+(function () {
+  const W = 960, H = 500;
+  const COL = { conf: '#2e8b57', work: '#e0a100', need: '#d23b3b' };
+  const CONT = { AS: 'アジア', EU: 'ヨーロッパ', AF: 'アフリカ', NA: '北アメリカ', SA: '南アメリカ', OC: 'オセアニア', AN: '南極' };
+  const params = new URLSearchParams(location.search);
+  const DATA_URL = params.get('data') || 'worked_status.json';
+  const svg = d3.select('#map');
+  const tip = document.getElementById('tip');
+  const box = document.getElementById('mapbox');
+  let filter = 'all', band = '', data = null, pts = [], delaunay = null, zoomK = 1, transform = d3.zoomIdentity, hl = null;
+
+  const proj = d3.geoRobinson().rotate([-140, 0]).fitExtent([[6, 6], [W - 6, H - 6]], { type: 'Sphere' });
+  const path = d3.geoPath(proj);
+  const g = svg.append('g');
+  g.append('path').attr('class', 'sphere').attr('d', path({ type: 'Sphere' }));
+  g.append('path').attr('class', 'grat').attr('d', path(d3.geoGraticule10()));
+  const landG = g.append('g');
+  const ptG = g.append('g');
+  const homeG = g.append('g');
+
+  function status(e) {
+    if (band) {
+      if (e.q.includes(band)) return 'conf';
+      if (e.w.includes(band)) return 'work';
+      return 'need';
+    }
+    if (e.q.length) return 'conf';
+    if (e.w.length) return 'work';
+    return 'need';
+  }
+  function shown(e) { return filter === 'all' || status(e) === filter; }
+
+  function draw() {
+    const r = 4.2 / Math.sqrt(zoomK);
+    const vis = pts.filter(p => shown(p.e));
+    // 未交信を上に重ねる（見落とさないように）
+    const order = { conf: 0, work: 1, need: 2 };
+    vis.sort((a, b) => order[status(a.e)] - order[status(b.e)]);
+    const sel = ptG.selectAll('circle').data(vis, d => d.e.n);
+    sel.exit().remove();
+    sel.enter().append('circle').attr('class', 'pt')
+      .merge(sel)
+      .attr('cx', d => d.x).attr('cy', d => d.y).attr('r', d => d === hl ? r * 1.6 : r)
+      .attr('fill', d => COL[status(d.e)])
+      .classed('hl', d => d === hl)
+      .attr('stroke-width', 0.8 / zoomK)
+      .order();
+    delaunay = vis.length ? d3.Delaunay.from(vis, d => d.x, d => d.y) : null;
+    delaunay && (delaunay._pts = vis);
+  }
+
+  function stats() {
+    const ents = data.ents.filter(e => e.n !== 'Japan');
+    const n = ents.length;
+    const c = { conf: 0, work: 0, need: 0 };
+    ents.forEach(e => c[status(e)]++);
+    const head = band ? `${band} で` : '';
+    document.getElementById('stats').innerHTML =
+      `<span><span class="dot" style="background:${COL.conf}"></span>${head}確認済み <b>${c.conf}</b></span>` +
+      `<span><span class="dot" style="background:${COL.work}"></span>${head}交信済み・未確認 <b>${c.work}</b></span>` +
+      `<span><span class="dot" style="background:${COL.need}"></span>${head}未交信 <b>${c.need}</b></span>` +
+      `<span style="color:var(--sub)">（現存 ${n} エンティティ。日本を除く）</span>`;
+  }
+
+  function tipHtml(e) {
+    const st = status(e);
+    const lab = { conf: 'LoTW で確認済み', work: '交信済み・LoTW 未確認', need: '未交信' }[st];
+    const bands = data.bands.map(b => {
+      const cls = e.q.includes(b) ? 'b q' : e.w.includes(b) ? 'b w' : 'b';
+      return `<span class="${cls}">${b}</span>`;
+    }).join('');
+    const scope = band ? `${band}：` : '';
+    return `<div class="t">${esc(e.n)}</div>` +
+      `<div class="s">${esc(e.p)}・${CONT[e.c] || e.c}</div>` +
+      `<div><span class="dot" style="background:${COL[st]}"></span>${scope}${lab}</div>` +
+      (e.w.length ? `<div class="bands">${bands}</div><div class="s" style="font-size:11px">緑＝LoTW 確認、黄＝交信のみ</div>`
+                  : `<div class="s">まだどのバンドでも交信していません</div>`);
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+  function pick(ev) {
+    if (!delaunay) return null;
+    const rect = svg.node().getBoundingClientRect();
+    const sx = W / rect.width;
+    const mx = (ev.clientX - rect.left) * sx, my = (ev.clientY - rect.top) * sx;
+    const [x, y] = transform.invert([mx, my]);
+    const i = delaunay.find(x, y);
+    const p = delaunay._pts[i];
+    if (!p) return null;
+    const d = Math.hypot(p.x - x, p.y - y) * transform.k / sx;   // 画面上の距離（px）
+    return d <= (ev.pointerType === 'touch' ? 28 : 18) ? p : null;
+  }
+  function showTip(p, ev) {
+    if (!p) { tip.style.display = 'none'; if (hl) { hl = null; draw(); } return; }
+    if (hl !== p) { hl = p; draw(); }
+    tip.innerHTML = tipHtml(p.e);
+    tip.style.display = 'block';
+    const br = box.getBoundingClientRect();
+    let x = ev.clientX - br.left + 14, y = ev.clientY - br.top + 14;
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    if (x + tw > br.width - 4) x = Math.max(4, ev.clientX - br.left - tw - 14);
+    if (y + th > br.height - 4) y = Math.max(4, ev.clientY - br.top - th - 14);
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  }
+  svg.on('pointermove', ev => { if (ev.pointerType !== 'touch') showTip(pick(ev), ev); });
+  svg.on('pointerleave', () => showTip(null));
+  svg.on('click', ev => showTip(pick(ev), ev));
+
+  const zoom = d3.zoom().scaleExtent([1, 12]).translateExtent([[0, 0], [W, H]])
+    .on('zoom', ev => { transform = ev.transform; zoomK = ev.transform.k; g.attr('transform', ev.transform); draw(); });
+  svg.call(zoom).on('dblclick.zoom', null);
+  document.getElementById('reset').onclick = () => svg.transition().duration(400).call(zoom.transform, d3.zoomIdentity);
+
+  document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    filter = b.dataset.f; hl = null; tip.style.display = 'none'; draw();
+  });
+  document.getElementById('band').onchange = ev => { band = ev.target.value; hl = null; tip.style.display = 'none'; stats(); draw(); };
+
+  function grid2ll(g) {
+    g = (g || '').toUpperCase();
+    if (g.length < 4) return null;
+    let lon = (g.charCodeAt(0) - 65) * 20 - 180 + (+g[2]) * 2 + 1;
+    let lat = (g.charCodeAt(1) - 65) * 10 - 90 + (+g[3]) + 0.5;
+    if (g.length >= 6) { lon += (g.charCodeAt(4) - 65) / 12 - 1 + 1 / 24; lat += (g.charCodeAt(5) - 65) / 24 - 0.5 + 1 / 48; }
+    return [lon, lat];
+  }
+
+  Promise.all([
+    fetch(DATA_URL, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-50m.json')
+  ]).then(([d, world]) => {
+    data = d;
+    landG.append('path').attr('class', 'land').attr('d', path(topojson.feature(world, world.objects.land)));
+    pts = d.ents.filter(e => e.la != null && e.lo != null && e.n !== 'Japan').map(e => {
+      const xy = proj([e.lo, e.la]); return { e, x: xy[0], y: xy[1] };
+    });
+    const home = grid2ll(d.grid);
+    if (home) { const [hx, hy] = proj(home); homeG.append('path').attr('class', 'home')
+      .attr('d', d3.symbol(d3.symbolStar, 110)()).attr('transform', `translate(${hx},${hy})`); }
+    const sel = document.getElementById('band');
+    d.bands.forEach(b => { if (d.ents.some(e => e.w.includes(b))) { const o = document.createElement('option'); o.value = o.textContent = b; sel.appendChild(o); } });
+    document.getElementById('title').textContent = `${d.station || 'JA1BBE'} DXCC 交信状況`;
+    document.getElementById('meta').textContent = `更新 ${d.updated}（HAMLOG と LoTW から自動で作成）・グリッド ${d.grid || ''}`;
+    stats(); draw();
+  }).catch(err => {
+    document.getElementById('meta').textContent = '';
+    box.innerHTML = `<div class="err">データを読み込めませんでした（${esc(err.message || err)}）。少し時間をおいて開き直してください。</div>`;
+  });
+})();
+</script>
+</body>
+</html>
