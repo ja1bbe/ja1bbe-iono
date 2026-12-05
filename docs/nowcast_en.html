@@ -1401,11 +1401,17 @@ function sumHTML(g, now, P) {
 
 // ---- 届く強さの見込み（送信電力・アンテナ利得・周波数から。簡易な回線計算。検証中）
 var LB_F = { '160m': 1.85, '80m': 3.6, '60m': 5.36, '40m': 7.1, '30m': 10.13, '20m': 14.1, '17m': 18.1, '15m': 21.1, '12m': 24.93, '10m': 28.1, '6m': 50.2 };
-// 受信地点の外来雑音（ITU-R P.372 の郊外と田園の中間程度の目安）。雑音指数 Fa [dB]
-var LB_FA = { '160m': 55, '80m': 48, '60m': 44, '40m': 40, '30m': 36, '20m': 31, '17m': 28, '15m': 26, '12m': 24, '10m': 22, '6m': 14 };
-var LB = (() => { try { return Object.assign({ w: 100, g: 7, b: '20m' }, JSON.parse(localStorage.getItem('en.lb') || '{}')); } catch (e) { return { w: 100, g: 7, b: '20m' }; } })();
+// 受信地点の外来雑音（ITU-R P.372）。人工雑音 Fa = c − d·log10(f[MHz]) と銀河雑音 52 − 23·log10(f) を電力で足す。
+// 2026-12-05：以前の固定値は「田園」より静かな値で、住宅地より約10dB 楽観的だったため、式にして既定を「住宅地」にした
+var LB_ENV = { quiet: [53.6, 28.6], rural: [67.2, 27.7], res: [72.5, 27.7], city: [76.8, 27.7] };
+function lbFa(band, env) { const lf = Math.log10(LB_F[band]), [c, d] = LB_ENV[env] || LB_ENV.res, mm = c - d * lf, gal = 52 - 23 * lf;
+  return 10 * Math.log10(Math.pow(10, mm / 10) + Math.pow(10, gal / 10)); }
+var LB_EXCESS = 10;   // その他の損失（偏波のずれ、電離層の乱れ、複数の経路の重なりなど）。P.533・VOACAP の考え方にならう経験値
+var LB_FADE = 10;     // フェージングによる揺れ（1時間の中で中央値から上下に約10dB）
+var LB = (() => { try { return Object.assign({ w: 100, g: 7, b: '20m', env: 'res', fl: 1.5 }, JSON.parse(localStorage.getItem('en.lb') || '{}')); } catch (e) { return { w: 100, g: 7, b: '20m', env: 'res', fl: 1.5 }; } })();
 var LB_ON = (() => { try { return localStorage.getItem('en.lbOn') === '1'; } catch (e) { return false; } })();
-var LB_CAT = [{ min: 6, name: 'strong (even SSB/CW)', a: 1 }, { min: -10, name: 'readable (CW/FT8)', a: 0.72 }, { min: -21, name: 'weak (FT8)', a: 0.42 }, { min: -999, name: 'unlikely', a: 0.12 }];
+// Categories by the median SNR. FT8 decodes down to about −21 dB; signals swing about ±10 dB with fading
+var LB_CAT = [{ min: 10, name: 'strong (even SSB/CW)', a: 1 }, { min: -11, name: 'steady (CW/FT8)', a: 0.8 }, { min: -21, name: 'at times (FT8, on fading peaks)', a: 0.5 }, { min: -31, name: 'difficult (FT8 only at the best moments)', a: 0.25 }, { min: -999, name: 'unlikely', a: 0.1 }];
 function lbCalc(az, km, t, band, aur) {
   const f = LB_F[band], Re = EARTH, h = 300, n = Math.max(1, Math.ceil(km / 3500)), d = km / n;
   const s = 2 * Math.sqrt((Re + h) ** 2 + Re ** 2 - 2 * Re * (Re + h) * Math.cos(d / 2 / Re)), S = n * s;   // 電波が実際に進む道のり
@@ -1427,31 +1433,37 @@ function lbCalc(az, km, t, band, aur) {
     muf = Math.min(muf, fo * Math.min(3.2, 1 + 2.2 * d / 3000));
   }
   const aurDb = aur == null ? 0 : Math.min(30, (aur >= 30 ? 12 : aur >= 10 ? 5 : 0) * Math.pow(14 / f, 1.5));
-  const loss = fsl + refl + abs + aurDb;
-  let snr = 10 * Math.log10(LB.w) + LB.g - loss - (-170 + LB_FA[band]);   // 受信側のアンテナは 0 dBi、帯域 2.5kHz
+  const loss = fsl + refl + abs + aurDb + LB_EXCESS, fa = lbFa(band, LB.env);
+  let snr = 10 * Math.log10(LB.w) - (+LB.fl || 0) + LB.g - loss - (-170 + fa);   // 受信側のアンテナは 0 dBi、帯域 2.5kHz
   const why = [];
   if (f > muf) { snr = -99; why.push(`above the estimated MUF ${muf.toFixed(0)} MHz`); }
   else if (f > 0.9 * muf) { snr -= 6; why.push('close to the estimated MUF'); }
   if (aurDb >= 3) why.push(`auroral absorption about ${aurDb.toFixed(0)} dB`);
   const cat = LB_CAT.find(c => snr >= c.min);
-  return { snr, cat, muf, n, fsl, refl, abs, aurDb, why };
+  return { snr, cat, muf, n, fsl, refl, abs, aurDb, fa, why };
 }
 function lbHTML(g, sp, lp, now) {
   const opt = Object.keys(LB_F).map(b => `<option${b === LB.b ? ' selected' : ''}>${b}</option>`).join('');
   const r1 = lbCalc(g.az, g.km, now, LB.b, sp.aur), r2 = lbCalc((g.az + 180) % 360, 2 * Math.PI * EARTH - g.km, now, LB.b, lp.aur);
-  const line = (n, az, r) => `<div><b>${n} ${az.toFixed(0)}°</b> estimated SNR ${r.snr <= -99 ? '―' : (r.snr >= 0 ? '+' : '') + r.snr.toFixed(0) + ' dB'} → <b>${r.cat.name}</b><br><span style="color:var(--muted);font-size:.9em"> loss ${(r.fsl + r.refl + r.abs + r.aurDb).toFixed(0)} dB (distance ${r.fsl.toFixed(0)}, ground reflection ${r.refl.toFixed(0)}, D-layer absorption ${r.abs.toFixed(0)}${r.aurDb >= 1 ? ', auroral zone ' + r.aurDb.toFixed(0) : ''}), estimated MUF ${r.muf.toFixed(0)} MHz, ${r.n} hop${r.n > 1 ? 's' : ''}${r.why.length ? '. ' + r.why.join(', ') : ''}</span></div>`;
+  const sg = v => (v >= 0 ? '+' : '') + v.toFixed(0);
+  const line = (n, az, r) => `<div><b>${n} ${az.toFixed(0)}°</b> estimated SNR ${r.snr <= -99 ? '―' : sg(r.snr) + ' dB (fading ' + sg(r.snr - LB_FADE) + ' to ' + sg(r.snr + LB_FADE) + ')'} → <b>${r.cat.name}</b><br><span style="color:var(--muted);font-size:.9em"> loss ${(r.fsl + r.refl + r.abs + r.aurDb + LB_EXCESS).toFixed(0)} dB (distance ${r.fsl.toFixed(0)}, ground reflection ${r.refl.toFixed(0)}, D-layer absorption ${r.abs.toFixed(0)}${r.aurDb >= 1 ? ', auroral zone ' + r.aurDb.toFixed(0) : ''}, other ${LB_EXCESS}), noise at the other end ${r.fa.toFixed(0)} dB above thermal, estimated MUF ${r.muf.toFixed(0)} MHz, ${r.n} hop${r.n > 1 ? 's' : ''}${r.why.length ? '. ' + r.why.join(', ') : ''}</span></div>`;
   return `<details class="gdet grec" id="lbBox"${LB_ON ? ' open' : ''}><summary>Signal estimate (power, antenna, band)<span style="color:#d64545;font-size:.85em"> (under evaluation)</span></summary>
     <div class="gtxt" style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:6px 0">
       <label>Power <input id="lbW" type="number" min="1" max="1500" step="1" value="${LB.w}" style="width:5em"> W</label>
       <label>Antenna gain <input id="lbG" type="number" min="-10" max="25" step="0.5" value="${LB.g}" style="width:4em"> dBi</label>
-      <label>Band <select id="lbB">${opt}</select></label></div>
+      <label>Feed-line loss <input id="lbL" type="number" min="0" max="10" step="0.5" value="${LB.fl}" style="width:3.5em"> dB</label>
+      <label>Band <select id="lbB">${opt}</select></label>
+      <label>Noise at the other end <select id="lbE">${[['quiet', 'quiet rural'], ['rural', 'rural'], ['res', 'residential'], ['city', 'city']].map(([k, t]) => `<option value="${k}"${k === LB.env ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div>
     <div class="gtxt">${line('Short path', g.az, r1)}${line('Long path', (g.az + 180) % 360, r2)}</div>
-    <p class="gfine">While open, the short- and long-path lines on the map fade toward the other station according to the estimate (strong: solid; readable/weak: medium/faint; unlikely: almost invisible). Typical gains: dipole 2 dBi, 3-el Yagi 7–8 dBi, 4-el Yagi 8–9 dBi, verticals 0–2 dBi.</p>
-    <details class="gdet" data-k="lbHow"${gOpen('lbHow')}><summary>How to read this</summary><p class="g1">An estimate of how strongly your power and antenna will reach Japan. Results can be off by 10–20 dB.</p><p class="gfine"><span class="glab">Details</span>From your power and antenna gain, the path loss (spreading, ground/sea reflections, D-layer absorption, auroral absorption) is subtracted and compared with the noise at the other end to estimate the SNR. The least certain part is the MUF estimate.</p><p class="gfine"><span class="glab">Data and assumptions</span>SNR in 2.5 kHz. Reflection height 300 km, maximum hop 3,500 km. D-layer absorption from the solar elevation along the path and the SFI (simplified George formula). The MUF is roughly estimated from the SFI and day/night at the reflection points. The other station is assumed to have a 0 dBi antenna and suburban noise. Strong: +6 dB or more, readable: −10 dB or more, weak: −21 dB or more (near the FT8 decoding limit).</p></details></details>`;
+    <p class="gfine">While open, the short- and long-path lines on the map fade toward the other station according to the estimate (strong: solid; steady/at times/difficult: progressively fainter; unlikely: almost invisible). Typical gains: dipole 2 dBi, 3-el Yagi 7–8 dBi, 4-el Yagi 8–9 dBi, verticals 0–2 dBi.</p>
+    <details class="gdet" data-k="lbHow"${gOpen('lbHow')}><summary>How to read this</summary><p class="g1">An estimate of how strongly your power and antenna will reach Japan. It is deliberately conservative: most stations live in residential noise, and signals swing with fading. Results can still be off by about 10 dB.</p><p class="gfine"><span class="glab">Details</span>From your power and antenna gain, the path loss (spreading, ground/sea reflections, D-layer absorption, auroral absorption) plus about 10 dB of other losses (polarization mismatch, ionospheric irregularities, multipath — an empirical allowance in the spirit of ITU-R P.533 and VOACAP) is subtracted, and the result is compared with the noise at the other end (ITU-R P.372 man-made plus galactic noise) to estimate the median SNR. The range shows a typical ±10 dB fading swing. The least certain parts are the MUF and the noise at the other end. We will check and calibrate these numbers against PSK Reporter SNRs of a station with known power and antenna.</p><p class="gfine"><span class="glab">Data and assumptions</span>SNR in 2.5 kHz. Reflection height 300 km, maximum hop 3,500 km. D-layer absorption from the solar elevation along the path and the SFI (simplified George formula). The MUF is roughly estimated from the SFI and day/night at the reflection points. The other station is assumed to have a 0 dBi antenna; its noise follows the selection (default: residential). Categories by median SNR: strong +10 dB or more; steady −11 or more (still above the FT8 limit of about −21 at the fading troughs); at times −21 or more; difficult −31 or more (reaches −21 only at fading peaks). Changed on 5 Dec 2026: the noise used to be quieter than “rural”, about 10 dB more optimistic than residential, and the other losses and fading were not included.</p></details></details>`;
 }
 function lbWire() {
   const save = () => { try { localStorage.setItem('en.lb', JSON.stringify(LB)); } catch (e) {} };
   const w = document.getElementById('lbW'), gg = document.getElementById('lbG'), b = document.getElementById('lbB'), box = document.getElementById('lbBox');
+  const fl = document.getElementById('lbL'), ev = document.getElementById('lbE');
+  if (fl) fl.onchange = () => { LB.fl = Math.max(0, Math.min(10, +fl.value || 0)); save(); targetRender(); };
+  if (ev) ev.onchange = () => { LB.env = ev.value; save(); targetRender(); };
   if (w) w.onchange = () => { LB.w = Math.max(1, +w.value || 100); save(); targetRender(); };
   if (gg) gg.onchange = () => { LB.g = +gg.value || 0; save(); targetRender(); };
   if (b) b.onchange = () => { LB.b = b.value; save(); targetRender(); };
@@ -1548,6 +1560,6 @@ loadLand();window.addEventListener('resize',()=>drawMap(LASTP));
 load();loadIono();setInterval(load,5*60e3);setInterval(loadIono,15*60e3);setInterval(()=>{dayNight();bandGuide(lastV);targetRender()},60e3);
 })();
 </script>
-<p style="text-align:center;color:#666;font-size:.72rem;margin:18px 0 8px">Version: 2026-12-02</p>
+<p style="text-align:center;color:#666;font-size:.72rem;margin:18px 0 8px">Version: 2026-12-05</p>
 </body>
 </html>
