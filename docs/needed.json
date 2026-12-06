@@ -76,7 +76,8 @@
   },
   {
    "name": "British Virgin Islands",
-   "status": "needed"
+   "status": "worked",
+   "bands": "30m"
   },
   {
    "name": "Cabo Verde",
