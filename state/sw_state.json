@@ -1,8 +1,8 @@
 {
  "disturbed": false,
- "expl_fallback": 1796634497.791022,
+ "expl_fallback": 1796710095.663504,
  "expl_shown": {
-  "after": 1795943296.1763492,
+  "after": 1796710095.663504,
   "bz": 1796418503.4514973,
   "fof2": 1796029697.0101686,
   "kp": 1796483296.9791963,
@@ -22,7 +22,7 @@
   "validity": "1"
  },
  "last_alert": {},
- "last_report_slot": 1796698800.0,
+ "last_report_slot": 1796709600.0,
  "last_s": 0,
  "prefs": {
   "f411b52be257a242884c": {
