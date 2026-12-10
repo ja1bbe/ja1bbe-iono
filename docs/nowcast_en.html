@@ -673,11 +673,13 @@ async function loadCty(){if(CTY)return CTY;CTY=await getJSON(CTY_URL);return CTY
 function lookupCall(call){
   call=call.toUpperCase().replace(/\s+/g,'');
   if(CTY.exact[call]!=null)return ent(CTY.exact[call],call);
-  const parts=call.split('/'),IGN=/^(P|M|MM|AM|QRP|A|B|LH|\d)$/;
-  let key=parts[0];
-  if(parts.length>1){const others=parts.filter((p,i)=>p&&!IGN.test(p)&&p!==parts.reduce((a,b)=>b.length>a.length?b:a,''));
-    if(others.length)key=others[0].length<=parts[0].length?others[0]:parts[0];
-    if(/\/MM$/.test(call))return null;}
+  // 「A/B」は短いほうが運用地のプリフィックス。同じ長さなら、プリフィックスの表にそのまま載っているほう（どちらでもなければ前）。
+  // /P・/QRP・/1 などは除く（2026-12-10 直し：VP2V/WE9G を United States と判定していた）
+  if(/\/(MM|AM)$/.test(call))return null;
+  const IGN=/^(P|M|MM|AM|QRP|A|B|LH|\d)$/,parts=call.split('/').filter(p=>p&&!IGN.test(p));
+  let key=parts[0]||'';
+  if(parts.length>1){const[p0,p1]=parts;key=p1.length<p0.length?p1:p0;
+    if(p0.length===p1.length&&CTY.prefix[p1]!=null&&CTY.prefix[p0]==null)key=p1}
   for(let n=key.length;n>0;n--){const p=key.slice(0,n);if(CTY.prefix[p]!=null)return ent(CTY.prefix[p],p)}
   return null;
 }
@@ -1552,14 +1554,17 @@ $('dxGo').onclick=findTarget;$('dxClr').onclick=()=>{$('dxIn').value='';TARGET=n
 for(const id of['myGrid','dxIn'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')findTarget()});
 $('myGrid').addEventListener('change',async()=>{EX_ST=null;await setStation();dayNight();hrRender();nowRender();try{glTTRender()}catch(e){}if(TARGET)findTarget();else drawMap(null)});
 loadLand();window.addEventListener('resize',()=>drawMap(LASTP));
-(async()=>{const g=LS('nowcast_en.myGrid');if(g)$('myGrid').value=g;else{EX_ST=exampleSt();$('myGrid').value=EX_ST}await setStation();dayNight();const d=LS('nowcast_en.dx');
-  if(d){$('dxIn').value=d;findTarget()}else{EX_DX='JA1BBE';$('dxIn').value=EX_DX;findTarget()}loadNeeded()})();
+// ?dx=CALL (callsign or grid) opens the page with that station in "DX hunting" (for notification links. 2026-12-10)
+const URL_DX=(()=>{try{const v=(new URLSearchParams(location.search).get('dx')||'').trim().toUpperCase();return /^[A-Z0-9/]{2,15}$/.test(v)?v:''}catch(e){return''}})();
+(async()=>{const g=LS('nowcast_en.myGrid');if(g)$('myGrid').value=g;else{EX_ST=exampleSt();$('myGrid').value=EX_ST}await setStation();dayNight();const d=URL_DX||LS('nowcast_en.dx');
+  if(d){$('dxIn').value=d;findTarget()}else{EX_DX='JA1BBE';$('dxIn').value=EX_DX;findTarget()}loadNeeded()
+  if(URL_DX){const t3=$('t3');if(t3&&!t3.open)t3.open=true;setTimeout(()=>{const m=$('dxMap')||$('t3');if(m)m.scrollIntoView({block:'start'})},900)}})();
 // 伝搬の見込み（地図と経路）の開閉。最初は開いた状態。開いたときに地図を描き直す
 (()=>{const det=$('t3');if(!det)return;if(LS('nowcast_en.propOpen')==='0')det.open=false;
   det.addEventListener('toggle',()=>{LS('nowcast_en.propOpen',det.open?'1':'0');if(det.open){targetRender();drawMap(LASTP)}})})();
 load();loadIono();setInterval(load,5*60e3);setInterval(loadIono,15*60e3);setInterval(()=>{dayNight();bandGuide(lastV);targetRender()},60e3);
 })();
 </script>
-<p style="text-align:center;color:#666;font-size:.72rem;margin:18px 0 8px">Version: 2026-12-05</p>
+<p style="text-align:center;color:#666;font-size:.72rem;margin:18px 0 8px">Version: 2026-12-10</p>
 </body>
 </html>
