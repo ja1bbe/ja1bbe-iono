@@ -286,6 +286,10 @@ h4.stp span{flex:none;white-space:nowrap;font-size:.75rem;font-weight:700;color:
 
 <section class="verdict" id="nowpsk">
 <div class="lab">いま開いている相手と、これから3時間（日本の局の受信の記録から）</div>
+<div class="mapwrap" style="margin-top:6px"><canvas id="npMap" role="img" aria-label="自局を中心にした正距方位図。直近3時間に日本の局が受信できたエンティティの位置と、いまの昼夜、薄明、オーロラ帯、地磁気緯度を表示" style="width:100%;max-width:620px;aspect-ratio:1/1;display:block;margin:0 auto"></canvas>
+<div id="npBands" style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px"></div>
+<div class="legend"><span><i style="background:#5fd3f3;border-radius:50%"></i>受信できたエンティティ</span><span><i style="background:#e9c46a;border-radius:50%"></i>まれな相手</span><span><i style="background:#163250"></i>昼の海</span><span><i style="background:#05080d;border:1px solid #333"></i>夜（太陽高度−6°以下）</span><span><i style="background:#3a3550"></i>薄明</span><span><i style="background:rgba(80,220,140,.7)"></i>オーロラ 10〜30%</span><span><i style="background:rgba(240,90,80,.75)"></i>30%以上</span><span><i style="background:repeating-linear-gradient(90deg,#f08a4b 0 5px,transparent 5px 8px)"></i>地磁気緯度 ±60°</span></div>
+<p class="gfine" id="npMapNote" style="text-align:center;font-size:.8rem;margin:4px 0 0">自局を中心にした地図です（中心からの方向が方位、距離は中心からの距離）。点は直近3時間に日本の局が受信できたエンティティの代表位置、昼夜とオーロラ帯はいまの状態です。白い点線は地磁気緯度 0°・±30°・±70°（地磁気を双極子で近似）。</p></div>
 <details class="gdet" id="npRecentD"><summary>直近3時間に開いていたエンティティ（日本の局の受信）<span class="kd kd-obs">実測</span></summary><div id="npRecent" class="gtxt">読み込み中…</div></details>
 <details class="gdet" id="npOutD"><summary>これから3時間の見通し（過去の記録）<span class="kd kd-pre">予測</span><span style="color:#d64545;font-size:.85em">（検証中）</span></summary><div id="npOut" class="gtxt"></div></details>
 <p class="fn" id="npNote" style="margin:6px 0 0"></p>
@@ -1586,7 +1590,7 @@ function npCaution(){const t=Date.now(),f=(KPL||[]).filter(r=>r.t+3*3600e3>t&&r.
   return{on:kpMax>=5||!!(se&&se.show),kp:kpMax,bz:!!(se&&se.show)}}
 function npHiLat(i){if(!CTY||!CTY.ent[i])return false;const e=CTY.ent[i],g=bearingDist(STATION.lat,STATION.lon,e[1],e[2]);return Math.abs(pathStats(g.az,g.km,Date.now()).mag)>=60}
 function nowRender(){const R=$('npRecent'),O=$('npOut'),N=$('npNote');if(!R)return;
-  if(!NOWJ){R.textContent=NOW_TRIED?'データを読み込めませんでした。':'読み込み中…';O.textContent='';N.textContent='';return}
+  if(!NOWJ){R.textContent=NOW_TRIED?'データを読み込めませんでした。':'読み込み中…';O.textContent='';N.textContent='';try{npMapDraw()}catch(e){}return}
   const cau=npCaution(),mark=i=>cau.on&&npHiLat(i)?' <span class="nphl" title="高緯度を通る経路">▼</span>':'';
   const rb=NOWJ.recent.bands||{},rec=NOWJ.recent,clean=x=>esc(String(x).replace('Z',''));
   let h=`<p class="g1" style="margin:0 0 4px">直近3時間に、日本の局が実際に受信できたエンティティです。</p><p class="gfine" style="margin:0 0 4px"><span class="glab">詳しく</span><span class="npr">★</span>＝最近の日本の記録ではまれ。各バンドで、まれなものを先に、残りを遠い順に最大8つ。括弧の数は、そのバンドで受信できたエンティティの数です。名前にマウスを重ねると、距離・抜き取りの回数・SNR が出ます。</p><p class="gfine" style="margin:0 0 4px"><span class="glab">データと計算の条件</span>UTC ${clean(rec.from)}〜${clean(rec.to)}（抜き取り${rec.samples}回）。PSK Reporter の受信の報告です。</p>`;
@@ -1602,7 +1606,7 @@ function nowRender(){const R=$('npRecent'),O=$('npOut'),N=$('npNote');if(!R)retu
   o+=n>=30?`<p class="gfine" style="margin:6px 0 0">採点（直近7日間）：見通しに挙げた相手のうち、実際に3時間以内に受信できた割合 ${Math.round(hit/n*100)}%（${n}件）。比較のため、「直近3時間に受信できた相手は、次の3時間も受信できる」という単純な見込みでは ${pn?Math.round(ph/pn*100):'―'}%（${pn}件）。</p>`
     :`<p class="gfine" style="margin:6px 0 0">採点：見通しは3時間後に実際の受信と突き合わせて採点しています。件数がたまったら、ここに的中の割合を表示します。</p>`;
   O.innerHTML=o;
-  N.textContent=`日本の局が PSK Reporter に報告した受信の記録（20分ごとに8分間の抜き取り、${NOWJ.generated} 時点）。日本全体の記録なので、ご自分の局で聞こえるとは限りません。`}
+  N.textContent=`日本の局が PSK Reporter に報告した受信の記録（20分ごとに8分間の抜き取り、${NOWJ.generated} 時点）。日本全体の記録なので、ご自分の局で聞こえるとは限りません。`;try{npMapDraw()}catch(e){}}
 ['npRecentD','npOutD'].forEach(id=>{const d=document.getElementById(id);if(!d)return;
   try{if(localStorage.getItem('pc.'+id)==='1')d.open=true}catch(e){}
   d.addEventListener('toggle',()=>{try{localStorage.setItem('pc.'+id,d.open?'1':'0')}catch(e){}})});
@@ -1683,6 +1687,66 @@ $('reload').onclick=load;$('demo').onclick=demo;
 $('dxGo').onclick=findTarget;$('dxClr').onclick=()=>{$('dxIn').value='';TARGET=null;LS('nowcast.dx','');$('dxOut').innerHTML='';drawMap(null)};
 for(const id of['myGrid','dxIn'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')findTarget()});
 $('myGrid').addEventListener('change',async()=>{await setStation();dayNight();try{glTTRender()}catch(e){}if(TARGET)findTarget();else drawMap(null)});
+
+// ---- いま開いている相手の地図（2026-12-11）。直近3時間に受信できたエンティティを、いまの昼夜・薄明・オーロラ帯・地磁気緯度と重ねる
+var NP_SEL=(()=>{try{return localStorage.getItem('pc.npSel')||'all'}catch(e){return'all'}})();
+function npMapDraw(){const cv=$('npMap'),bx=$('npBands');if(!cv)return;
+  const rb=NOWJ&&NOWJ.recent&&NOWJ.recent.bands||{},have=NP_BANDS.filter(b=>rb[b]);
+  if(NP_SEL!=='all'&&!rb[NP_SEL])NP_SEL='all';
+  if(bx){const chip=(k,t)=>`<button type="button" class="magbtn" data-np="${k}" style="${NP_SEL===k?'background:#e9c46a;color:#0d1622;border-color:#e9c46a':''}">${t}</button>`;
+    bx.innerHTML=NOWJ?chip('all','全バンド')+have.map(b=>chip(b,`${b}（${rb[b].n}）`)).join(''):''}
+  const W=Math.min(620,cv.clientWidth||560),dpr=window.devicePixelRatio||1;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(W*dpr);const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  const S={cx:W/2,cy:W/2,R:W/2-26},HALF=Math.PI*EARTH,now=Date.now();
+  const pr=(lat,lon)=>{const g=bearingDist(STATION.lat,STATION.lon,lat,lon),r=g.km/HALF*S.R;return[S.cx+r*Math.sin(g.az*R),S.cy-r*Math.cos(g.az*R)]};
+  const brk=(pts,f)=>{c.beginPath();let pen=false;for(let i=0;i<pts.length;i++){const p=pts[i];if(i&&Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1])>S.R*0.35)pen=false;if(!pen){c.moveTo(p[0],p[1]);pen=true}else c.lineTo(p[0],p[1])}f&&f()};
+  c.clearRect(0,0,W,W);c.save();c.beginPath();c.arc(S.cx,S.cy,S.R,0,2*Math.PI);c.fillStyle='#163250';c.fill();c.clip();
+  if(LAND)for(const ring of LAND){const pts=ring.map(([lo,la])=>pr(la,lo));let jump=false;
+    for(let i=1;i<pts.length;i++)if(Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1])>S.R*0.35){jump=true;break}
+    brk(pts,()=>{if(!jump){c.closePath();c.fillStyle='#355a3e';c.fill()}c.strokeStyle='#7a9a80';c.lineWidth=.8;c.stroke()})}
+  const N=220,off=document.createElement('canvas');off.width=N;off.height=N;const oc=off.getContext('2d'),img=oc.createImageData(N,N);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const dx=(i+.5)/N*2-1,dy=(j+.5)/N*2-1,rr=Math.hypot(dx,dy);if(rr>1)continue;
+    const az=Math.atan2(dx,-dy)/R,[la,lo]=dest(STATION.lat,STATION.lon,(az+360)%360,rr*HALF),e=sunElev(la,lo,now),k=(j*N+i)*4;
+    let r=0,g=0,b=0,a=0;if(e<-6){r=2;g=5;b=12;a=175}else if(e<0){r=40;g=34;b=80;a=Math.round(70+(-e/6)*70)}
+    const au=aurAt(la,lo);if(au!=null&&au>=10){const s=au>=30;r=s?240:80;g=s?90:220;b=s?80:140;a=Math.max(a,s?190:Math.round(70+au*3))}
+    img.data[k]=r;img.data[k+1]=g;img.data[k+2]=b;img.data[k+3]=a}
+  oc.putImageData(img,0,0);c.imageSmoothingEnabled=true;c.drawImage(off,S.cx-S.R,S.cy-S.R,2*S.R,2*S.R);
+  // 地磁気緯度線（最初から表示）
+  const placed=[];
+  for(const L of[60,-60,0,30,-30,70,-70]){const key=Math.abs(L)===60,pts=[];
+    for(let a=0;a<=360;a+=2){const[la,lo]=dest(GMPOLE.lat,GMPOLE.lon,a,(90-L)*R*EARTH);pts.push(pr(la,lo))}
+    c.setLineDash(key?[6,3]:[2,4]);c.strokeStyle=key?'rgba(240,138,75,.95)':'rgba(225,225,235,.55)';c.lineWidth=key?1.6:1;brk(pts,()=>c.stroke());
+    let best=null;for(const p of pts){const d=Math.hypot(p[0]-S.cx,p[1]-S.cy);if(d<S.R*0.9&&d>S.R*0.12&&placed.every(q=>Math.hypot(p[0]-q[0],p[1]-q[1])>S.R*0.12)&&(!best||d<best.d))best={p,d}}
+    if(best){placed.push(best.p);c.setLineDash([]);c.font='bold 10px sans-serif';c.fillStyle=key?'#f08a4b':'#e1e1eb';c.textAlign='left';c.fillText(L===0?'0°':(L>0?'N':'S')+Math.abs(L)+'°',best.p[0]+4,best.p[1]-3)}}
+  c.setLineDash([3,4]);c.strokeStyle='#3d4c5e';c.lineWidth=1;c.fillStyle='#8d99a8';c.font='10px sans-serif';c.textAlign='left';
+  for(const km of[5000,10000,15000]){const r=km/HALF*S.R;c.beginPath();c.arc(S.cx,S.cy,r,0,2*Math.PI);c.stroke();c.fillText((km/1000)+',000km',S.cx+3,S.cy-r-3)}
+  c.setLineDash([]);
+  // 受信できたエンティティ
+  if(NOWJ&&CTY){const sel=NP_SEL==='all'?have:[NP_SEL],ents=new Map();
+    for(const b of sel){for(const e of(rb[b].all||[]))if(!ents.has(e))ents.set(e,{rare:false,name:null});
+      for(const x of(rb[b].top||[]))if(x.rare){ents.set(x.e,{rare:true,name:x.name})}}
+    const rare=[];
+    for(const[e,o]of ents){const t=CTY.ent[e];if(!t)continue;const[x,y]=pr(t[1],t[2]);if(o.rare){rare.push([x,y,o.name||t[0]]);continue}
+      c.beginPath();c.arc(x,y,3.2,0,2*Math.PI);c.fillStyle='#5fd3f3';c.fill();c.lineWidth=1;c.strokeStyle='#0d1622';c.stroke()}
+    c.font='bold 11px sans-serif';
+    for(const[x,y]of rare){c.beginPath();c.arc(x,y,5,0,2*Math.PI);c.fillStyle='#e9c46a';c.fill();c.lineWidth=1.2;c.strokeStyle='#0d1622';c.stroke()}
+    // 名前は重ならないよう上下にずらし、ずらしたときは細い線で点とつなぐ
+    const boxes=[],hit=(a,b)=>a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3];
+    for(const[x,y,n]of rare.sort((p,q)=>p[1]-q[1])){const w=c.measureText(n).width,lx=x+w+10>S.cx+S.R?x-w-8:x+7;let bx=null;
+      for(const dy of[0,-16,16,-32,32,-48,48,-64,64]){const r=[lx-2,y-15+dy,w+4,14];if(!boxes.some(q=>hit(r,q))){bx=r;break}}
+      if(!bx)continue;boxes.push(bx);
+      if(Math.abs(bx[1]-(y-15))>1){c.beginPath();c.moveTo(x,y);c.lineTo(bx[0]+(lx>x?0:bx[2]),bx[1]+7);c.strokeStyle='rgba(233,196,106,.8)';c.lineWidth=1;c.stroke()}
+      c.fillStyle='rgba(13,22,34,.8)';c.fillRect(...bx);c.fillStyle='#e9c46a';c.fillText(n,lx,bx[1]+11)}}
+  c.restore();
+  c.beginPath();c.arc(S.cx,S.cy,S.R,0,2*Math.PI);c.strokeStyle='#5f7894';c.lineWidth=1;c.stroke();
+  c.fillStyle='#c9d3de';c.font='10px sans-serif';c.textAlign='center';c.textBaseline='middle';
+  for(let a=0;a<360;a+=30)c.fillText(a+'°',S.cx+(S.R+13)*Math.sin(a*R),S.cy-(S.R+13)*Math.cos(a*R));
+  c.textBaseline='alphabetic';
+  c.fillStyle='#fff';c.strokeStyle='#0d1622';c.lineWidth=1.2;c.beginPath();
+  for(let i=0;i<10;i++){const rr=i%2?3:7,t=i*Math.PI/5;c.lineTo(S.cx+rr*Math.sin(t),S.cy-rr*Math.cos(t))}c.closePath();c.fill();c.stroke();
+  if(!NOWJ){c.fillStyle='#c9d3de';c.font='12px sans-serif';c.fillText(NOW_TRIED?'受信の記録を読み込めませんでした':'読み込み中…',S.cx,S.cy+S.R*0.55)}}
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-np]');if(!b)return;NP_SEL=b.dataset.np;try{localStorage.setItem('pc.npSel',NP_SEL)}catch(x){}npMapDraw()});
+{const _dm=drawMap;drawMap=function(P){_dm(P);try{npMapDraw()}catch(e){}}}
 loadLand();window.addEventListener('resize',()=>drawMap(LASTP));
 // ?dx=VP2V/WE9G（コールサインかグリッド）で開くと、その相手を入れた状態で「DXハンティング」を開く（通知メールのリンク用。2026-12-10）
 const URL_DX=(()=>{try{const v=(new URLSearchParams(location.search).get('dx')||'').trim().toUpperCase();return /^[A-Z0-9/]{2,15}$/.test(v)?v:''}catch(e){return''}})();
@@ -1707,6 +1771,6 @@ document.addEventListener('click',e=>{if(!e.target||e.target.id!=='resetView')re
 load();loadIono();setInterval(load,5*60e3);setInterval(loadIono,15*60e3);setInterval(()=>{dayNight();bandGuide(lastV);targetRender()},60e3);
 })();
 </script>
-<p style="text-align:center;color:#666;font-size:.72rem;margin:18px 0 8px">版：2026-12-10</p>
+<p style="text-align:center;color:#666;font-size:.72rem;margin:18px 0 8px">版：2026-12-11</p>
 </body>
 </html>
