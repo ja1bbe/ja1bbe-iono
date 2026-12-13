@@ -29,7 +29,8 @@ Secrets（Settings → Secrets and variables → Actions）:
                未設定のときは返信による設定を行わず、全員に既定の知らせを送る
 公開リポジトリのActionsの記録は誰でも読めるため、メールアドレスは記録に出さない（人数だけ出す）。
 
-標準ライブラリのみで動作（Python 3.8+）
+標準ライブラリのみで動作（Python 3.8+）。「いま開いている相手」の地図（now_map.py）だけ matplotlib を使い、
+無ければ地図なしで送る（2026-12-13 追加）
 """
 import argparse
 import email
@@ -235,6 +236,23 @@ def load_nowpsk(now):
     except Exception as e:
         print('[いま開いている相手] 読み込めませんでした:', e)
         NOWPSK = None
+
+
+NOWMAP = {'done': False, 'png': None}
+
+
+def nowmap_png(now):
+    """「いま開いている相手」の地図（PNG）。1回の実行で1度だけ作る。作れなければ None（お知らせは地図なしで送る）"""
+    if not NOWMAP['done']:
+        NOWMAP['done'] = True
+        if NOWPSK:
+            try:
+                import now_map
+                NOWMAP['png'] = now_map.make_png(NOWPSK, fetch=fetch_json, when=now)
+                print(f"[地図] いま開いている相手の地図を作りました（{len(NOWMAP['png'] or b'')} バイト）")
+            except Exception as e:
+                print(f'[地図] 作れませんでした（地図なしで送ります）: {type(e).__name__}: {e}')
+    return NOWMAP['png']
 
 
 def psk_summary(v, now):
@@ -680,13 +698,18 @@ def html_numbers(v, now):
     return f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{rows}</table>{when}'
 
 
-def html_psk(v, now, sec):
+def html_psk(v, now, sec, map_src=None):
     s = psk_summary(v, now)
     if not s:
         return ''
     rare, opened, outlook, caution = s
     P = lambda txt, size=14, color=C_INK, extra='': f'<div style="font:{size}px/1.6 {FONT};color:{color};{extra}">{txt}</div>'
     inner = ''
+    if map_src:   # 地図（ナウキャストの「いま開いている相手」と同じもの。2026-12-13 追加）
+        inner += (f'<img src="{_e(map_src)}" width="560" alt="自局を中心にした地図。直近3時間に日本の局が受信できたエンティティ、'
+                  f'いまの昼夜とオーロラ帯、地磁気緯度の線" style="display:block;width:100%;max-width:560px;height:auto;border:0;border-radius:6px;">'
+                  + P('自局（PM95）を中心にした地図。点は直近3時間に日本の局が受信できたエンティティの代表位置、金色はまれな相手。'
+                      '昼夜・薄明とオーロラ帯（NOAA OVATION）はお知らせの時刻の状態、橙の点線は地磁気緯度 ±60°。', 11.5, C_SUB, 'padding:4px 0 8px;'))
     if rare:
         inner += P('珍しい相手（最近の日本の記録ではまれ）', 12, C_SUB)
         inner += ''.join(P('<b>' + _e(r.split('：', 1)[0]) + '</b>：' + _e(r.split('：', 1)[1]), 14, '#8a5a00') for r in rare)
@@ -710,7 +733,7 @@ def mailto(cmd):
     return f"mailto:{to}?subject={urllib.parse.quote('[宇宙天気] 設定')}&body={urllib.parse.quote(cmd)}"
 
 
-def render_html(heading, lead, v, hist, st, now, expl, web=False):
+def render_html(heading, lead, v, hist, st, now, expl, web=False, map_src=None):
     """HTML版の本文（テキスト版と同じ内容を、見やすく並べたもの）"""
     tr = trend(v, st, now)
     fg, band, tint = TREND_COLOR.get(tr, TREND_COLOR['静穏'])
@@ -732,7 +755,7 @@ def render_html(heading, lead, v, hist, st, now, expl, web=False):
         + (f'<div style="font:12px/1.5 {FONT};color:{C_SUB};padding-top:6px;">24時間の最大 Kp {_e(kp_mark(mx))}'
            + (f'（G{g_level(mx)}相当）' if g_level(mx) >= 1 else '') + '</div>' if mx is not None else '')
         + '</td></tr></table></td></tr>',
-        html_psk(v, now, sec),
+        html_psk(v, now, sec, map_src),
         sec('いまの値', html_numbers(v, now)
             + (f'<div style="font:12px/1.6 {FONT};color:{C_INK};padding-top:8px;">{_e(HISTORY_LINE)}</div>' if HISTORY_LINE else '')),
         sec('地磁気の推移', html_kp_strip(hist, now)),
@@ -1017,12 +1040,15 @@ def _smtp_starttls():
     return s
 
 
-def send_mail(subject, body, rcpts, dry_run=False, personal=False, html=None):
+def send_mail(subject, body, rcpts, dry_run=False, personal=False, html=None, images=None):
     if dry_run:
         print(f"--- [送信しない確認モード] 宛先 {len(rcpts)}件{'（HTML）' if html else ''}\n件名: {subject}\n{body}")
         if html:
             with open('preview.html', 'w', encoding='utf-8') as f:     # 見た目の確認用
                 f.write(html)
+            for cid, png in (images or {}).items():
+                with open(f'{cid}.png', 'wb') as f:
+                    f.write(png)
         return
     user = _secret('MAIL_FROM')
     pw = _secret('MAIL_PASS').replace(' ', '').replace('\u3000', '')   # 表示どおりの空白入りでも通るように
@@ -1050,6 +1076,8 @@ def send_mail(subject, body, rcpts, dry_run=False, personal=False, html=None):
                         msg.set_content(body)
                         if html:
                             msg.add_alternative(html, subtype='html')   # テキスト版も同封（HTMLを表示しない受信側向け）
+                            for cid, png in (images or {}).items():     # 本文の画像（地図）。cid:名前 で参照する
+                                msg.get_payload()[1].add_related(png, 'image', 'png', cid=f'<{cid}>', filename=f'{cid}.png')
                         s.send_message(msg, to_addrs=rcpts[i:i + SMTP_CHUNK])
                 print(f'送信: {subject}（宛先 {len(rcpts)}件、{name}）')
                 return
@@ -1100,8 +1128,9 @@ def main():
         body = (f'これはテスト送信です（{jst(now, "%m月%d日 %H:%M")}）。\n'
                 f'傾向: {trend(v, st, now)}{trend_note(v, st, now)}\n\n'
                 + full_text(v, hist, now, expl=expl_section(ex)))
-        html = render_html(heading, '', v, hist, st, now, ex) if as_html else None
-        send_mail('[宇宙天気] テスト送信', body, rcpts, a.dry_run, html=html)
+        png = nowmap_png(now) if as_html else None
+        html = render_html(heading, '', v, hist, st, now, ex, map_src='cid:nowmap' if png else None) if as_html else None
+        send_mail('[宇宙天気] テスト送信', body, rcpts, a.dry_run, html=html, images={'nowmap': png} if png else None)
         return
 
     if 'kp' not in v:
@@ -1143,7 +1172,10 @@ def main():
         if text_to or (a.dry_run and not want_html):
             send_mail(subject, text_body, text_to, a.dry_run)
         if want_html or (a.dry_run and a.html):
-            send_mail(subject, text_body, want_html, a.dry_run, html=render_html(heading, lead, v, hist, st, now, ex))
+            png = nowmap_png(now)
+            send_mail(subject, text_body, want_html, a.dry_run,
+                      html=render_html(heading, lead, v, hist, st, now, ex, map_src='cid:nowmap' if png else None),
+                      images={'nowmap': png} if png else None)
 
     # 傾向の知らせ（夜間も送る）
     for kind, title, msg in check_alerts(v, hist, st, now, first):
