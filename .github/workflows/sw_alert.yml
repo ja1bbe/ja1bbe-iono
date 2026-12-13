@@ -26,6 +26,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # 「いま開いている相手」の地図を描くため（2026-12-13 追加。入らなくても、お知らせは地図なしで送る）
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt || echo "matplotlib を入れられませんでした（地図なしで送ります）"
+
       - name: 判定と送信
         env:
           MAIL_FROM: ${{ secrets.MAIL_FROM }}
