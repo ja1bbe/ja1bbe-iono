@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07",
+ "updated": "2026-12-17",
  "note": "JA1BBE (incl. JP3WVZ, own call): DXCC entities not yet confirmed on LoTW (Mixed). needed = not worked yet; worked = worked but not confirmed on LoTW.",
  "entities": [
   {
@@ -57,11 +57,6 @@
    "status": "needed"
   },
   {
-   "name": "Bangladesh",
-   "status": "worked",
-   "bands": "160m 40m 15m 12m"
-  },
-  {
    "name": "Barbados",
    "status": "worked",
    "bands": "15m"
@@ -73,11 +68,6 @@
   {
    "name": "Bouvet",
    "status": "needed"
-  },
-  {
-   "name": "British Virgin Islands",
-   "status": "worked",
-   "bands": "30m"
   },
   {
    "name": "Cabo Verde",
@@ -107,11 +97,6 @@
    "name": "Christmas Island",
    "status": "worked",
    "bands": "20m 17m 15m 12m 10m"
-  },
-  {
-   "name": "Cocos (Keeling) Islands",
-   "status": "worked",
-   "bands": "40m 15m"
   },
   {
    "name": "Cocos Island",
@@ -164,11 +149,6 @@
   {
    "name": "El Salvador",
    "status": "needed"
-  },
-  {
-   "name": "Equatorial Guinea",
-   "status": "worked",
-   "bands": "40m"
   },
   {
    "name": "Eritrea",
@@ -308,11 +288,6 @@
    "status": "needed"
   },
   {
-   "name": "Minami Torishima",
-   "status": "worked",
-   "bands": "160m 40m 15m"
-  },
-  {
    "name": "Monaco",
    "status": "needed"
   },
@@ -382,23 +357,8 @@
    "status": "needed"
   },
   {
-   "name": "Rotuma Island",
-   "status": "worked",
-   "bands": "40m 15m 10m"
-  },
-  {
    "name": "Saba & St. Eustatius",
    "status": "needed"
-  },
-  {
-   "name": "Sable Island",
-   "status": "worked",
-   "bands": "17m"
-  },
-  {
-   "name": "San Andres & Providencia",
-   "status": "worked",
-   "bands": "40m"
   },
   {
    "name": "San Felix & San Ambrosio",
@@ -465,11 +425,6 @@
   {
    "name": "St. Vincent",
    "status": "needed"
-  },
-  {
-   "name": "Svalbard",
-   "status": "worked",
-   "bands": "160m 40m 20m"
   },
   {
    "name": "Syria",
