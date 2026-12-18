@@ -1,0 +1,67 @@
+{
+  "updated_utc": "2026-12-18T03:00:00Z",
+  "note": "JA1BBEの交信のみ（JP3WVZの交信は今後加えます）",
+  "entities_total": 339,
+  "all_bands": {
+    "worked": 258,
+    "confirmed": 225
+  },
+  "band_slots_worked": 995,
+  "bands": [
+    {
+      "band": "160m",
+      "worked": 80,
+      "confirmed": 68
+    },
+    {
+      "band": "80m",
+      "worked": 57,
+      "confirmed": 38
+    },
+    {
+      "band": "60m",
+      "worked": 0,
+      "confirmed": 0
+    },
+    {
+      "band": "40m",
+      "worked": 157,
+      "confirmed": 109
+    },
+    {
+      "band": "30m",
+      "worked": 73,
+      "confirmed": 60
+    },
+    {
+      "band": "20m",
+      "worked": 191,
+      "confirmed": 135
+    },
+    {
+      "band": "17m",
+      "worked": 150,
+      "confirmed": 121
+    },
+    {
+      "band": "15m",
+      "worked": 175,
+      "confirmed": 134
+    },
+    {
+      "band": "12m",
+      "worked": 42,
+      "confirmed": 24
+    },
+    {
+      "band": "10m",
+      "worked": 64,
+      "confirmed": 47
+    },
+    {
+      "band": "6m",
+      "worked": 6,
+      "confirmed": 4
+    }
+  ]
+}
