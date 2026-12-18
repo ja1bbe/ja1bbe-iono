@@ -350,7 +350,7 @@
   {
    "name": "Republic of the Congo",
    "status": "worked",
-   "bands": "30m 20m"
+   "bands": "40m 30m 20m"
   },
   {
    "name": "Revillagigedo",
@@ -476,7 +476,8 @@
   },
   {
    "name": "Uganda",
-   "status": "needed"
+   "status": "worked",
+   "bands": "40m"
   },
   {
    "name": "United Nations HQ",
