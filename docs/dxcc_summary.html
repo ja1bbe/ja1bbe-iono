@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JA1BBE バンド別のDXCC</title>
 <style>
-  :root { --bg:#ffffff; --fg:#1f2933; --muted:#5f6b76; --track:#eef2f6;
-          --worked:#e0a100; --conf:#2e8b57; --line:#d5dde5; }
+  :root { --bg:#ffffff; --fg:#1d2733; --muted:#5d6b7a; --track:#eef2f6;
+          --worked:#e0a100; --conf:#2e8b57; --line:#d9e0e7; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--fg);
-         font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif; }
-  .wrap { max-width:560px; margin:0 auto; padding:16px; border:1px solid var(--line); border-radius:8px; }
+         font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif; }
+  .wrap { max-width:560px; margin:0 auto; padding:16px; border:1px solid var(--line); border-radius:10px; }
   .kicker { color:var(--muted); font-size:13px; }
   .big { font-size:44px; font-weight:800; line-height:1.1; }
   .note { color:var(--muted); font-size:12px; margin-bottom:12px; }
@@ -30,41 +30,51 @@
   .bar .k { background:var(--conf); }
   .legend { color:var(--muted); font-size:12px; margin-top:8px; }
   .legend i { display:inline-block; width:10px; height:10px; margin:0 4px 0 10px; vertical-align:-1px; }
-  .upd { color:var(--muted); font-size:11px; margin-top:6px; }
+  .upd { color:var(--muted); font-size:11px; margin-top:6px; line-height:1.6; }
 </style>
 </head>
 <body>
 <div class="wrap" id="app">読み込み中…</div>
 <script>
-fetch("dxcc_summary.json", {cache: "no-store"})
-  .then(r => r.json())
+// 地図（worked.html）と同じ worked_status.json を読み、その場で数える。二つの画面の数字は必ず一致する
+const ORDER = ['160m','80m','60m','40m','30m','20m','17m','15m','12m','10m','6m'];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+fetch('worked_status.json', {cache: 'no-cache'})
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(d => {
-    const max = d.entities_total;
-    const rows = d.bands.map(b => `
-      <tr><td class="band">${b.band}</td>
+    const ents = d.ents.filter(e => e.n !== 'Japan');          // 地図と同じく日本を除く
+    const max = ents.length;
+    const has = (e, b) => e.w.includes(b) || e.q.includes(b);  // 地図と同じ：確認済みは交信済みに含める
+    const bands = ORDER.filter(b => d.bands.includes(b));
+    const rows = bands.map(b => ({ band: b,
+      worked: ents.filter(e => has(e, b)).length,
+      confirmed: ents.filter(e => e.q.includes(b)).length }));
+    const slots = rows.reduce((s, r) => s + r.worked, 0);
+    const allW = ents.filter(e => e.w.length || e.q.length).length;
+    const allQ = ents.filter(e => e.q.length).length;
+    const tr = rows.map(r => `
+      <tr><td class="band">${r.band}</td>
           <td><div class="bar">
-            <span class="w" style="width:${b.worked / max * 100}%"></span>
-            <span class="k" style="width:${b.confirmed / max * 100}%"></span>
+            <span class="w" style="width:${r.worked / max * 100}%"></span>
+            <span class="k" style="width:${r.confirmed / max * 100}%"></span>
           </div></td>
-          <td class="num">${b.worked}</td><td class="num c">${b.confirmed}</td></tr>`).join("");
-    const t = new Date(d.updated_utc);
-    const upd = t.toLocaleString("ja-JP", {timeZone: "Asia/Tokyo", year:"numeric", month:"2-digit",
-                day:"2-digit", hour:"2-digit", minute:"2-digit"});
-    document.getElementById("app").innerHTML = `
+          <td class="num">${r.worked}</td><td class="num c">${r.confirmed}</td></tr>`).join('');
+    document.getElementById('app').innerHTML = `
       <div class="kicker">交信済み（エンティティ×バンド）</div>
-      <div class="big">${d.band_slots_worked}</div>
-      <div class="note">${d.note}</div>
+      <div class="big">${slots}</div>
+      <div class="note">${esc(d.station || 'JA1BBE')} の交信（日本を除く）</div>
       <h2>バンド別のDXCC（交信と確認）</h2>
-      <div class="total">全バンド合計　交信 <b>${d.all_bands.worked}</b> ／
-        <span class="c">確認 <b>${d.all_bands.confirmed}</b></span> ／ ${max} エンティティ（日本を除く）</div>
-      <table><tr><th></th><th></th><th>交信</th><th>確認</th></tr>${rows}</table>
+      <div class="total">全バンド合計　交信 <b>${allW}</b> ／
+        <span class="c">確認 <b>${allQ}</b></span> ／ ${max} エンティティ（日本を除く）</div>
+      <table><tr><th></th><th></th><th>交信</th><th>確認</th></tr>${tr}</table>
       <div class="legend">
         <i style="background:var(--conf)"></i>LoTWで確認済み
         <i style="background:var(--worked)"></i>交信済み・LoTW未確認
       </div>
-      <div class="upd">更新：${upd}（日本時間）</div>`;
+      <div class="upd">更新 ${esc(d.updated)}（HAMLOG と LoTW から自動で作成。地図と同じデータ）<br>
+        DXCC の数え方は LoTW（Mixed）に合わせています。</div>`;
   })
-  .catch(() => { document.getElementById("app").textContent = "データを読み込めませんでした。"; });
+  .catch(err => { document.getElementById('app').textContent = `データを読み込めませんでした（${err.message || err}）。`; });
 </script>
 </body>
 </html>
