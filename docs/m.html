@@ -118,6 +118,16 @@ th{color:var(--muted);font-weight:500}
 .tgt-form button.sub{background:var(--panel2);color:var(--ink);border:1px solid var(--line);font-weight:500}
 .tgt-who{font-size:1.05rem;font-weight:700;margin:12px 0 4px}
 .tgt-who .loc{font-size:.84rem;color:var(--muted);font-weight:400;margin-left:8px}
+/* 方位の3つの箱（伝搬レーダと同じ形。2026-12-19） */
+.read3{display:grid;grid-template-columns:repeat(3,1fr);margin:8px 0 6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.read3>div{padding:6px 8px;min-width:0}
+.read3>div+div{border-left:1px solid var(--line)}
+.read3 .k{font-size:.78rem;color:var(--muted)}
+.read3 .v{font-size:1.9rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+.read3 .s{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.read3 .sp .v{color:var(--gold)} .read3 .sk .v{color:#c77dff} .read3 .lp .v{color:var(--c2)}
+.read3-note{font-size:.88rem;margin:0 0 8px}
+@media (max-width:520px){.read3 .v{font-size:1.4rem}.read3>div{padding:5px 6px}}
 .mapwrap{margin-top:14px}
 #dxMap{width:100%;max-width:620px;aspect-ratio:1/1;display:block;margin:0 auto}
 .magbtn{background:transparent;border:1px solid #c9971f;color:inherit;border-radius:6px;padding:3px 10px;font-size:.85em;cursor:pointer}
@@ -1589,6 +1599,23 @@ function lbWire() {
   if (me) me.onchange = () => { LB.myenv = me.value; save(); targetRender(); };
   if (box) box.addEventListener('toggle', () => { LB_ON = box.open; try { localStorage.setItem('lbOn', LB_ON ? '1' : '0'); } catch (e) {} drawMap(LASTP); });
 }
+// 方位の3つの箱：短経路・オーロラ帯を避けるなら（ずらした方位）・長経路。伝搬レーダ（シャック版）と同じ考え方（2026-12-19）
+function readBoxes(g,sp,lp,sk){const km=k=>`${(Math.round(k/100)*100).toLocaleString('ja-JP')} km`;
+  const where=r=>AUR?((r.aur??0)>=30?`オーロラ帯の中（最大 ${Math.round(r.aur)}%）`:`オーロラ帯の縁（最大 ${Math.round(r.aur)}%）`):`地磁気緯度 ${Math.abs(r.mag).toFixed(0)}° の高緯度`;
+  const lpw=(lp.aur??0)>=30?'、オーロラ帯の中':(lp.aur??0)>=10?'、オーロラ帯の縁':'';
+  let skv,sks,note;
+  if(!needSkew(sp)){skv='不要';sks='短経路はオーロラ帯にかからない';
+    note=AUR?`短経路はオーロラ帯にかかりません（経路上の最大 ${Math.round(sp.aur??0)}%、最高地磁気緯度 ${Math.abs(sp.mag).toFixed(0)}°）。短経路の方位で。`
+      :`オーロラのデータがないため、地磁気緯度で判断しています（最高 ${Math.abs(sp.mag).toFixed(0)}°）。`}
+  else if(sk){const side=sk.off>0?'右（時計回り）':'左（反時計回り）';skv=`${sk.az.toFixed(0)}°`;
+    sks=`${side}に ${Math.abs(sk.off)}°、`+(sk.km-g.km<100?'遠回りはごくわずか':`遠回り 約${km(sk.km-g.km)}`);
+    note=`短経路は<b>${where(sp)}</b>を通ります。ずらした方位 <b>${sk.az.toFixed(0)}°</b> は、オーロラ帯を避けて曲がって届く経路の目安です（届く保証はありません）。`}
+  else{skv='なし';sks='左右60°まで探しても見つからず';
+    note=`短経路は<b>${where(sp)}</b>を通ります。左右60°までずらしても、オーロラ帯を避ける経路は見つかりませんでした。長経路も候補です。`}
+  return`<div class="read3" aria-label="方位"><div class="sp"><div class="k">短経路</div><div class="v">${g.az.toFixed(0)}°</div><div class="s">${km(g.km)}</div></div>`+
+    `<div class="sk"><div class="k">オーロラ帯を避けるなら</div><div class="v">${skv}</div><div class="s">${sks}</div></div>`+
+    `<div class="lp"><div class="k">長経路</div><div class="v">${lp.az.toFixed(0)}°</div><div class="s">${km(lp.km)}${lpw}</div></div></div>`+
+    `<p class="read3-note">${note}</p>`}
 function targetRender(){
   if(!TARGET){drawMap(null);return}
   const now=Date.now(),e=sunElev(TARGET.lat,TARGET.lon,now),[l,c]=dnState(e),[jl,jc]=dnState(sunElev(STATION.lat,STATION.lon,now));
@@ -1598,6 +1625,7 @@ function targetRender(){
   const sk=needSkew(sp)?skewSearch(g,TARGET.lat,TARGET.lon):null;
   drawMap({sp,lp,az:g.az,km:g.km,label:TARGET.short||'',sk});
   $('dxOut').innerHTML=`<div class="tgt-who">${TARGET.label}${ndTag(TARGET.ent)}<span class="loc">${TARGET.loc}</span></div>
+  ${readBoxes(g,sp,lp,sk)}
   <div id="dxSum"></div>
   <h4 class="stp"><span>詳細</span>いまの経路と、これから24時間の物理の目安<span class="kd kd-phy">物理</span></h4>
   <div class="tbl"><table class="paths-tbl"><thead><tr><th>昼夜<br><span class="th2">相手／自局（${esc(STATION.name)}）</span></th><th>短経路<br><span class="th2">方位・距離・最高地磁気緯度<br>オーロラ確率・経路の暗さ</span></th><th>長経路<br><span class="th2">同左</span></th><th>判定（主にローバンド）</th></tr></thead>
