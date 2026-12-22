@@ -1938,7 +1938,7 @@ function nextWin(lat,lon,kind,from,to,now){ // いま以降に終わる最初の
     const a=e+from*6e4,b=e+to*6e4;if(b>now&&(!best||a<best[0]))best=[a,b,e]}
   return best}
 const jst=t=>new Date(t+9*36e5).toISOString().slice(11,16),utc=t=>new Date(t).toISOString().slice(11,16);
-const rel=m=>m<60?`${Math.round(m)}分`:`${Math.floor(m/60)}時間${Math.round(m%60)}分`;
+const rel=m=>{m=Math.round(m);return m<60?`${m}分`:`${Math.floor(m/60)}時間${m%60}分`};
 const off=m=>m===0?'ちょうど':m<0?`${-m}分前`:`${m}分後`;
 function lwRender(){const box=$('lwList');if(!box||!LB)return;const now=Date.now(),rows=[];
   for(const w of LB.windows){if(w.share<0.2)continue;const[who,ev]=REF[w.ref];const ja=w.ref.startsWith('ja');
@@ -1948,7 +1948,7 @@ function lwRender(){const box=$('lwList');if(!box||!LB)return;const now=Date.now
   rows.sort((p,q)=>p.m.a-q.m.a);
   if(!rows.length){box.innerHTML='<span class="fn">窓を出せるだけの記録がまだありません。</span>';return}
   box.innerHTML=rows.map(r=>{const{w,m}=r,inw=m.a<=now,hs=w.hist,mx=Math.max(...hs)||1;
-    const st=inw?`いま窓の中（あと ${rel((m.b-now)/6e4)}）`:`あと ${rel((m.a-now)/6e4)}`;
+    const st=inw?((m.b-now)<15e5?`まもなく閉じます（あと ${Math.max(1,Math.ceil((m.b-now)/6e4))}分）`:`いま窓の中（あと ${rel(Math.ceil((m.b-now)/6e4))}）`):`あと ${rel(Math.ceil((m.a-now)/6e4))}`;
     const others=r.xs.length>1?`<span class="lwr2">${r.xs.map(x=>`${esc(x.nm)} ${jst(x.a)}〜${jst(x.b)}`).join('　')}</span>`:'';
     return `<div class="lwr${inw?' now':''}"><span><b>${RG[w.reg]}・${w.band}</b>　${jst(m.a)}〜${jst(m.b)} JST${r.xs.length>1?`（${esc(m.nm)}）`:''}</span><span class="lwt">${st}</span>`+others+
       `<span class="lwr2">${r.ja?'日本':'相手側'}の${r.ev}の${off(w.from)}〜${off(w.to)}、山は${off(w.peak)}。記録 ${w.n.toLocaleString()}件の ${Math.round(w.share*100)}% がこの窓</span>`+
