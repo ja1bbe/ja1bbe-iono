@@ -246,6 +246,20 @@ details.tier[open]>summary{margin-bottom:16px}
 @media (max-width:560px){.sumrow{grid-template-columns:1fr;gap:0}}
 h4.stp{display:flex;align-items:center;gap:8px;margin:22px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line);font-size:.98rem;color:var(--ink)}
 h4.stp span{flex:none;white-space:nowrap;font-size:.75rem;font-weight:700;color:#111;background:var(--gold);border-radius:4px;padding:1px 8px}
+
+.lwl{display:grid;gap:6px}
+.lwr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.lwr.now{border-color:var(--gold);background:rgba(233,196,106,.08)}
+.lwr b{color:var(--ink)}.lwr .lwt{font-weight:700;color:var(--gold);white-space:nowrap}
+.lwr .lwr2{grid-column:1/-1;font-size:.82rem;color:var(--muted)}
+.lwbar{position:relative;height:6px;border-radius:3px;background:#1d2a38;margin-top:4px;grid-column:1/-1}
+.lwbar i{position:absolute;top:0;bottom:0;border-radius:3px;background:#5fd3f3;opacity:.85}
+.lwbar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#e9c46a}
+.dkc{display:flex;align-items:flex-end;gap:2px;height:90px;border-bottom:1px solid var(--line)}
+.dkc span{flex:1;min-width:3px;background:#5fd3f3;border-radius:2px 2px 0 0;position:relative}
+.dkc span.st{background:#7aa7c7}
+.dkc span.k4::after{content:"";position:absolute;left:50%;top:-8px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#e0453a}
+.dkx{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:3px}
 </style>
 </head>
 <body>
@@ -292,6 +306,28 @@ h4.stp span{flex:none;white-space:nowrap;font-size:.75rem;font-weight:700;color:
     <div class="bw"><span id="why"></span><div class="bpath">高緯度を通るパス（欧州・北米方面）：<span id="pHigh">―</span><br>低緯度のパス（東南アジア・オセアニア方面）：<span id="pLow">―</span></div></div></div>
   <div class="brow" id="vMid"><span class="bk">ミドルバンド<small>30 / 20 / 17m</small></span><span class="state" id="sMid">―</span><div class="bw"><span id="wMid"></span></div></div>
   <div class="brow" id="vHigh"><span class="bk">ハイバンド<small>15 / 12 / 10m</small></span><span class="state" id="sHigh">―</span><div class="bw"><span id="wHigh"></span></div></div>
+</section>
+
+<section class="verdict" id="lowwin">
+  <div class="lab">ローバンドのグレイラインの窓（日本の局の受信の記録から）<span class="kd kd-obs">実測</span><span class="kd kd-pre">予測</span><span style="color:#d64545;font-size:.9em;margin-left:6px">（検証中）</span></div>
+  <p class="fn" style="margin:0 0 6px;color:var(--ink)">160m・80m で 8000km 以上の相手を受信できた時刻を、日の出・日の入りからのずれで数え直すと、方面ごとに受信が集まる時間帯（窓）が見えてきます。次の窓を、日本時間で示します。</p>
+  <div id="lwList" class="lwl"><span class="fn">読み込み中…</span></div>
+  <details class="gdet" id="lwHowD"><summary>この窓の見方</summary>
+    <p class="g1">例えば「欧州・80m　日本の日の出の100分前〜40分後」は、直近28日間に日本の局が欧州の信号を受信した記録が、この時間帯に多く集まったという意味です。山の時刻は最も多かった20分です。</p>
+    <p class="gfine"><span class="glab">詳しく</span>ローバンドは昼側の D層で吸収されるため、経路の片方の端が日の出を迎えると急に聞こえなくなります。その直前は、経路のほとんどが夜で、境目（グレイライン）に沿って電波が伝わりやすい時間帯です。窓は「受信が多かった時間帯」で、電離圏ダクトで届いたのか、通常の多段の反射で届いたのかは区別できません。日の出・日の入りを基準にしているので、季節で時刻（UTC）が動いても、窓は太陽に合わせて動くと考えています。これが本当かどうかを、事前に書いた予測（P10）で確かめています。</p>
+    <p class="gfine"><span class="glab">データと計算の条件</span>PSK Reporter の配信を20分ごとに8分間受信した記録（直近28日間）。相手の位置はエンティティの代表位置（大きな国はグリッドの大区画の中心）、日本側はコールエリアの代表地点で、日の出・日の入りは太陽の上端が地平線にかかる時刻です。4つの基準（日本の日の出・日の入り、相手の日の出・日の入り）のうち、受信が最も集まる基準を自動で選び、山の0.7倍以上が続く範囲を窓としています。米国などの大きな国は位置の幅のため ±40分ほどの誤差があります。北米・南米は相手側の日の出が地域で大きく違うので、代表の地点ごとに示します。毎日 02:40 UTC ごろ更新。</p>
+  </details>
+</section>
+
+<section class="verdict" id="ductbox">
+  <div class="lab">電離圏ダクトの手がかり（遠距離の強い受信の日ごとの記録）<span class="kd kd-obs">実測</span><span style="color:#d64545;font-size:.9em;margin-left:6px">（データ収集中）</span></div>
+  <p class="fn" style="margin:0 0 6px;color:var(--ink)">窓の時刻は毎日ほぼ決まっていますが、強く開く日とそうでない日があります。その差を宇宙天気から前もって言い当てられるかを調べています。予測はまだ出せません。</p>
+  <div id="dkChart"><span class="fn">読み込み中…</span></div>
+  <details class="gdet" id="dkHowD"><summary>この記録の見方と、確かめている候補</summary>
+    <p class="g1">棒の長さは、その日（UTC）に日本の局が欧州・北米の 80m・160m の信号を強く（上位1割の SNR が −5dB 以上）受信した記録の数です。赤い印は、その日の Kp の最大が 4 以上だった日です。</p>
+    <p class="gfine"><span class="glab">確かめている候補</span>（1）Kp が高い日は、高緯度を通る北米・欧州の経路で強い受信が減る。（2）Bz が大きく南を向いた（−5nT 以下）あと北向きに戻った翌晩に、強い受信が増えるか減るか（向きは決めずに記録だけする）。（3）太陽風の速さとの関係。春分（2027年3月20日ごろ）まで集めてから、事前に書いた予測（P11）で判定します。</p>
+    <p class="gfine"><span class="glab">データと計算の条件</span>記録の数は、抜き取り（20分ごとに8分間）×モード×日本のコールエリア×相手のグリッド大区画の行の数です。コンテストの日は運用局が急増して数が大きく振れます。Kp・Bz は NOAA の1時間値（Bz は1時間の平均の最小）。</p>
+  </details>
 </section>
 
 <section class="verdict" id="nowpsk">
@@ -1878,6 +1914,55 @@ document.addEventListener('click',e=>{if(!e.target||e.target.id!=='resetView')re
   try{const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));
     for(const k of ks){if(KEEP.has(k))continue;if(VIEW.includes(k)||/^pc\./.test(k)||/^nowcast\.t\d$/.test(k))localStorage.removeItem(k)}}catch(e2){}
   location.href=location.pathname+location.search});
+/* ---- ローバンドのグレイラインの窓と、ダクトの手がかり（propagation の lowband.json） */
+(function(){
+const LB_URL='https://raw.githubusercontent.com/ja1bbe/propagation/main/data/summary/lowband.json';
+const RG={eu:'欧州',na:'北米',sa:'南米',af:'アフリカ'};
+const REF={ja_rise:['日本','日の出'],ja_set:['日本','日の入り'],dx_rise:['相手','日の出'],dx_set:['相手','日の入り']};
+const REPS={na:[['東部',40.7,-74.0],['中部',41.9,-87.6],['西部',37.8,-122.4]],
+            sa:[['ブラジル南東部',-23.5,-46.6],['アルゼンチン',-34.6,-58.4]],
+            eu:[['中部',50.0,10.0]],af:[['南部',-26.2,28.0]]};
+let LB=null;
+function sunEv(lat,lon,y,m,d,kind){ // UTC ms。白夜・極夜は null
+  const n=(Date.UTC(y,m,d)-Date.UTC(y,0,0))/864e5;let t=12-lon/15;
+  for(let i=0;i<3;i++){const g=2*Math.PI/365*(n-1+(t-12)/24);
+    const eot=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+    const dec=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+    const c=(Math.cos(90.833*R)-Math.sin(lat*R)*Math.sin(dec))/(Math.cos(lat*R)*Math.cos(dec));if(c<-1||c>1)return null;
+    const ha=Math.acos(c)/R;t=(720-4*(lon+(kind==='rise'?ha:-ha))-eot)/60}
+  return Date.UTC(y,m,d)+t*36e5}
+function nextWin(lat,lon,kind,from,to,now){ // いま以降に終わる最初の窓 [始, 終, 基準]
+  const d0=new Date(now);let best=null;
+  for(let k=-1;k<=2;k++){const d=new Date(Date.UTC(d0.getUTCFullYear(),d0.getUTCMonth(),d0.getUTCDate()+k));
+    const e=sunEv(lat,lon,d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),kind);if(e==null)continue;
+    const a=e+from*6e4,b=e+to*6e4;if(b>now&&(!best||a<best[0]))best=[a,b,e]}
+  return best}
+const jst=t=>new Date(t+9*36e5).toISOString().slice(11,16),utc=t=>new Date(t).toISOString().slice(11,16);
+const rel=m=>m<60?`${Math.round(m)}分`:`${Math.floor(m/60)}時間${Math.round(m%60)}分`;
+const off=m=>m===0?'ちょうど':m<0?`${-m}分前`:`${m}分後`;
+function lwRender(){const box=$('lwList');if(!box||!LB)return;const now=Date.now(),rows=[];
+  for(const w of LB.windows){if(w.share<0.2)continue;const[who,ev]=REF[w.ref];const ja=w.ref.startsWith('ja');
+    const pts=ja?[['自局',STATION.lat,STATION.lon]]:(REPS[w.reg]||[]);const xs=[];
+    for(const[nm,la,lo]of pts){const x=nextWin(la,lo,w.ref.endsWith('rise')?'rise':'set',w.from,w.to,now);if(x)xs.push({nm,a:x[0],b:x[1],e:x[2]})}
+    if(!xs.length)continue;const m=xs[Math.floor((xs.length-1)/2)];rows.push({w,who,ev,ja,xs,m})}
+  rows.sort((p,q)=>p.m.a-q.m.a);
+  if(!rows.length){box.innerHTML='<span class="fn">窓を出せるだけの記録がまだありません。</span>';return}
+  box.innerHTML=rows.map(r=>{const{w,m}=r,inw=m.a<=now,hs=w.hist,mx=Math.max(...hs)||1;
+    const st=inw?`いま窓の中（あと ${rel((m.b-now)/6e4)}）`:`あと ${rel((m.a-now)/6e4)}`;
+    const others=r.xs.length>1?`<span class="lwr2">${r.xs.map(x=>`${esc(x.nm)} ${jst(x.a)}〜${jst(x.b)}`).join('　')}</span>`:'';
+    return `<div class="lwr${inw?' now':''}"><span><b>${RG[w.reg]}・${w.band}</b>　${jst(m.a)}〜${jst(m.b)} JST${r.xs.length>1?`（${esc(m.nm)}）`:''}</span><span class="lwt">${st}</span>`+others+
+      `<span class="lwr2">${r.ja?'日本':'相手側'}の${r.ev}の${off(w.from)}〜${off(w.to)}、山は${off(w.peak)}。記録 ${w.n.toLocaleString()}件の ${Math.round(w.share*100)}% がこの窓</span>`+
+      `<div class="lwbar" title="${r.ja?'日本':'相手側'}の${r.ev}の前後4時間の受信の分布">${hs.map((v,i)=>`<i style="left:${i/hs.length*100}%;width:${100/hs.length-0.4}%;opacity:${(0.12+0.88*v/mx).toFixed(2)}"></i>`).join('')}<u style="left:50%"></u></div></div>`}).join('')+
+    `<p class="fn" style="margin:4px 0 0">帯は日の出・日の入りの前後4時間の受信の分布（濃いほど多い）、黄色の線が日の出・日の入りの時刻です。集計：直近${LB.days_back}日間（${esc(LB.since)}〜）、${esc(LB.generated)} 更新。</p>`}
+function dkRender(){const box=$('dkChart');if(!box||!LB)return;const D=LB.days.slice(-28);if(!D.length){box.innerHTML='<span class="fn">記録がまだありません。</span>';return}
+  const val=d=>d.s?(d.eu80+d.na80+d.eu160+d.na160)*72/d.s:0,mx=Math.max(...D.map(val))||1;
+  box.innerHTML=`<div class="dkc">${D.map(d=>`<span class="${d.kp!=null&&d.kp>=4?'k4':''}" style="height:${Math.max(2,val(d)/mx*100)}%" title="${d.d}　強い受信 ${Math.round(val(d))}（欧州80m ${d.eu80}・北米80m ${d.na80}・欧州160m ${d.eu160}・北米160m ${d.na160}）　Kp最大 ${d.kp??'―'}　Bz最小 ${d.bz??'―'}nT　太陽風 ${d.v??'―'}km/s"></span>`).join('')}</div>`+
+    `<div class="dkx"><span>${D[0].d.slice(5)}</span><span>${D[Math.floor(D.length/2)].d.slice(5)}</span><span>${D[D.length-1].d.slice(5)}</span></div>`+
+    `<p class="fn" style="margin:4px 0 0">日付は UTC。棒を長押し（パソコンではマウスを重ねる）と、その日の内訳と宇宙天気が出ます。最も多かった日：${(()=>{const b=D.reduce((p,q)=>val(q)>val(p)?q:p);return `${b.d.slice(5)}（Kp最大 ${b.kp??'―'}、Bz最小 ${b.bz??'―'}nT）`})()}。</p>`}
+function lbLoad(){getJSON(LB_URL).then(d=>{LB=d;lwRender();dkRender()}).catch(()=>{const t='<span class="fn">記録を読み込めませんでした。時間をおいて開き直してください。</span>';if($('lwList'))$('lwList').innerHTML=t;if($('dkChart'))$('dkChart').innerHTML=t})}
+lbLoad();setInterval(()=>{if(!document.hidden)lwRender()},60e3);setInterval(()=>{if(!document.hidden)lbLoad()},3*3600e3);
+window.lwRender=lwRender;
+})();
 load();loadIono();setInterval(load,5*60e3);setInterval(loadIono,15*60e3);setInterval(()=>{dayNight();bandGuide(lastV);targetRender()},60e3);
 })();
 </script>
