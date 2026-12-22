@@ -256,8 +256,8 @@ h4.stp span{flex:none;white-space:nowrap;font-size:.75rem;font-weight:700;color:
 .lwbar i{position:absolute;top:0;bottom:0;border-radius:3px;background:#5fd3f3;opacity:.85}
 .lwbar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#e9c46a}
 .dkc{display:flex;align-items:flex-end;gap:2px;height:90px;border-bottom:1px solid var(--line)}
-.dkc span{flex:1;min-width:3px;background:#5fd3f3;border-radius:2px 2px 0 0;position:relative}
-.dkc span.st{background:#7aa7c7}
+.dkc span{flex:1;min-width:3px;background:#5fd3f3;border-radius:2px 2px 0 0;position:relative;cursor:pointer}
+.dkc span.st{background:#e9c46a}
 .dkc span.k4::after{content:"";position:absolute;left:50%;top:-8px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#e0453a}
 .dkx{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:3px}
 </style>
@@ -1956,9 +1956,13 @@ function lwRender(){const box=$('lwList');if(!box||!LB)return;const now=Date.now
     `<p class="fn" style="margin:4px 0 0">帯は日の出・日の入りの前後4時間の受信の分布（濃いほど多い）、黄色の線が日の出・日の入りの時刻です。集計：直近${LB.days_back}日間（${esc(LB.since)}〜）、${esc(LB.generated)} 更新。</p>`}
 function dkRender(){const box=$('dkChart');if(!box||!LB)return;const D=LB.days.slice(-28);if(!D.length){box.innerHTML='<span class="fn">記録がまだありません。</span>';return}
   const val=d=>d.s?(d.eu80+d.na80+d.eu160+d.na160)*72/d.s:0,mx=Math.max(...D.map(val))||1;
-  box.innerHTML=`<div class="dkc">${D.map(d=>`<span class="${d.kp!=null&&d.kp>=4?'k4':''}" style="height:${Math.max(2,val(d)/mx*100)}%" title="${d.d}　強い受信 ${Math.round(val(d))}（欧州80m ${d.eu80}・北米80m ${d.na80}・欧州160m ${d.eu160}・北米160m ${d.na160}）　Kp最大 ${d.kp??'―'}　Bz最小 ${d.bz??'―'}nT　太陽風 ${d.v??'―'}km/s"></span>`).join('')}</div>`+
+  box.innerHTML=`<div class="dkc">${D.map((d,i)=>`<span data-i="${i}" tabindex="0" class="${d.kp!=null&&d.kp>=4?'k4':''}" style="height:${Math.max(2,val(d)/mx*100)}%" title="${d.d}　強い受信 ${Math.round(val(d))}（欧州80m ${d.eu80}・北米80m ${d.na80}・欧州160m ${d.eu160}・北米160m ${d.na160}）　Kp最大 ${d.kp??'―'}　Bz最小 ${d.bz??'―'}nT　太陽風 ${d.v??'―'}km/s"></span>`).join('')}</div>`+
     `<div class="dkx"><span>${D[0].d.slice(5)}</span><span>${D[Math.floor(D.length/2)].d.slice(5)}</span><span>${D[D.length-1].d.slice(5)}</span></div>`+
-    `<p class="fn" style="margin:4px 0 0">日付は UTC。棒を長押し（パソコンではマウスを重ねる）と、その日の内訳と宇宙天気が出ます。最も多かった日：${(()=>{const b=D.reduce((p,q)=>val(q)>val(p)?q:p);return `${b.d.slice(5)}（Kp最大 ${b.kp??'―'}、Bz最小 ${b.bz??'―'}nT）`})()}。</p>`}
+    `<p class="fn dkSel" id="dkSel" style="margin:6px 0 0;color:var(--ink);min-height:1.4em">棒を押すと、その日の内訳と宇宙天気をここに出します。</p><p class="fn" style="margin:4px 0 0"><span style="color:#e0453a">●</span> は Kp の最大が 4 以上（地磁気が乱れた）日。日付は UTC。最も多かった日：${(()=>{const b=D.reduce((p,q)=>val(q)>val(p)?q:p);return `${b.d.slice(5)}（Kp最大 ${b.kp??'―'}、Bz最小 ${b.bz??'―'}nT）`})()}。</p>`}
+document.addEventListener('click',e=>{const b=e.target.closest('#dkChart .dkc span');if(!b||!LB)return;const D=LB.days.slice(-28),d=D[+b.dataset.i];if(!d)return;
+  document.querySelectorAll('#dkChart .dkc span').forEach(x=>x.classList.toggle('st',x===b));
+  const v=d.s?Math.round((d.eu80+d.na80+d.eu160+d.na160)*72/d.s):0;
+  $('dkSel').textContent=`${d.d}（UTC）　強い受信 ${v}（欧州80m ${d.eu80}・北米80m ${d.na80}・欧州160m ${d.eu160}・北米160m ${d.na160}）　Kp最大 ${d.kp??'―'}　Bz最小 ${d.bz??'―'}nT　太陽風 ${d.v??'―'}km/s`});
 function lbLoad(){getJSON(LB_URL).then(d=>{LB=d;lwRender();dkRender()}).catch(()=>{const t='<span class="fn">記録を読み込めませんでした。時間をおいて開き直してください。</span>';if($('lwList'))$('lwList').innerHTML=t;if($('dkChart'))$('dkChart').innerHTML=t})}
 lbLoad();setInterval(()=>{if(!document.hidden)lwRender()},60e3);setInterval(()=>{if(!document.hidden)lbLoad()},3*3600e3);
 window.lwRender=lwRender;
