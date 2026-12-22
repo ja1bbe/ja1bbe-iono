@@ -264,7 +264,7 @@ h4.stp span{flex:none;white-space:nowrap;font-size:.75rem;font-weight:700;color:
 </div>
 <div class="msg" id="msg"></div>
 <nav class="toc" aria-label="ページ内の段">
-  <a href="#t1"><b>1</b> 電波伝搬の現状</a><a href="#t2"><b>2</b> プロパゲーション</a><a href="#t3"><b>3</b> DXハンティング</a><a href="#t4"><b>4</b> エビデンス</a>
+  <a href="#t1"><b>1</b> 電波伝搬の現状</a><a href="#t2"><b>2</b> プロパゲーション</a><a href="#t3"><b>3</b> DXハンティング</a><a href="#t4"><b>4</b> エビデンス</a><a href="#t5"><b>5</b> 伝搬レーダー</a>
 </nav>
 <p class="kdleg">表示の区別：<span class="kd kd-obs">実測</span> 実際に観測・受信されたもの　<span class="kd kd-phy">物理</span> 太陽の高さ・オーロラ帯などからの計算　<span class="kd kd-pre">予測</span> 過去の記録や予報からの見込み</p>
 
@@ -374,6 +374,22 @@ h4.stp span{flex:none;white-space:nowrap;font-size:.75rem;font-weight:700;color:
 <p class="fn">見かけの高さは、電波が反射して戻るまでの時間から求めた反射点の高さで、h'F2が求まらない夜間などはh'Fで代用しています。急な上昇は擾乱の前触れのことがあります。MUFの目安は、foF2の約3倍（1ホップ約3,000kmの場合のおおよその値）として計算しています。いずれも国分寺の真上の値で、交信したい方向の経路上の状態そのものではありません。観測値は自動処理の結果を含みます。</p>
 <p class="fn">出典：情報通信研究機構（NICT） 電離圏観測データ　<a style="color:var(--gold)" href="https://wdc.nict.go.jp/Ionosphere/index.html" target="_blank" rel="noopener">https://wdc.nict.go.jp/Ionosphere/index.html</a></p>
 
+</details>
+
+<details class="tier" id="t5"><summary><h2><span class="tn">5</span>伝搬レーダー<span class="tchev"></span></h2>
+<p class="lead">シャックの PC で動く、ローテーター操作の画面です。相手を入れると方位を計算し、アンテナをその方位へ向けます。</p></summary>
+<figure style="margin:14px 0 6px"><img src="rotator_app.jpg" alt="ローテーター操作の画面。HP1EU（パナマ）へのショートパス 48°、ロングパス 228° と、自局中心の地図、方面ボタン、停止ボタン" loading="lazy" style="width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px">
+<figcaption class="fn">HP1EU（パナマ）を入れた例。運用中のペディションは NG3K ADXO の一覧から選べます。</figcaption></figure>
+<h3 class="sub">できること</h3>
+<ul class="fn" style="margin:0 0 10px;padding-left:1.2em;line-height:1.8">
+<li><b>方位を出す</b>：コールサインかグリッドを入れると、ショートパス（SP）とロングパス（LP）の方位と距離を出し、「SP へ向ける」「LP へ向ける」で回します。</li>
+<li><b>オーロラ帯の判定</b>：SP・LP それぞれの経路がオーロラ帯にどれだけかかるかを、NOAA OVATION の予測と地磁気緯度から示します。</li>
+<li><b>地図</b>：自局を中心にした正距方位図に、向き（白）・SP（橙）・LP（青）・向けられない範囲（赤）・ペディション（桃）、昼夜の境（グレイライン）とオーロラ（緑）を重ねます。</li>
+<li><b>方面ボタン</b>：欧州・北米・カリブ・アフリカなどを押すと、その方面の方位と助言が出ます。色はいまのオーロラ帯（緑：影響小、黄：縁、赤：通過）です。</li>
+<li><b>手で回す</b>：方位の数値入力、押している間だけ回る微調整（CCW・CW）、ホームポジション、大きな「停止」ボタン。</li>
+</ul>
+<p class="fn">WSJT-X とつなぐと、送信中は回さず、送信が終わってから回ります。WSJT-X とつながっていないときは画面上部に「送信中も回ります。人が見ているときに使ってください」と表示します。判断は操作する人に残し、送信は人が始めます。</p>
+<p class="fn">JA1BBE が自作し、町田のシャック（RC5B-3P）で使っています。MIT ライセンスで公開する予定です（準備中）。紹介ページ：<a style="color:var(--gold)" href="compass.html" target="_blank" rel="noopener">短波帯羅針盤</a></p>
 </details>
 
 <p class="fn rel" style="margin-top:22px">関連：<a href="r27.html" target="_blank" rel="noopener">27日比較（太陽の自転）</a>　<a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener">NOAA Space Weather Prediction Center</a>　<a href="https://swc.nict.go.jp/" target="_blank" rel="noopener">NICT 宇宙天気予報</a></p>
@@ -1820,7 +1836,7 @@ const URL_DX=(()=>{try{const v=(new URLSearchParams(location.search).get('dx')||
 (()=>{const det=$('t3');if(!det)return;if(LS('nowcast.propOpen')==='0')det.open=false;
   det.addEventListener('toggle',()=>{LS('nowcast.propOpen',det.open?'1':'0');if(det.open){targetRender();drawMap(LASTP)}})})();
 // 四段の開閉（1・2・4段）。既定は1段が開く、2・4段が閉じる（HTML の open）。開閉の状態をブラウザに覚える。3段目は伝搬レーダーの開閉（nowcast.propOpen）
-['t1','t2','t4'].forEach(id=>{const d=$(id);if(!d)return;{const v=LS('nowcast.'+id);if(v==='0')d.open=false;else if(v==='1')d.open=true}
+['t1','t2','t4','t5'].forEach(id=>{const d=$(id);if(!d)return;{const v=LS('nowcast.'+id);if(v==='0')d.open=false;else if(v==='1')d.open=true}
   d.addEventListener('toggle',()=>LS('nowcast.'+id,d.open?'1':'0'))});
 // 目次：閉じている段は開いてから移る
 document.querySelectorAll('.toc a').forEach(a=>a.addEventListener('click',()=>{const d=$(a.getAttribute('href').slice(1));if(d&&!d.open)d.open=true}));
