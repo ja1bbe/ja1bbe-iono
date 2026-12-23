@@ -256,7 +256,7 @@ h4.stp span{flex:none;white-space:nowrap;font-size:.75rem;font-weight:700;color:
 .lwbar i{position:absolute;top:0;bottom:0;border-radius:3px;background:#5fd3f3;opacity:.85}
 .lwbar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#e9c46a}
 .dkc{display:flex;align-items:flex-end;gap:2px;height:90px;border-bottom:1px solid var(--line)}
-.dkc span{flex:1;min-width:3px;background:#5fd3f3;border-radius:2px 2px 0 0;position:relative;cursor:pointer;display:flex;flex-direction:column}.dkc span em{display:block;background:#c77dff;border-radius:2px 2px 0 0}.dkc span.wk{box-shadow:0 4px 0 #6b7785}
+.dkc span{flex:1;min-width:3px;background:transparent;border-radius:2px 2px 0 0;position:relative;cursor:pointer;display:flex;flex-direction:column}.dkc span em{display:block;flex:none}.dkc span em:first-child{border-radius:2px 2px 0 0}.dkleg{display:flex;flex-wrap:wrap;gap:2px 12px}.dkleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}.dkc span.wk{box-shadow:0 4px 0 #6b7785}
 .dkc span.st{outline:2px solid #e9c46a;outline-offset:1px}
 .dkc span.k4::after{content:"";position:absolute;left:50%;top:-8px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#e0453a}
 .dkx{margin-top:7px!important;display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:3px}
@@ -321,11 +321,11 @@ h4.stp span{flex:none;white-space:nowrap;font-size:.75rem;font-weight:700;color:
 
 <section class="verdict" id="ductbox">
   <div class="lab">電離圏ダクトの手がかり（遠距離の強い受信の日ごとの記録）<span class="kd kd-obs">実測</span><span style="color:#d64545;font-size:.9em;margin-left:6px">（データ収集中）</span></div>
-  <p class="fn" style="margin:0 0 6px;color:var(--ink)">強い受信を、グレイラインの窓の中（境目に沿って届いたもの）と、窓の外（境目から離れた時刻に届いたもの＝電離圏ダクトの候補）に分けて数えています。それぞれの増減を宇宙天気から前もって言い当てられるかを調べています。予測はまだ出せません。</p>
+  <p class="fn" style="margin:0 0 6px;color:var(--ink)">強い受信を、両端の太陽の高さで分けて数えています。どちらかの端がグレイライン（薄明）のものを除いた「両端とも夜」の受信（紫）を、電離圏ダクトの候補とみなし、その増減を宇宙天気から前もって言い当てられるかを調べています。予測はまだ出せません。</p>
   <div id="dkChart"><span class="fn">読み込み中…</span></div>
   <details class="gdet" id="dkHowD"><summary>この記録の見方と、確かめている候補</summary>
-    <p class="g1">棒の長さは、その日（UTC）に日本の局が欧州・北米の 80m・160m の信号を強く（上位1割の SNR が −5dB 以上）受信した記録の数を、その日の運用の多さで割り戻したものです。水色はグレイラインの窓の中、紫は窓の外です。赤い印は Kp の最大が 4 以上の日、棒の下の灰色は土日です。</p><p class="gfine"><span class="glab">二つに分ける理由</span>グレイラインの窓は日の出・日の入りで毎日ほぼ決まった時刻に開くので、その強さは季節と昼夜の幾何でかなり説明できます。窓の外で強く届くのは、境目に頼らずに電離圏の中を伝わった（ダクトなどの）可能性があり、宇宙天気との結びつきが違うかもしれません。混ぜて数えると、片方の変化がもう片方に隠れてしまいます。</p>
-    <p class="gfine"><span class="glab">確かめている候補</span>（1）Kp が高い日は、高緯度を通る北米・欧州の経路で強い受信が減る。（2）Bz が大きく南を向いた（−5nT 以下）あと北向きに戻った翌晩に、強い受信が増えるか減るか（向きは決めずに記録だけする）。（3）太陽風の速さとの関係。春分（2027年3月20日ごろ）まで集めてから、事前に書いた予測（P11）で判定します。</p>
+    <p class="g1">棒の長さは、その日（UTC）に日本の局が欧州・北米の 80m・160m の信号を強く（上位1割の SNR が −5dB 以上）受信した記録の数を、その日の運用の多さで割り戻したものです。いちばん上の紫が「両端とも夜」、その下の青系がグレイライン（窓の中と、窓の外でも片方の端が薄明のもの）、灰色が相手側が昼のものです。</p><p class="gfine"><span class="glab">二つに分ける理由</span>グレイラインの窓は日の出・日の入りで毎日ほぼ決まった時刻に開くので、その強さは季節と昼夜の幾何でかなり説明できます。窓の外で強く届くのは、境目に頼らずに電離圏の中を伝わった（ダクトなどの）可能性があり、宇宙天気との結びつきが違うかもしれません。混ぜて数えると、片方の変化がもう片方に隠れてしまいます。</p>
+    <p class="gfine"><span class="glab">両端とも夜の分け方</span>グレイラインの窓の外でも、日本側の太陽の高さが −18〜+10°（薄明か、日の出直後・日の入り前の低い太陽）、または相手側が −18〜+3°（薄明）の受信は、境目の効果がありうるので除きます。残った、両端とも太陽が −18° より低い時刻の受信が「両端とも夜」です。日本側が昼（+10° 超）の報告は、海外に置いた受信機を日本のコールで報告している例などが疑われるので、はじめから数えません（12/15 には、1つの受信局からのこうした報告が100件以上ありました）。</p><p class="gfine"><span class="glab">確かめている候補</span>（1）Kp が高い日は、高緯度を通る北米・欧州の経路で強い受信が減る。（2）Bz が大きく南を向いた（−5nT 以下）あと北向きに戻った翌晩に、強い受信が増えるか減るか（向きは決めずに記録だけする）。（3）太陽風の速さとの関係。（4）両端とも夜の受信は、Bz が南を向いた日に多い（P12。12月の探索で見つけた弱い傾向を、新しいデータで確かめます）。春分（2027年3月20日ごろ）まで集めてから、事前に書いた予測（P11・P12）で判定します。</p>
     <p class="gfine"><span class="glab">データと計算の条件</span>記録の数は、抜き取り（20分ごとに8分間）×モード×日本のコールエリア×相手のグリッド大区画の行の数です。運用の多さは、その日に 80m・160m で日本の局が海外の局を受信した記録の行の数（距離を問わない）で、週末やコンテストで増減する分を割り戻すのに使います。窓は上の「グレイラインの窓」と同じもの（直近28日間から求めたもの）です。Kp・Bz は NOAA の1時間値（Bz は1時間の平均の最小）。</p>
   </details>
 </section>
@@ -1955,21 +1955,24 @@ function lwRender(){const box=$('lwList');if(!box||!LB)return;const now=Date.now
       `<div class="lwbar" title="${r.ja?'日本':'相手側'}の${r.ev}の前後4時間の受信の分布">${hs.map((v,i)=>`<i style="left:${i/hs.length*100}%;width:${100/hs.length-0.4}%;opacity:${(0.12+0.88*v/mx).toFixed(2)}"></i>`).join('')}<u style="left:50%"></u></div></div>`}).join('')+
     `<p class="fn" style="margin:4px 0 0">帯は日の出・日の入りの前後4時間の受信の分布（濃いほど多い）、黄色の線が日の出・日の入りの時刻です。集計：直近${LB.days_back}日間（${esc(LB.since)}〜）、${esc(LB.generated)} 更新。</p>`}
 function dkRender(){const box=$('dkChart');if(!box||!LB)return;const D=LB.days.filter(d=>d.s>=60).slice(-28);if(!D.length){box.innerHTML='<span class="fn">記録がまだありません。</span>';return}
-  const split=D.every(d=>d.act!=null&&d.gin!=null);
-  // 運用の多さ（80m・160m の海外の受信の記録 1000行）あたりに割り戻す。古い集計では1日あたりの数
+  const v4=D.every(d=>d.dk!=null),split=D.every(d=>d.act!=null&&d.gin!=null);
   const per=d=>split?1000/Math.max(1,d.act):72/Math.max(1,d.s);
-  const vin=d=>split?d.gin*per(d):(d.eu80+d.na80+d.eu160+d.na160)*per(d),vout=d=>split?d.gout*per(d):0;
-  const mx=Math.max(...D.map(d=>vin(d)+vout(d)))||1;
+  // 積み上げる順（下から）：窓の中、日本側が薄明、相手側が薄明、相手側が昼、両端とも夜（ダクトの候補、いちばん上）
+  const parts=d=>v4?[['gin','#5fd3f3'],['gja','#2b8fb3'],['gdx','#1f6f8f'],['lit','#6b7785'],['dk','#c77dff']].map(([k,c])=>[d[k]*per(d),c])
+    :split?[[d.gin*per(d),'#5fd3f3'],[d.gout*per(d),'#c77dff']]:[[(d.eu80+d.na80+d.eu160+d.na160)*per(d),'#5fd3f3']];
+  const tot=d=>parts(d).reduce((p,q)=>p+q[0],0),mx=Math.max(...D.map(tot))||1;
   const wk=d=>{const w=new Date(d.d+'T00:00:00Z').getUTCDay();return w===0||w===6};
-  box.innerHTML=`<div class="dkc">${D.map((d,i)=>`<span data-i="${i}" tabindex="0" class="dkb${d.kp!=null&&d.kp>=4?' k4':''}${wk(d)?' wk':''}" style="height:${Math.max(2,(vin(d)+vout(d))/mx*100)}%" title="${d.d}"><em style="height:${vout(d)/Math.max(1e-9,vin(d)+vout(d))*100}%"></em></span>`).join('')}</div>`+
+  box.innerHTML=`<div class="dkc">${D.map((d,i)=>{const t=tot(d)||1e-9;return `<span data-i="${i}" tabindex="0" class="dkb${d.kp!=null&&d.kp>=4?' k4':''}${wk(d)?' wk':''}" style="height:${Math.max(2,tot(d)/mx*100)}%" title="${d.d}">${parts(d).slice().reverse().map(([v,c])=>`<em style="height:${v/t*100}%;background:${c}"></em>`).join('')}</span>`}).join('')}</div>`+
     `<div class="dkx"><span>${D[0].d.slice(5)}</span><span>${D[Math.floor(D.length/2)].d.slice(5)}</span><span>${D[D.length-1].d.slice(5)}</span></div>`+
     `<p class="fn dkSel" id="dkSel" style="margin:6px 0 0;color:var(--ink);min-height:1.4em">棒を押すと、その日の内訳と宇宙天気をここに出します。</p>`+
-    `<p class="fn" style="margin:4px 0 0">${split?'<span style="color:#5fd3f3">■</span> グレイラインの窓の中　<span style="color:#c77dff">■</span> 窓の外（電離圏ダクトの候補）　':''}<span style="color:#e0453a">●</span> Kp の最大が 4 以上の日　棒の下の灰色は土日。${split?'高さは、その日に 80m・160m で日本の局が海外の局を受信した記録 1000行あたりの数で、運用の多さ（週末・コンテスト）の分を割り戻しています。':''}日付は UTC。</p>`}
+    `<p class="fn dkleg" style="margin:4px 0 0">${v4?'<span><i style="background:#c77dff"></i>両端とも夜（電離圏ダクトの候補）</span><span><i style="background:#5fd3f3"></i>グレイラインの窓の中</span><span><i style="background:#2b8fb3"></i>窓の外・日本側が薄明</span><span><i style="background:#1f6f8f"></i>窓の外・相手側が薄明</span><span><i style="background:#6b7785"></i>相手側が昼</span>':''}<span><b style="color:#e0453a">●</b> Kp 4 以上の日</span><span>棒の下の灰色は土日</span></p>`+
+    `<p class="fn" style="margin:4px 0 0">${split?'高さは、その日に 80m・160m で日本の局が海外の局を受信した記録 1000行あたりの数で、運用の多さ（週末・コンテスト）の分を割り戻しています。':''}日本側が昼（太陽の高さ +10° 超）の報告は、物理的に考えにくいので数えていません。日付は UTC。</p>`}
 document.addEventListener('click',e=>{const b=e.target.closest('#dkChart .dkc span');if(!b||!LB)return;const D=LB.days.filter(d=>d.s>=60).slice(-28),d=D[+b.dataset.i];if(!d)return;
   document.querySelectorAll('#dkChart .dkc span').forEach(x=>x.classList.toggle('st',x===b));
   const w='日月火水木金土'[new Date(d.d+'T00:00:00Z').getUTCDay()];
-  const io=d.gin!=null?`窓の中 ${d.gin}・窓の外 ${d.gout}（受信の記録 全${(d.act||0).toLocaleString()}行）`:`強い受信 ${d.eu80+d.na80+d.eu160+d.na160}`;
-  $('dkSel').textContent=`${d.d}（${w}、UTC）　${io}　欧州80m ${d.eu80}・北米80m ${d.na80}・欧州160m ${d.eu160}・北米160m ${d.na160}　Kp最大 ${d.kp??'―'}　Bz最小 ${d.bz??'―'}nT　太陽風 ${d.v??'―'}km/s`});
+  const io=d.dk!=null?`両端とも夜 ${d.dk}・窓の中 ${d.gin}・日本側が薄明 ${d.gja}・相手側が薄明 ${d.gdx}・相手側が昼 ${d.lit}（受信の記録 全${(d.act||0).toLocaleString()}行、除外 ${d.sus}）`
+    :d.gin!=null?`窓の中 ${d.gin}・窓の外 ${d.gout}（受信の記録 全${(d.act||0).toLocaleString()}行）`:`強い受信 ${d.eu80+d.na80+d.eu160+d.na160}`;
+  $('dkSel').textContent=`${d.d}（${w}、UTC）　${io}　Kp最大 ${d.kp??'―'}　Bz最小 ${d.bz??'―'}nT　太陽風 ${d.v??'―'}km/s`});
 function lbLoad(){getJSON(LB_URL).then(d=>{LB=d;lwRender();dkRender()}).catch(()=>{const t='<span class="fn">記録を読み込めませんでした。時間をおいて開き直してください。</span>';if($('lwList'))$('lwList').innerHTML=t;if($('dkChart'))$('dkChart').innerHTML=t})}
 lbLoad();setInterval(()=>{if(!document.hidden)lwRender()},60e3);setInterval(()=>{if(!document.hidden)lbLoad()},3*3600e3);
 window.lwRender=lwRender;
