@@ -264,9 +264,14 @@ h4.stp span{flex:none;white-space:nowrap;font-size:.75rem;font-weight:700;color:
 .oneline .olh{font-size:.8rem;font-weight:700;color:var(--gold);margin-bottom:4px}
 .oneline .olh span{font-weight:400;color:var(--muted);margin-left:8px}
 .oneline p{margin:0;font-size:1.02rem;line-height:1.7;color:var(--ink)}
+.oneline .olgo{display:none;margin-top:6px;font-size:.85rem;color:var(--gold)}
+html.olonly body{margin:0;padding:8px}html.olonly body>*:not(.wrap){display:none!important}html.olonly .wrap{padding:0;margin:0;max-width:none}
+html.olonly .wrap>*:not(#oneline){display:none!important}html.olonly .oneline{margin:0}
+html.olonly .oneline .olgo{display:inline-block}
 </style>
 </head>
 <body>
+<script>try{if(new URLSearchParams(location.search).get("only")==="oneline")document.documentElement.classList.add("olonly")}catch(e){}</script>
 <div class="wrap">
 <header>
   <h1>宇宙天気とHF帯バンド ナウキャスト</h1>
@@ -281,7 +286,7 @@ h4.stp span{flex:none;white-space:nowrap;font-size:.75rem;font-weight:700;color:
   <a href="https://ja1bbe.wixsite.com/mysite/contact" target="_blank" rel="noopener" style="margin-left:auto;color:#e9c46a;text-decoration:underline">✉ ご意見・ご感想はこちら</a>
 </div>
 <div class="msg" id="msg"></div>
-<section class="oneline" id="oneline" aria-live="polite"><div class="olh">これから3時間の見通し<span id="olAt"></span></div><p id="olText">読み込み中…</p></section>
+<section class="oneline" id="oneline" aria-live="polite"><div class="olh">これから3時間の見通し<span id="olAt"></span></div><p id="olText">読み込み中…</p><a class="olgo" href="https://ja1bbe.wixsite.com/mysite/宇宙天気ナウキャスト" target="_top" rel="noopener">宇宙天気ナウキャストを開く ›</a></section>
 <nav class="toc" aria-label="ページ内の段">
   <a href="#t1"><b>1</b> 電波伝搬の現状</a><a href="#t2"><b>2</b> プロパゲーション</a><a href="#t3"><b>3</b> DXハンティング</a><a href="#t4"><b>4</b> エビデンス</a><a href="#t5"><b>5</b> 伝搬レーダー</a><a href="#t6"><b>6</b> 他システムとの機能比較</a><a href="#t7"><b>7</b> ここまでの総括</a>
 </nav>
@@ -2029,7 +2034,7 @@ function olRender(){const el=$('olText');if(!el)return;const now=Date.now(),H3=n
   if(p){const aim=p.aim&&p.aim.k==='sk'?`、ずらした方位 ${Math.round(p.aim.az)}°`:p.aim&&p.aim.k==='lp'?`、長経路 ${Math.round(p.aim.az)}°`:'';
     parts.push(`いまのお薦めは ${p.n.replace(/（.*/,'')}・${p.b}（${Math.round(p.az)}°${aim}）`)}
   const t=parts.filter(Boolean);el.textContent=t.length?t.join('。')+'。':'データを読み込んでいます…';
-  const at=$('olAt');if(at)at.textContent=`${hm(now)} JST 時点・詳しくは下の①へ`}
+  const at=$('olAt');if(at)at.textContent=document.documentElement.classList.contains('olonly')?`${hm(now)} JST 時点`:`${hm(now)} JST 時点・詳しくは下の①へ`}
 setInterval(()=>{if(!document.hidden)try{olRender()}catch(e){}},60e3);
 load();loadIono();setInterval(load,5*60e3);setInterval(loadIono,15*60e3);setInterval(()=>{dayNight();bandGuide(lastV);targetRender()},60e3);
 })();
