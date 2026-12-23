@@ -1953,6 +1953,11 @@ function lwRender(){const box=$('lwList');if(!box||!LB)return;const now=Date.now
     return `<div class="lwr${inw?' now':''}"><span><b>${RG[w.reg]}・${w.band}</b>　${jst(m.a)}〜${jst(m.b)} JST${r.xs.length>1?`（${esc(m.nm)}）`:''}</span><span class="lwt">${st}</span>`+others+
       `<span class="lwr2">${r.ja?'日本':'相手側'}の${r.ev}の${off(w.from)}〜${off(w.to)}、山は${off(w.peak)}。記録 ${w.n.toLocaleString()}件の ${Math.round(w.share*100)}% がこの窓</span>`+
       `<div class="lwbar" title="${r.ja?'日本':'相手側'}の${r.ev}の前後4時間の受信の分布">${hs.map((v,i)=>`<i style="left:${i/hs.length*100}%;width:${100/hs.length-0.4}%;opacity:${(0.12+0.88*v/mx).toFixed(2)}"></i>`).join('')}<u style="left:50%"></u></div></div>`}).join('')+
+    (()=>{const shown=new Set(rows.map(r=>r.w.band+' '+r.w.reg)),out=[];
+      for(const reg of['eu','na','sa','af'])for(const band of['80m','160m']){const k=band+' '+reg;if(shown.has(k))continue;
+        const w=LB.windows.find(x=>x.band===band&&x.reg===reg),n=w?w.n:(LB.counts||{})[k];if(n==null)continue;
+        out.push(`<li><b>${RG[reg]}・${band}</b>：${w?`記録 ${n.toLocaleString()}件のうち、いちばん集まる時間帯でも ${Math.round(w.share*100)}% で、決まった時刻の山がまだはっきりしません。`:`記録がまだ ${n.toLocaleString()}件と少なく、窓を出していません（300件から出します）。`}受信できないという意味ではありません。</li>`)}
+      return out.length?`<div class="lwmiss"><div class="fn" style="margin:8px 0 2px;color:var(--ink)">窓を表示していない方面</div><ul class="fn" style="margin:0;padding-left:1.2em">${out.join('')}</ul></div>`:''})()+
     `<p class="fn" style="margin:4px 0 0">帯は日の出・日の入りの前後4時間の受信の分布（濃いほど多い）、黄色の線が日の出・日の入りの時刻です。集計：直近${LB.days_back}日間（${esc(LB.since)}〜）、${esc(LB.generated)} 更新。</p>`}
 function dkRender(){const box=$('dkChart');if(!box||!LB)return;const D=LB.days.filter(d=>d.s>=60).slice(-28);if(!D.length){box.innerHTML='<span class="fn">記録がまだありません。</span>';return}
   const v4=D.every(d=>d.dk!=null),split=D.every(d=>d.act!=null&&d.gin!=null);
