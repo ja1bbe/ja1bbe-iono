@@ -22,6 +22,19 @@ button:hover{border-color:var(--sk)}button:focus-visible{outline:3px solid var(-
 </style>
 </head>
 <body>
+<!-- 公開日まで（2027-02-19 00:00 JST）は中身を見せず、案内だけを出す。?preview=1 を付けると JA1BBE が確認のために開ける -->
+<style>
+#gate{display:none;min-height:60vh;padding:80px 20px;text-align:center;color:#e8eef4;font:16px/1.8 "Zen Kaku Gothic New",system-ui,sans-serif}
+#gate h1{font-size:clamp(28px,5vw,40px);font-weight:900;margin:0 0 14px}
+#gate p{margin:0;color:#9db0c3}
+html.gated body>*:not(#gate){display:none!important}
+html.gated #gate{display:block}
+</style>
+<div id="gate"><h1>短波帯羅針盤</h1><p>このページは 2027年2月19日に公開します。もうしばらくお待ちください。</p></div>
+<script>
+(function(){try{var open=Date.parse('2027-02-19T00:00:00+09:00'),pv=/[?&]preview=1(&|$)/.test(location.search);
+if(Date.now()<open&&!pv)document.documentElement.classList.add('gated')}catch(e){}})();
+</script>
 
 <style>
 .hero{padding:48px 0 56px;background:radial-gradient(circle at 75% 40%,#1b3550 0,var(--bg) 60%)}
