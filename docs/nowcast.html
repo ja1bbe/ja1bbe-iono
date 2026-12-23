@@ -260,6 +260,10 @@ h4.stp span{flex:none;white-space:nowrap;font-size:.75rem;font-weight:700;color:
 .dkc span.st{outline:2px solid #e9c46a;outline-offset:1px}
 .dkc span.k4::after{content:"";position:absolute;left:50%;top:-8px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#e0453a}
 .dkx{margin-top:7px!important;display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:3px}
+.oneline{border:1px solid var(--gold);border-radius:12px;padding:12px 16px;margin:10px 0 14px;background:rgba(233,196,106,.07)}
+.oneline .olh{font-size:.8rem;font-weight:700;color:var(--gold);margin-bottom:4px}
+.oneline .olh span{font-weight:400;color:var(--muted);margin-left:8px}
+.oneline p{margin:0;font-size:1.02rem;line-height:1.7;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -277,6 +281,7 @@ h4.stp span{flex:none;white-space:nowrap;font-size:.75rem;font-weight:700;color:
   <a href="https://ja1bbe.wixsite.com/mysite/contact" target="_blank" rel="noopener" style="margin-left:auto;color:#e9c46a;text-decoration:underline">✉ ご意見・ご感想はこちら</a>
 </div>
 <div class="msg" id="msg"></div>
+<section class="oneline" id="oneline" aria-live="polite"><div class="olh">これから3時間の見通し<span id="olAt"></span></div><p id="olText">読み込み中…</p></section>
 <nav class="toc" aria-label="ページ内の段">
   <a href="#t1"><b>1</b> 電波伝搬の現状</a><a href="#t2"><b>2</b> プロパゲーション</a><a href="#t3"><b>3</b> DXハンティング</a><a href="#t4"><b>4</b> エビデンス</a><a href="#t5"><b>5</b> 伝搬レーダー</a><a href="#t6"><b>6</b> 他システムとの機能比較</a><a href="#t7"><b>7</b> ここまでの総括</a>
 </nav>
@@ -843,7 +848,7 @@ function regionPick(la,lo,g,sp,lp,now){
 function regionRec(la,lo,g,sp,lp,now){const r=regionPick(la,lo,g,sp,lp,now);return r.src==='rec'?`お薦め ${r.b}（記録 ${r.rate}%）`:`お薦め ${r.b}（物理の目安）`}
 // ---- 1段目「いまのお薦め（方面とバンド）」：方面別の経路判定のお薦めを短い一覧に。押すとその方面を3段目の相手に
 var PICKS=[];
-function pickRender(picks){PICKS=picks;const el=$('pickList');if(!el)return;
+function pickRender(picks){PICKS=picks;setTimeout(()=>{try{olRender()}catch(e){}},0);const el=$('pickList');if(!el)return;
   el.innerHTML=picks.map((x,i)=>{const nm=x.n.replace(/（.*/,''),sub=x.src==='rec'?`記録 ${x.rate}%`:'物理の目安';
     const warn=x.aur!=null&&x.aur>=30?'<span class="pw">オーロラ帯を通過</span>':'';
     const aim=!x.aim?'':x.aim.k==='lp'?`<span class="pa" title="短経路がオーロラ帯にかかるので、長経路も試す価値あり">→ 長経路 ${Math.round(x.aim.az)}°</span>`:x.aim.k==='sk'?`<span class="pa" title="短経路も長経路もオーロラ帯にかかるので、ずらした方位も試す価値あり">→ ずらした方位 ${Math.round(x.aim.az)}°</span>`:'<span class="pa">向きを変えても避けにくい</span>';
@@ -1799,7 +1804,7 @@ const EXPL={
   l1:'悪化の予告のしくみ：太陽風の観測衛星は、地球から約150万km太陽寄りの位置（L1点）にいます。毎秒600kmの風なら約40分で地球に届くので、この時間差を使って予告しています。'};
 const EXPL_ORDER=['kp','bz','speed','polar','lowband','fof2','sfi','proton','rscale','after','quiet','rot27','l1'];
 function kpMarkT(k){const b=Math.round(k),f=k-b;return b+(f>0.15?'+':f<-0.15?'-':'')}
-function trendRender(v){const W=$('hero-word');if(!W)return;const now=Date.now();
+function trendRender(v){window.__V=v;setTimeout(()=>{try{olRender()}catch(e){}},0);const W=$('hero-word');if(!W)return;const now=Date.now();
   const k24=(v.kpHist||[]).filter(r=>r[0]>now-86400e3).map(r=>r[1]),mx=k24.length?Math.max(...k24):v.kp;
   const fresh=!!(v.rtswAt&&now-v.rtswAt<=30*60e3),bz=v.bz30??v.bz,sp=v.speed30??v.speed;
   const disturbed=SW_STATE&&typeof SW_STATE.disturbed==='boolean'?SW_STATE.disturbed:(mx>=4&&v.kp>2);
@@ -1971,6 +1976,7 @@ function lwRender(){const box=$('lwList');if(!box||!LB)return;const now=Date.now
     for(const[nm,la,lo]of pts){const x=nextWin(la,lo,w.ref.endsWith('rise')?'rise':'set',w.from,w.to,now);if(x)xs.push({nm,a:x[0],b:x[1],e:x[2]})}
     if(!xs.length)continue;const m=xs[Math.floor((xs.length-1)/2)];rows.push({w,who,ev,ja,xs,m})}
   rows.sort((p,q)=>p.m.a-q.m.a);
+  window.__LWROWS=rows.map(r=>({nm:`${RG[r.w.reg]}・${r.w.band}`,sub:r.xs.length>1?r.m.nm:'',a:r.m.a,b:r.m.b}));setTimeout(()=>{try{olRender()}catch(e){}},0);
   if(!rows.length){box.innerHTML='<span class="fn">窓を出せるだけの記録がまだありません。</span>';return}
   box.innerHTML=rows.map(r=>{const{w,m}=r,inw=m.a<=now,hs=w.hist,mx=Math.max(...hs)||1;
     const st=inw?((m.b-now)<15e5?`まもなく閉じます（あと ${Math.max(1,Math.ceil((m.b-now)/6e4))}分）`:`いま窓の中（あと ${rel(Math.ceil((m.b-now)/6e4))}）`):`あと ${rel(Math.ceil((m.a-now)/6e4))}`;
@@ -2008,6 +2014,23 @@ function lbLoad(){getJSON(LB_URL).then(d=>{LB=d;lwRender();dkRender()}).catch(()
 lbLoad();setInterval(()=>{if(!document.hidden)lwRender()},60e3);setInterval(()=>{if(!document.hidden)lbLoad()},3*3600e3);
 window.lwRender=lwRender;
 })();
+/* ---- ページ冒頭の「これから3時間の見通し」（宇宙天気・グレイラインの窓・いまのお薦めから、100文字ほどで） */
+function olRender(){const el=$('olText');if(!el)return;const now=Date.now(),H3=now+3*3600e3,parts=[];
+  const hm=t=>new Date(t+9*36e5).toISOString().slice(11,16);
+  const v=window.__V,w=$('hero-word')?$('hero-word').textContent:'';
+  if(v&&v.kp!=null){const sp=v.speed30??v.speed;
+    const m={'静穏':'地磁気は静穏','回復途中':'地磁気は回復途中','悪化の兆し':'地磁気が乱れる兆し','乱れ中':'地磁気が乱れ中','地磁気嵐（G1以上）':'地磁気嵐'}[w]||('地磁気は'+w);
+    parts.push(`${m}（Kp ${(+v.kp).toFixed(1)}${sp?`・太陽風 ${Math.round(sp)}km/s`:''}）${/乱れ|嵐|兆し/.test(w)?'。北米・欧州は弱まりやすい':''}`)}
+  const R=(window.__LWROWS||[]).filter(r=>r.a<H3&&r.b>now);
+  if(window.__LWROWS){
+    if(R.length)parts.push('ローバンドは'+R.slice(0,2).map(r=>`${r.nm}${r.sub?`（${r.sub}）`:''}${r.a<=now?`の窓が開いています（${hm(r.b)}まで）`:`の窓が ${hm(r.a)} から`}`).join('、'));
+    else{const n=(window.__LWROWS||[]).find(r=>r.a>now);parts.push(n?`ローバンドの次の窓は ${n.nm} の ${hm(n.a)} から`:'')}}
+  const p=(typeof PICKS!=='undefined'&&PICKS&&PICKS[0])?PICKS[0]:null;
+  if(p){const aim=p.aim&&p.aim.k==='sk'?`、ずらした方位 ${Math.round(p.aim.az)}°`:p.aim&&p.aim.k==='lp'?`、長経路 ${Math.round(p.aim.az)}°`:'';
+    parts.push(`いまのお薦めは ${p.n.replace(/（.*/,'')}・${p.b}（${Math.round(p.az)}°${aim}）`)}
+  const t=parts.filter(Boolean);el.textContent=t.length?t.join('。')+'。':'データを読み込んでいます…';
+  const at=$('olAt');if(at)at.textContent=`${hm(now)} JST 時点・詳しくは下の①へ`}
+setInterval(()=>{if(!document.hidden)try{olRender()}catch(e){}},60e3);
 load();loadIono();setInterval(load,5*60e3);setInterval(loadIono,15*60e3);setInterval(()=>{dayNight();bandGuide(lastV);targetRender()},60e3);
 })();
 </script>
