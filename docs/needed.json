@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20",
+ "updated": "2026-12-24",
  "note": "JA1BBE (incl. JP3WVZ, own call): DXCC entities not yet confirmed on LoTW (Mixed). needed = not worked yet; worked = worked but not confirmed on LoTW.",
  "entities": [
   {
@@ -294,7 +294,7 @@
   {
    "name": "Montserrat",
    "status": "worked",
-   "bands": "20m"
+   "bands": "40m 20m"
   },
   {
    "name": "Mount Athos",
