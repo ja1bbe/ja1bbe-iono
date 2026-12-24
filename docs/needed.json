@@ -476,7 +476,8 @@
   },
   {
    "name": "United Nations HQ",
-   "status": "needed"
+   "status": "worked",
+   "bands": "40m"
   },
   {
    "name": "Wake Island",
