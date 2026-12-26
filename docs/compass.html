@@ -194,6 +194,38 @@ footer{padding:28px 0 40px;border-top:1px solid var(--line);color:var(--mute);fo
   </div>
  </div>
 </section>
+<style>
+.dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.dl{grid-template-columns:minmax(0,1fr)}}
+.dlbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.dlbtn{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--ink);text-decoration:none;
+ background:#0b141d;border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-height:48px;margin-top:10px}
+.dlbtn:hover{border-color:var(--sp)}.dlbtn:focus-visible{outline:3px solid var(--sk);outline-offset:2px}
+.dlbtn b{font-weight:900}.dlbtn span{color:var(--mute);font-size:14px;white-space:nowrap}
+.dl ol{margin:8px 0 0;padding-left:1.4em}.dl li{margin:4px 0}
+.warn{border-left:4px solid var(--sp);padding:6px 12px;margin-top:14px;color:var(--ink);font-size:15px}
+</style>
+<section id="download">
+ <div class="wrap">
+  <h2>ローテーター操作（Pico 版）試用版のダウンロード</h2>
+  <div class="dl">
+   <div class="dlbox">
+    <p class="note" style="margin:0">版 2026.12.26-5 ・ Windows 10／11 ・ Raspberry Pi Pico のインターフェースと RC5B-3P 用</p>
+    <a class="dlbtn" href="compass/rashinban_pico.zip" download><b>ソフト（zip）をダウンロード</b><span>rashinban_pico.zip</span></a>
+    <a class="dlbtn" href="compass/manual_pico.pdf" download><b>取扱説明書（PDF・印刷用）</b><span>manual_pico.pdf</span></a>
+    <a class="dlbtn" href="compass/manual_pico.docx" download><b>取扱説明書（Word）</b><span>manual_pico.docx</span></a>
+   </div>
+   <div>
+    <ol>
+     <li>zip を「ドキュメント」に保存し、右クリック →「すべて展開」。</li>
+     <li>できた「短波帯羅針盤」フォルダの「起動.bat」をダブルクリック。</li>
+     <li>Python が無ければ自動で入れるかを聞きます。あとは取扱説明書の手順どおりです。</li>
+    </ol>
+    <p class="warn">試用版で、無保証です（MIT ライセンス）。回すときは、必ずアンテナが見える所で使ってください。</p>
+   </div>
+  </div>
+ </div>
+</section>
 <footer><div class="wrap">短波帯羅針盤　JA1BBE（PM95RN）</div></footer>
 
 <script>
