@@ -222,7 +222,71 @@ footer{padding:28px 0 40px;border-top:1px solid var(--line);color:var(--mute);fo
      <li>Python が無ければ自動で入れるかを聞きます。あとは取扱説明書の手順どおりです。</li>
     </ol>
     <p class="warn">試用版で、無保証です（MIT ライセンス）。回すときは、必ずアンテナが見える所で使ってください。</p>
+    <p style="margin-top:12px"><a href="#guide" style="color:var(--sk)">画面の案内（写真と説明）はこちら ↓</a></p>
    </div>
+  </div>
+ </div>
+</section>
+<style>
+.gnav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.gnav a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:14px;background:var(--panel)}
+.gnav a:hover{border-color:var(--sp)}
+.gitem{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start;padding:28px 0;border-top:1px dashed var(--line)}
+@media(max-width:900px){.gitem{grid-template-columns:minmax(0,1fr)}}
+.gitem h3{font-size:22px;font-weight:900;margin:0 0 8px}
+.gitem p.gl{margin:0 0 12px;color:var(--mute)}
+.shot{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000}
+.shot img{display:block;width:100%;height:auto}
+.pin{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;pointer-events:none;border-radius:50%;background:var(--sp);color:#141414;
+ font:900 12px/22px "IBM Plex Mono",monospace;text-align:center;box-shadow:0 0 0 2px #0e1823,0 2px 6px #000a}
+.glist{margin:0;padding:0;list-style:none;counter-reset:g}
+.glist li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;margin:0 0 9px;font-size:15px;line-height:1.6}
+.glist li b{width:24px;height:24px;border-radius:50%;background:var(--sp);color:#141414;font:900 13px/24px "IBM Plex Mono",monospace;text-align:center;margin-top:2px}
+</style>
+<section id="guide">
+ <div class="wrap">
+  <h2>画面の案内（ローテーター操作）</h2>
+  <p class="note" style="margin:-6px 0 16px">版 2026.12.26-5 の画面です。写真の番号と、右の説明の番号が対応しています。写真を押すと原寸で開きます。</p>
+  <nav class="gnav"><a href="#g-main">方位の画面（起動したときの画面）</a><a href="#g-prop">伝搬の画面</a><a href="#g-power">送信電力の画面</a><a href="#g-spot">スポットの画面</a><a href="#g-set1">設定（自局・画面・ローテーター）</a><a href="#g-set2">設定（送信中は回さない・相手の位置）</a><a href="#g-set3">設定（知らせ：出来事・音）</a><a href="#g-set4">設定（知らせ：メール・ntfy・交信の記録）</a><a href="#g-calib">校正の窓</a></nav>
+  <div class="gitem" id="g-main">
+   <div class="shot"><a href="compass/img/01c_presets.png" target="_blank" rel="noopener" title="押すと原寸で開きます"><img src="compass/img/01c_presets.png" alt="方位の画面（起動したときの画面）" loading="lazy"></a><span class="pin" style="left:64%;top:22%">1</span><span class="pin" style="left:83%;top:32%">2</span><span class="pin" style="left:63%;top:43%">3</span><span class="pin" style="left:87%;top:43%">4</span><span class="pin" style="left:96%;top:56%">5</span><span class="pin" style="left:41%;top:47%">6</span><span class="pin" style="left:46%;top:61%">7</span><span class="pin" style="left:47%;top:76.5%">8</span><span class="pin" style="left:93%;top:70%">9</span><span class="pin" style="left:62%;top:84%">10</span><span class="pin" style="left:23%;top:18%">11</span><span class="pin" style="left:36%;top:6.6%">12</span><span class="pin" style="left:89%;top:10.5%">13</span><span class="pin" style="left:30%;top:97.7%">14</span></div>
+   <div><h3>方位の画面（起動したときの画面）</h3><p class="gl">相手を選ぶと方位を計算し、オーロラ帯を避ける助言を出します。押したボタンの方位へアンテナを向けます。</p><ol class="glist"><li><b>1</b><span>相手のコールサイン（またはグリッド）を入れて「方位を出す」。数字だけなら方位として扱います</span></li><li><b>2</b><span>運用中のペディション（NG3K ADXO の一覧）から選ぶこともできます</span></li><li><b>3</b><span>ショートパス（SP）の方位と距離。「SP へ向ける」で回します</span></li><li><b>4</b><span>ロングパス（LP）の方位と距離。「LP へ向ける」で回します</span></li><li><b>5</b><span>SP・LP がオーロラ帯にかかるかの判定と、向ける方位の助言</span></li><li><b>6</b><span>自局中心の地図。白が今の向き、橙が SP、青の点線が LP、桃がペディション、緑がオーロラ、暗い所が夜</span></li><li><b>7</b><span>凡例（色と地図の見方）。押すと開閉します</span></li><li><b>8</b><span>方面ボタン。押すとその方面の方位と助言を出します。「→40°」はオーロラ帯を避けてずらした方位</span></li><li><b>9</b><span>方位を数字で向ける／押している間だけ回す微調整／ホームポジションへ</span></li><li><b>10</b><span>停止：回転をすぐ止めます</span></li><li><b>11</b><span>「伝搬を見る ▶」で伝搬の画面へ</span></li><li><b>12</b><span>ブリッジ（ローテーターとのつなぎ役）の状態。緑の「接続中」なら回せます</span></li><li><b>13</b><span>WSJT-X の状態。送信中は回さずに待ちます</span></li><li><b>14</b><span>いまの動き（着いた方位とかかった秒数）</span></li></ol></div>
+  </div>
+  <div class="gitem" id="g-prop">
+   <div class="shot"><a href="compass/img/03_prop.png" target="_blank" rel="noopener" title="押すと原寸で開きます"><img src="compass/img/03_prop.png" alt="伝搬の画面" loading="lazy"></a><span class="pin" style="left:31%;top:21%">1</span><span class="pin" style="left:43.5%;top:67%">2</span><span class="pin" style="left:8%;top:40%">3</span><span class="pin" style="left:85%;top:21%">4</span><span class="pin" style="left:93%;top:42%">5</span><span class="pin" style="left:66%;top:50%">6</span><span class="pin" style="left:21%;top:14%">7</span></div>
+   <div><h3>伝搬の画面</h3><p class="gl">いま日本の局が受信している相手を、バンドごとに地図と方面別の数で見ます（PSK Reporter の記録）。</p><ol class="glist"><li><b>1</b><span>「◀ 方位を見る」で戻る、「送信電力 ▶」で次の画面へ</span></li><li><b>2</b><span>バンドを選ぶ。数字は受信できたエンティティの数</span></li><li><b>3</b><span>水色の点が受信できた相手、金色がまれな相手・未交信。点を押すとその局の方位と助言へ</span></li><li><b>4</b><span>方面ごとに、受信できたエンティティの数</span></li><li><b>5</b><span>これから 3 時間の見通し（過去の記録から）</span></li><li><b>6</b><span>狙い目（全バンドから）。「向ける」でその方位へ回します</span></li><li><b>7</b><span>新しく出た相手のお知らせ</span></li></ol></div>
+  </div>
+  <div class="gitem" id="g-power">
+   <div class="shot"><a href="compass/img/04_power.png" target="_blank" rel="noopener" title="押すと原寸で開きます"><img src="compass/img/04_power.png" alt="送信電力の画面" loading="lazy"></a><span class="pin" style="left:82%;top:18%">1</span><span class="pin" style="left:88%;top:23.6%">2</span><span class="pin" style="left:94%;top:41.6%">3</span><span class="pin" style="left:82%;top:72.5%">4</span><span class="pin" style="left:50.5%;top:80%">5</span><span class="pin" style="left:34%;top:19.7%">6</span></div>
+   <div><h3>送信電力の画面</h3><p class="gl">選んでいる相手に、いまの出力で届くか・聞こえるかを、モード別に見積もります。</p><ol class="glist"><li><b>1</b><span>いま選んでいる相手・バンド・モード（WSJT-X から）</span></li><li><b>2</b><span>送信電力の目安。PSK Reporter の自局の受信報告が集まると、実測から目安を出します</span></li><li><b>3</b><span>届くか・聞こえるか（◎強く ○安定 △ときどき ▲難しい ×届かない）を、FT8・CW・SSB と SP・LP で</span></li><li><b>4</b><span>「▶ 計算の条件」で、相手の設備・パイルアップ・雑音などを変えられます</span></li><li><b>5</b><span>この相手とのバンドごとの交信状況（◎ LoTW 確認済み ● 交信済み）</span></li><li><b>6</b><span>「スポット ▶」で次の画面へ</span></li></ol></div>
+  </div>
+  <div class="gitem" id="g-spot">
+   <div class="shot"><a href="compass/img/05_spot.png" target="_blank" rel="noopener" title="押すと原寸で開きます"><img src="compass/img/05_spot.png" alt="スポットの画面" loading="lazy"></a><span class="pin" style="left:93%;top:26%">1</span><span class="pin" style="left:82%;top:31%">2</span><span class="pin" style="left:68%;top:35.4%">3</span><span class="pin" style="left:73%;top:39.5%">4</span></div>
+   <div><h3>スポットの画面</h3><p class="gl">交信した局を DX クラスターへ知らせる文を作ります。「アップする」を押したときだけ送ります。</p><ol class="glist"><li><b>1</b><span>スポットの案（WSJT-X で交信を記録すると自動で作ります）。直してから送れます</span></li><li><b>2</b><span>コメントに方位を書くか（書かない／SP／LP）</span></li><li><b>3</b><span>相手は CQ を出していたか</span></li><li><b>4</b><span>「アップする」で VE7CC（だめなら W3LPL）へ送ります。「コピー」もできます</span></li></ol></div>
+  </div>
+  <div class="gitem" id="g-set1">
+   <div class="shot"><a href="compass/img/06_set_rotator.png" target="_blank" rel="noopener" title="押すと原寸で開きます"><img src="compass/img/06_set_rotator.png" alt="設定（自局・画面・ローテーター）" loading="lazy"></a><span class="pin" style="left:62%;top:10.7%">1</span><span class="pin" style="left:21%;top:25.8%">2</span><span class="pin" style="left:21%;top:63.5%">3</span><span class="pin" style="left:78%;top:83.8%">4</span><span class="pin" style="left:63%;top:90%">5</span></div>
+   <div><h3>設定（自局・画面・ローテーター）</h3><p class="gl">右上の「設定」で開きます。最初の起動では自動で開きます。</p><ol class="glist"><li><b>1</b><span>自局のコールサイン（表示用）とグリッドロケータ（方位の計算に使う。6 桁がお勧め）</span></li><li><b>2</b><span>地図の大きさ。ノートパソコンは「ふつう」</span></li><li><b>3</b><span>つなぐ機器。Pico 版は「Raspberry Pi Pico」、練習は「シミュレーター」</span></li><li><b>4</b><span>起動したときにブリッジを自動で起動する（閉じると止める）</span></li><li><b>5</b><span>校正を開く（最初に 1 回。手順は取扱説明書の 4 章）</span></li></ol></div>
+  </div>
+  <div class="gitem" id="g-set2">
+   <div class="shot"><a href="compass/img/07_set_tx.png" target="_blank" rel="noopener" title="押すと原寸で開きます"><img src="compass/img/07_set_tx.png" alt="設定（送信中は回さない・相手の位置）" loading="lazy"></a><span class="pin" style="left:21%;top:10.2%">1</span><span class="pin" style="left:22%;top:20.8%">2</span><span class="pin" style="left:41%;top:36.5%">3</span><span class="pin" style="left:80%;top:75%">4</span><span class="pin" style="left:34%;top:82%">5</span></div>
+   <div><h3>設定（送信中は回さない・相手の位置）</h3><ol class="glist"><li><b>1</b><span>送信の判定。FT8・FT4 は WSJT-X、CW・SSB だけなら「判定しない」</span></li><li><b>2</b><span>WSJT-X の UDP。ふつうは auto（WSJT-X の設定を自分で読みます）</span></li><li><b>3</b><span>相手の位置の探し方（上から順に試します）</span></li><li><b>4</b><span>ペディション・オーロラを地図に出す、WSJT-X で選んだ相手に追従する</span></li><li><b>5</b><span>選んだ相手へ自動で回すか（ふつうは「回さない」でボタンで回す）</span></li></ol></div>
+  </div>
+  <div class="gitem" id="g-set3">
+   <div class="shot"><a href="compass/img/08_set_notify1.png" target="_blank" rel="noopener" title="押すと原寸で開きます"><img src="compass/img/08_set_notify1.png" alt="設定（知らせ：出来事・音）" loading="lazy"></a><span class="pin" style="left:21%;top:9.6%">1</span><span class="pin" style="left:21%;top:36%">2</span><span class="pin" style="left:6%;top:39%">3</span><span class="pin" style="left:26%;top:45.2%">4</span><span class="pin" style="left:32%;top:55%">5</span></div>
+   <div><h3>設定（知らせ：出来事・音）</h3><ol class="glist"><li><b>1</b><span>知らせる出来事。喜びの歌＝ペディションを日本の他局が受信、運命＝自局が受信、エリーゼのために＝未確認のエンティティを自局が受信</span></li><li><b>2</b><span>音を出す機器。パソコンのスピーカーを選びます</span></li><li><b>3</b><span>無線機の USB オーディオは選ばないこと（送信の音声に曲が入るおそれ）</span></li><li><b>4</b><span>鳴らさない時間帯（例 23-6）</span></li><li><b>5</b><span>曲の代わりに鳴らす WAV（空なら曲）</span></li></ol></div>
+  </div>
+  <div class="gitem" id="g-set4">
+   <div class="shot"><a href="compass/img/08_set_notify2.png" target="_blank" rel="noopener" title="押すと原寸で開きます"><img src="compass/img/08_set_notify2.png" alt="設定（知らせ：メール・ntfy・交信の記録）" loading="lazy"></a><span class="pin" style="left:12%;top:15.7%">1</span><span class="pin" style="left:57%;top:43%">2</span><span class="pin" style="left:22%;top:61.7%">3</span><span class="pin" style="left:23%;top:74.2%">4</span><span class="pin" style="left:22%;top:90.8%">5</span></div>
+   <div><h3>設定（知らせ：メール・ntfy・交信の記録）</h3><ol class="glist"><li><b>1</b><span>メール（Gmail はアプリ パスワードが必要）</span></li><li><b>2</b><span>スマートフォンの ntfy（無料。推測されにくい長いトピックを）</span></li><li><b>3</b><span>Turbo HAMLOG の Hamlog.hdb（読むだけ）。QSL の受領の印も確認に数えます</span></li><li><b>4</b><span>LoTW（1 日 1 回取り寄せ）か、ダウンロードした ADIF ファイル</span></li><li><b>5</b><span>試しに知らせる（保存前の値で試せます）</span></li></ol></div>
+  </div>
+  <div class="gitem" id="g-calib">
+   <div class="shot"><a href="compass/img/09_calib.png" target="_blank" rel="noopener" title="押すと原寸で開きます"><img src="compass/img/09_calib.png" alt="校正の窓" loading="lazy"></a><span class="pin" style="left:47%;top:28.6%">1</span><span class="pin" style="left:45.5%;top:39.5%">2</span><span class="pin" style="left:50%;top:50.2%">3</span><span class="pin" style="left:60.5%;top:76%">4</span><span class="pin" style="left:46%;top:83.2%">5</span><span class="pin" style="left:61.5%;top:26%">6</span><span class="pin" style="left:79%;top:65%">7</span><span class="pin" style="left:11%;top:95.4%">8</span></div>
+   <div><h3>校正の窓</h3><p class="gl">最初に 1 回、方位の電圧と本当の方位の対応を決めます（20 分ほど）。左の①〜⑤を順に押します。</p><ol class="glist"><li><b>1</b><span>① 電圧を見る（回しません）</span></li><li><b>2</b><span>② 回る向き（1 秒だけ回して、時計回りだったかを聞きます）</span></li><li><b>3</b><span>③ 端から端まで往復して、回り方を測ります（3〜4 分）</span></li><li><b>4</b><span>④ 目印に向けて方位を記録（3 点、なるべく 180° 以上離して）。「太陽で記録」も</span></li><li><b>5</b><span>⑤ 校正表を作り、各点のずれを表示（1〜2° 以内なら合格）</span></li><li><b>6</b><span>いまの校正の状態</span></li><li><b>7</b><span>動きの記録</span></li><li><b>8</b><span>中断（数秒で自動でも止まります）</span></li></ol></div>
+  </div>
+  <div class="gitem" id="g-test">
+   <div class="shot" style="max-width:360px"><a href="compass/img/10_notify_test.png" target="_blank" rel="noopener" title="押すと原寸で開きます"><img src="compass/img/10_notify_test.png" alt="知らせの試しの結果" loading="lazy"></a></div>
+   <div><h3>知らせの試し</h3><p class="gl">設定の「試しに知らせる」の結果です。音を入にしていれば 3 曲が順に鳴り、メール・ntfy・交信の記録を入れていれば、送れたか・読めたかが並びます。</p></div>
   </div>
  </div>
 </section>
