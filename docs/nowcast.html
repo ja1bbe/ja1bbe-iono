@@ -195,6 +195,14 @@ details.tier[open]>summary{margin-bottom:16px}
 .kd-phy{color:#1a0b26;background:#c77dff}
 .kd-pre{color:#1c1606;background:#e9c46a}
 .kdleg{margin:10px 0 0;font-size:.78rem;color:var(--muted);line-height:1.9}
+/* モードの切り替え（2026-12-28） */
+.modebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.modebar .ml{font-size:.9rem;color:var(--muted)}
+.modebar button{font:inherit;font-weight:700;padding:5px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.modebar button.on{background:var(--gold);border-color:var(--gold);color:#111}
+.modebar .mnote{font-size:.8rem;color:var(--muted);flex-basis:100%}
+#modeBox .mdh{font-weight:700;margin:8px 0 2px}
+#modeBox .npline{margin:2px 0}
 .kdleg .kd{margin-left:10px}
 .kdleg .kd:first-child{margin-left:4px}
 .bandsum .brow{display:grid;grid-template-columns:8.5rem 10rem 1fr;gap:12px;align-items:start;padding:10px 0 10px 12px;border-top:1px solid var(--line);border-left:4px solid var(--line)}
@@ -291,8 +299,13 @@ html.olonly .wrap>*:not(#oneline){display:none!important}html.olonly .oneline{ma
 </nav>
 <p class="kdleg">表示の区別：<span class="kd kd-obs">実測</span> 実際に観測・受信されたもの　<span class="kd kd-phy">物理</span> 太陽の高さ・オーロラ帯などからの計算　<span class="kd kd-pre">予測</span> 過去の記録や予報からの見込み</p>
 
+<div class="modebar" id="modebar" role="group" aria-label="モード"><span class="ml">モード</span>
+  <button type="button" data-m="FT8" class="on" aria-pressed="true">FT8</button><button type="button" data-m="CW" aria-pressed="false">CW</button><button type="button" data-m="SSB" aria-pressed="false">SSB</button>
+  <span class="mnote" id="modeNote">FT8：PSK Reporter の受信報告をもとにした表示です（このページの標準）。</span></div>
+
 <details class="tier" id="t1" open><summary><h2><span class="tn">1</span>電波伝搬の現状<span class="tchev"></span></h2>
 <p class="lead">いまどの方面を何mで狙えそうか、バンドの区分ごとの傾向、日本の局が実際に受信している相手です。</p></summary>
+<section class="verdict" id="modeBox" hidden aria-live="polite"><div class="lab" id="modeBoxLab">いまの CW</div><div id="modeBody" class="gtxt">読み込み中…</div></section>
 <section class="verdict trend" id="hero">
   <div class="lab">宇宙天気のいまの傾向（メール配信と同じ判定）<span class="kd kd-obs">実測</span></div>
   <div class="trow"><span class="tword" id="hero-word">…</span><span class="tmx" id="hero-mx"></span></div>
@@ -1709,7 +1722,7 @@ function lbWire() {
   if (gg) gg.onchange = () => { LB.g = +gg.value || 0; save(); targetRender(); };
   if (b) b.onchange = () => { LB.b = b.value; save(); targetRender(); };
   const md = document.getElementById('lbM'), pl = document.getElementById('lbP'), dw = document.getElementById('lbDW'), dg = document.getElementById('lbDG'), me = document.getElementById('lbME');
-  if (md) md.onchange = () => { LB.m = md.value; save(); targetRender(); };
+  if (md) md.onchange = () => { if (typeof setMode === 'function') setMode(md.value); else { LB.m = md.value; save(); targetRender(); } };
   if (pl) pl.onchange = () => { LB.pile = +pl.value || 0; save(); targetRender(); };
   if (dw) dw.onchange = () => { LB.dxw = Math.max(1, Math.min(1500, +dw.value || 500)); save(); targetRender(); };
   if (dg) dg.onchange = () => { LB.dxg = +dg.value || 0; save(); targetRender(); };
@@ -1763,7 +1776,42 @@ var NOW_URL='https://raw.githubusercontent.com/ja1bbe/propagation/main/data/summ
 var NOWJ=null,KPL=[],NOW_TRIED=false;
 var NP_BANDS=['160m','80m','60m','40m','30m','20m','17m','15m','12m','10m','6m'];
 async function loadNow(){try{const r=await fetch(NOW_URL,{cache:'no-store'});if(!r.ok)throw new Error(r.status);NOWJ=await r.json()}catch(e){NOWJ=null}NOW_TRIED=true;
-  try{await loadCty()}catch(e){}nowRender()}
+  try{await loadCty()}catch(e){}nowRender();modeRender()}
+// ---- モードの切り替え（FT8・CW・SSB。2026-12-28）。既定は FT8。選んだモードは覚えておく（?mode=cw でも選べる）
+var MODE='FT8';
+const MODE_NOTE={
+  FT8:'FT8：PSK Reporter の受信報告をもとにした表示です（このページの標準）。',
+  CW:'CW：Reverse Beacon Network（CW を自動で聞き取る世界の受信局）の記録と、DXクラスターの日本の局のスポットで示します。2026年12月28日から集め始めたので、過去の記録による見通しは、データがたまってから加えます。下の地図や「直近3時間に開いていたエンティティ」は FT8 の実測のままです。届く強さの見込みは CW の目安で計算します。',
+  SSB:'SSB：SSB は機械が自動で聞き取って報告するしくみがないため、DXクラスターの日本の局のスポットと、届く強さの見込み（SSB の目安）で示します。下の地図や「直近3時間に開いていたエンティティ」は FT8 の実測のままです。'};
+function setMode(m){m=['FT8','CW','SSB'].includes(m)?m:'FT8';MODE=m;
+  try{localStorage.setItem('pc.mode',m)}catch(e){}
+  document.querySelectorAll('#modebar button').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});
+  const n=$('modeNote');if(n)n.textContent=MODE_NOTE[m];
+  if(typeof LB!=='undefined'&&LB.m!==m){LB.m=m;try{localStorage.setItem('lb',JSON.stringify(LB))}catch(e){}try{targetRender()}catch(e){}}
+  modeRender()}
+function mdList(cells,fmt){const bs=NP_BANDS.filter(b=>cells&&cells[b]);
+  return bs.length?bs.map(b=>`<div class="npline"><b>${b}</b>（${cells[b].n}）：`+cells[b].top.map(fmt).join('、')+'</div>').join(''):'<div class="npline">この3時間にはありませんでした。</div>'}
+function modeRender(){const box=$('modeBox'),body=$('modeBody'),lab=$('modeBoxLab');if(!box)return;
+  if(MODE==='FT8'){box.hidden=true;return}
+  box.hidden=false;lab.innerHTML=`いまの ${MODE}（直近3時間）<span class="kd kd-obs">実測</span>`;
+  const M=NOWJ&&NOWJ.modes&&NOWJ.modes[MODE];
+  if(!M){body.innerHTML=NOW_TRIED?'<p class="g1">'+MODE+' の記録はまだありません（集める処理を動かし始めたところです）。</p>':'読み込み中…';return}
+  const t=x=>`${esc(x.name)}`,tt=x=>`<span title="${x.km.toLocaleString()} km・${x.n}件${x.sk?'・'+x.sk+'局':''}${x.snr!=null?'・SNR '+x.snr+' dB（スキマーの値）':''}">${esc(x.name)}</span>${ndIdx(x.e)}`;
+  let h='';
+  if(MODE==='CW'){
+    h+=`<div class="mdh">日本の局の CW が、海外で聞こえた（RBN のスキマー）</div>`+mdList(M.tx,tt);
+    h+=`<div class="mdh">海外の局の CW が、日本で聞こえた（日本のスキマー）</div>`+mdList(M.rx,tt);
+    h+=`<div class="mdh">国際ビーコン JA2IGY（三重県、100W）が聞こえた所</div>`+mdList(M.bcn,tt);
+    h+=`<div class="mdh">日本の局が DXクラスターでスポットした CW の相手</div>`+mdList(M.spot,tt);
+    h+=`<p class="gfine" style="margin:6px 0 0">RBN の抜き取り ${M.samples||0}回分（20分ごとに8分間）。各バンドで遠い順に最大12。括弧の数はエンティティの数です。名前にマウスを重ねると、距離・件数・聞き取った局の数・SNR を表示します。スキマーの SNR は FT8 と測る幅が違うので、そのままは比べられません。日本の局の CW を出している局は FT8 よりずっと少ないので、「ない」は「届かない」とは限りません。</p>`;
+  }else{
+    h+=`<div class="mdh">日本の局が DXクラスターでスポットした SSB の相手</div>`+mdList(M.spot,tt);
+    h+=`<p class="gfine" style="margin:6px 0 0">DXクラスター（DX Summit）の日本の局のスポットのうち、コメントか周波数の区分から SSB と見なしたものです（周波数からの推定は 2026年12月28日から）。各バンドで遠い順に最大12。SSB は自動の受信報告がないため件数は少なく、「ない」は「届かない」とは限りません。届くかどうかは、下の「届く強さの見込み」（SSB の目安）も参考にしてください。</p>`;
+  }
+  body.innerHTML=h}
+document.querySelectorAll('#modebar button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+(function(){let m=null;try{m=(new URLSearchParams(location.search).get('mode')||'').toUpperCase()||null}catch(e){}
+  if(!m){try{m=localStorage.getItem('pc.mode')}catch(e){}}setMode(m||'FT8')})();
 // 地磁気の乱れの注意：これから3時間の Kp の予報が5以上、いまの Kp が5以上、または Bz の注意
 function npCaution(){const t=Date.now(),f=(KPL||[]).filter(r=>r.t+3*3600e3>t&&r.t<t+3*3600e3).map(r=>r.kp);
   const kpMax=Math.max(SW_NOW&&SW_NOW.kp!=null?SW_NOW.kp:0,...(f.length?f:[0])),se=stormEdge();
