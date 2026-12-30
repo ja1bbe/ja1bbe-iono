@@ -3,180 +3,180 @@
  "name": "国分寺",
  "source": "出典：情報通信研究機構（NICT） 電離圏観測データ https://wdc.nict.go.jp/Ionosphere/index.html",
  "note": "観測値は自動処理の結果を含みます",
- "latest": "2026-12-29T11:15:00Z",
+ "latest": "2026-12-30T12:15:00Z",
  "recent": [
   {
-   "time": "2026-12-29T05:15:00Z",
-   "foF2": 7.34,
-   "hF": 280.0,
-   "hF2": null,
-   "spreadF": false
-  },
-  {
-   "time": "2026-12-29T05:30:00Z",
-   "foF2": 7.94,
-   "hF": 256.0,
-   "hF2": null,
-   "spreadF": false
-  },
-  {
-   "time": "2026-12-29T05:45:00Z",
-   "foF2": 8.02,
-   "hF": 240.0,
-   "hF2": null,
-   "spreadF": false
-  },
-  {
-   "time": "2026-12-29T06:00:00Z",
+   "time": "2026-12-30T06:15:00Z",
    "foF2": 7.38,
+   "hF": 244.0,
+   "hF2": null,
+   "spreadF": false
+  },
+  {
+   "time": "2026-12-30T06:30:00Z",
+   "foF2": 6.78,
+   "hF": 236.0,
+   "hF2": null,
+   "spreadF": false
+  },
+  {
+   "time": "2026-12-30T06:45:00Z",
+   "foF2": 6.26,
+   "hF": 214.0,
+   "hF2": null,
+   "spreadF": false
+  },
+  {
+   "time": "2026-12-30T07:00:00Z",
+   "foF2": 6.14,
+   "hF": 220.0,
+   "hF2": null,
+   "spreadF": false
+  },
+  {
+   "time": "2026-12-30T07:15:00Z",
+   "foF2": 5.7,
+   "hF": 214.0,
+   "hF2": null,
+   "spreadF": false
+  },
+  {
+   "time": "2026-12-30T07:30:00Z",
+   "foF2": 6.02,
+   "hF": 234.0,
+   "hF2": null,
+   "spreadF": false
+  },
+  {
+   "time": "2026-12-30T07:45:00Z",
+   "foF2": 6.1,
+   "hF": 228.0,
+   "hF2": null,
+   "spreadF": false
+  },
+  {
+   "time": "2026-12-30T08:00:00Z",
+   "foF2": 5.78,
+   "hF": 218.0,
+   "hF2": null,
+   "spreadF": false
+  },
+  {
+   "time": "2026-12-30T08:15:00Z",
+   "foF2": 5.66,
    "hF": 230.0,
    "hF2": null,
    "spreadF": false
   },
   {
-   "time": "2026-12-29T06:15:00Z",
-   "foF2": 6.66,
-   "hF": 226.0,
+   "time": "2026-12-30T08:30:00Z",
+   "foF2": 5.46,
+   "hF": 234.0,
    "hF2": null,
    "spreadF": false
   },
   {
-   "time": "2026-12-29T06:30:00Z",
-   "foF2": 6.34,
-   "hF": 226.0,
+   "time": "2026-12-30T08:45:00Z",
+   "foF2": 5.66,
+   "hF": 240.0,
    "hF2": null,
    "spreadF": false
   },
   {
-   "time": "2026-12-29T06:45:00Z",
-   "foF2": 6.5,
-   "hF": 222.0,
+   "time": "2026-12-30T09:00:00Z",
+   "foF2": 5.86,
+   "hF": 238.0,
    "hF2": null,
    "spreadF": false
   },
   {
-   "time": "2026-12-29T07:00:00Z",
-   "foF2": 6.26,
-   "hF": 220.0,
+   "time": "2026-12-30T09:15:00Z",
+   "foF2": 5.94,
+   "hF": 234.0,
    "hF2": null,
    "spreadF": false
   },
   {
-   "time": "2026-12-29T07:15:00Z",
+   "time": "2026-12-30T09:30:00Z",
+   "foF2": 6.02,
+   "hF": 230.0,
+   "hF2": null,
+   "spreadF": false
+  },
+  {
+   "time": "2026-12-30T09:45:00Z",
    "foF2": 5.78,
-   "hF": 216.0,
+   "hF": 224.0,
    "hF2": null,
    "spreadF": false
   },
   {
-   "time": "2026-12-29T07:30:00Z",
-   "foF2": 5.1,
-   "hF": 210.0,
+   "time": "2026-12-30T10:00:00Z",
+   "foF2": 5.42,
+   "hF": 214.0,
    "hF2": null,
    "spreadF": false
   },
   {
-   "time": "2026-12-29T07:45:00Z",
-   "foF2": 4.62,
-   "hF": 216.0,
+   "time": "2026-12-30T10:15:00Z",
+   "foF2": 4.7,
+   "hF": 212.0,
    "hF2": null,
    "spreadF": false
   },
   {
-   "time": "2026-12-29T08:00:00Z",
-   "foF2": 4.02,
+   "time": "2026-12-30T10:30:00Z",
+   "foF2": 3.98,
    "hF": 220.0,
    "hF2": null,
    "spreadF": false
   },
   {
-   "time": "2026-12-29T08:15:00Z",
+   "time": "2026-12-30T10:45:00Z",
+   "foF2": 3.98,
+   "hF": 220.0,
+   "hF2": null,
+   "spreadF": false
+  },
+  {
+   "time": "2026-12-30T11:00:00Z",
    "foF2": 3.82,
    "hF": 240.0,
    "hF2": null,
    "spreadF": false
   },
   {
-   "time": "2026-12-29T08:30:00Z",
-   "foF2": 3.9,
-   "hF": 252.0,
-   "hF2": null,
-   "spreadF": false
-  },
-  {
-   "time": "2026-12-29T08:45:00Z",
-   "foF2": 3.94,
-   "hF": 254.0,
-   "hF2": null,
-   "spreadF": false
-  },
-  {
-   "time": "2026-12-29T09:00:00Z",
-   "foF2": 3.94,
-   "hF": 258.0,
-   "hF2": null,
-   "spreadF": false
-  },
-  {
-   "time": "2026-12-29T09:15:00Z",
-   "foF2": 4.22,
-   "hF": 262.0,
-   "hF2": null,
-   "spreadF": false
-  },
-  {
-   "time": "2026-12-29T09:30:00Z",
-   "foF2": 4.62,
-   "hF": 248.0,
-   "hF2": null,
-   "spreadF": false
-  },
-  {
-   "time": "2026-12-29T09:45:00Z",
-   "foF2": 4.9,
-   "hF": 228.0,
-   "hF2": null,
-   "spreadF": false
-  },
-  {
-   "time": "2026-12-29T10:00:00Z",
-   "foF2": 4.74,
-   "hF": 216.0,
-   "hF2": null,
-   "spreadF": false
-  },
-  {
-   "time": "2026-12-29T10:15:00Z",
-   "foF2": 17.7,
-   "hF": 220.0,
-   "hF2": null,
-   "spreadF": false
-  },
-  {
-   "time": "2026-12-29T10:30:00Z",
-   "foF2": 4.22,
-   "hF": 214.0,
-   "hF2": null,
-   "spreadF": false
-  },
-  {
-   "time": "2026-12-29T10:45:00Z",
-   "foF2": 3.9,
-   "hF": 222.0,
-   "hF2": null,
-   "spreadF": false
-  },
-  {
-   "time": "2026-12-29T11:00:00Z",
+   "time": "2026-12-30T11:15:00Z",
    "foF2": 3.58,
-   "hF": 222.0,
+   "hF": 242.0,
    "hF2": null,
    "spreadF": false
   },
   {
-   "time": "2026-12-29T11:15:00Z",
-   "foF2": 3.18,
-   "hF": 212.0,
+   "time": "2026-12-30T11:30:00Z",
+   "foF2": 3.26,
+   "hF": 242.0,
+   "hF2": null,
+   "spreadF": false
+  },
+  {
+   "time": "2026-12-30T11:45:00Z",
+   "foF2": 3.3,
+   "hF": 298.0,
+   "hF2": null,
+   "spreadF": false
+  },
+  {
+   "time": "2026-12-30T12:00:00Z",
+   "foF2": 3.34,
+   "hF": 308.0,
+   "hF2": null,
+   "spreadF": false
+  },
+  {
+   "time": "2026-12-30T12:15:00Z",
+   "foF2": 3.14,
+   "hF": 354.0,
    "hF2": null,
    "spreadF": false
   }
