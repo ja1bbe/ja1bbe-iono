@@ -72,7 +72,7 @@ input{padding:6px 10px;width:11em;text-transform:uppercase;font-family:var(--mon
 <div role="group" aria-label="太陽活動"><span class="fn">もとの記録</span><button data-c="auto">自動</button><button data-c="low">SFI 低</button><button data-c="mid">中</button><button data-c="high">高</button></div><p class="fn" id="cl"></p></div>
 <section class="box"><h3>宇宙天気の影響<span class="kd obs">実測</span><span class="kd pre">予測</span></h3>
 <p id="swx" style="margin:0 0 8px"></p><div class="sc"><table id="sw"></table></div>
-<p class="fn">実効Kpは、NOAAのKpと、太陽風速度×南向きBz（直近3時間）から求めた値の大きいほうです。Kpより早く変化に気付けます。倍率は、静かな日と比べたときの届きやすさ（オッズ）で、磁気嵐20日の記録から求めました。▼は0.8倍以下、▼▼は0.5倍以下、▼▼▼は0.25倍以下です。「同じ」は変わらないことを示します。オーロラ確率は参考の表示で、倍率には使っていません。</p></section>
+<p class="fn">実効Kpは、NOAAのKpと、太陽風速度×南向きBz（直近3時間）から求めた値の大きいほうです。Kpより早く変化に気付けます。倍率は、静かな日に期待される届き方を1とした比で、磁気嵐20日の記録から求めました。4段目「エビデンス」の表と同じ意味の数字です。▼は0.8倍以下、▼▼は0.5倍以下、▼▼▼は0.25倍以下です。「同じ」は変わらないことを示します。オーロラ確率は参考の表示で、倍率には使っていません。</p></section>
 <section class="box"><h3>いまのお薦め<span class="kd pre">予測</span><span class="kd obs">実測</span><span class="kd phy">物理</span></h3>
 <p class="fn" style="margin:0">緑の札は、直近3時間にその方面とバンドでCWが実際に届いています。方位とオーロラ帯は計算による目安です。札を押すと、2段目にその方面の1日の変化を出します。</p><div class="picks" id="picks"></div></section>
 <section class="box"><h3>方面とバンド　<span id="hh"></span><span class="kd pre">予測</span><span class="kd obs">実測</span></h3>
@@ -97,8 +97,9 @@ input{padding:6px 10px;width:11em;text-transform:uppercase;font-family:var(--mon
 <section class="box"><h3>見込みの数字</h3>
 <p>「同じ時間に送信が確認できた局のうち、その方面の受信局に届いた割合」です。どこにも届かなかった局は数えられないため、<b>実際に届く確率より高めに出ます</b>。時間帯や方面を比べる目安としてお使いください。</p>
 <p>斜線は記録が少なく判断できない所で、「届かない」という意味ではありません。海外から日本は、日本の受信局が各バンド数局と少ないため割合が低く出ます。色の基準も別にしています。</p>
-<p>「JA局の出方」は、送信が確認できたJA局の1日の延べ数（1時間ごとに数えた合計）です。5局未満のバンドは、開いていないか使う局がいないと考えられ、割合は示していません。</p>
+<p>「JA局の出方」は、送信が確認できたJA局を1時間ごとに数えて1日分を合計した延べ数の、1日あたりの平均です。平均なので小数が付きます。平均が5局未満のバンドは、開いていないか使う局がいないと考えられ、割合は示していません。</p>
 <h3>確かめたこと</h3><p>別の年の12月を予測する試験では、届いた割合の合計が、全バンドでは予測の0.7～1.7倍の範囲でずれました。数字は1の位まで信用せず、色で見てください。</p>
+<p>30～10mはSFIの低・中・高に分けていますが、<b>どの区分も2つの年の20日分だけ</b>です。SFIの違いと、その年ならではの違い（受信局や出ている局の数など）を分けられません。「中」と「低」の12m・10mは出ている局が少なすぎるため、割合を示していません。</p>
 <h3>160mの見込みについて</h3><p>160mは、日本から出ている局が1日の延べで約12局と少なく、全6年をまとめて使っています。日本→海外では、強い設備の1～2局が出ていたかどうかで割合が大きく変わります。別の年で試すと、実際に届いた割合は予測の約6分の1から4倍までずれました。<b>時間帯と方面の目安</b>としてご覧ください。160mに出る局は大きな設備が多いとみられるため、80mより高い数字になることがありますが、同じ設備で比べて160mのほうが届きやすいという意味ではありません。とくに夕方の北欧は、ほとんどが2019年の記録です。海外→日本のずれは、予測の0.7～1.2倍ほどでした。</p>
 <p>ARRL 160mコンテストの時間と、受信側の誤解読とみられる記録は除いています。宇宙天気の補正は80・40mの係数を当てはめたものです。160mだけの嵐の記録は少なく、係数を決めるまでには至っていませんが、実効Kpが高いほど届きにくくなる向きは同じでした。</p>
 <p>80m・40mは、SFIで記録を分けても別の年の予測が良くならなかったため、全6年をまとめて使っています。時間帯はよく合いますが、割合の大きさは年によって大きく変わり、80mでは予測の3分の1から3倍ほどまでずれました。</p>
@@ -128,9 +129,11 @@ const keff=()=>{const e=(sp3??400)*Math.max(0,-(bz3??0))*1e-3,k=Math.min(9,1+.6*
 // 磁気嵐20日と前後の静かな日の比較から求めた係数。実効Kp 3を超えた分の1あたりの対数オッズ [80・40m, 30～17m, 15～10m]
 const SL={"JA_to_DX":{"NA_E":[-0.32,-0.29,-0.58],"NA_C":[-0.44,-0.34,-0.59],"EU_N":[-0.61,-0.56,-0.82],"EU_W":[-0.47,-0.43,-0.68],"NA_W":[-0.17,0,-0.34],"EU_E":[-0.22,0,-0.34],"EU_S":[-0.19,0,-0.32],"NA_X":[-0.29,0,-0.26],"SA":[-0.22,0,-0.3]},"DX_to_JA":{"NA_E":[-0.54,-0.54,-0.66],"NA_C":[-0.51,-0.5,-0.58],"EU_N":[-0.78,-0.77,-0.52],"EU_W":[-0.54,-0.58,-0.56],"NA_W":[-0.3,-0.18,-0.29],"EU_E":[-0.31,-0.2,-0.05],"EU_S":[-0.31,-0.23,-0.1],"NA_X":[-0.28,-0.25,-0.25],"SA":[-0.24,-0.18,-0.19]}};
 const lodd=(i,j)=>{const k=keff(),b=SL[dir][R[i][0]];return k==null||!b?0:b[j<3?0:j<6?1:2]*Math.max(0,Math.min(k,8)-3)};
-const lev=(i,j)=>{const m=Math.exp(lodd(i,j));return m>.8?0:m>.5?1:m>.25?2:3};
+// 静かな日を1とした比。バンドの組ごとに、1日分の見込みの合計を補正の前後で比べる
+const ratio=(i,j)=>{const m=Math.exp(lodd(i,j));if(m==1)return 1;const s=Math.floor(j/3)*3;let a=0,b=0;for(let k=s;k<s+3;k++)for(let h=0;h<24;h++){const v=raw(i,k,h);if(v==null)continue;const p=Math.min(99,Math.max(.2,v))/100,o=p/(1-p)*m;a+=p;b+=o/(1+o)}return a?b/a:m};
+const lev=(i,j)=>{const m=ratio(i,j);return m>.8?0:m>.5?1:m>.25?2:3};
 // 160m（日本→海外）は年による差が大きいので、5％刻みの粗い値にする
-const rough=j=>j==0&&dir=='JA_to_DX',fmt=(v,j)=>v==null?'－':rough(j)?(v<5?'<5':'約'+v):v,val=(i,j,h)=>{const v=val0(i,j,h);return v==null||!rough(j)?v:v<5?2:Math.round(v/5)*5};
+const rough=j=>j==0&&dir=='JA_to_DX',fmt=(v,j)=>v==null?'－':rough(j)?(v<5?'<5':'約'+v):v<TH[dir][0]?'<'+TH[dir][0]:v,pct=(v,j)=>{const f=String(fmt(v,j));return f[0]=='<'?f.slice(1)+'％未満':f+'％'},val=(i,j,h)=>{const v=val0(i,j,h);return v==null||!rough(j)?v:v<5?2:Math.round(v/5)*5};
 const val0=(i,j,h)=>{const v=raw(i,j,h),b=lodd(i,j);if(v==null||!b||h!=hr())return v;const q=Math.max(.2,v)/100,o=q/(1-Math.min(q,.99))*Math.exp(b);return Math.round(100*o/(1+o))};
 const col=v=>v==null?'n':'c'+TH[dir].filter(t=>v>=t).length;
 function az(la,lo){const a=JA[0]*rad,b=la*rad,d=(lo-JA[1])*rad;return(Math.atan2(Math.sin(d)*Math.cos(b),Math.cos(a)*Math.sin(b)-Math.sin(a)*Math.cos(b)*Math.cos(d))/rad+360)%360}
@@ -148,22 +151,22 @@ function ft8(i,b){if(!fresh())return false;const x=(NOW.recent.bands[b]||{}).hit
  return x.some(h=>{const r=REG[h.name];return r==k||(r=='NA'&&/^NA_[WCE]$/.test(k)&&(h.f||[]).some(f=>NAF[k[3]].includes(f)))})}
 function draw(){const K=keff(),fx=(v,n,u)=>v==null?'取得できず':v.toFixed(n)+u;
  $('swx').innerHTML=`<b>実効Kp ${K==null?'―':K.toFixed(1)}</b>（${K==null?'判定できません':K<3?'静穏':K<4?'やや乱れ':K<5?'乱れ':'磁気嵐'}）　Kp ${fx(kp,1,'')}　太陽風速度 ${fx(sp,0,' km/s')}　Bz ${fx(bz,1,' nT')}（30分平均）`;
- const mk=(i,j)=>{const m=Math.exp(lodd(i,j)),l=lev(i,j);return K==null?'―':m>.95?'同じ':`${l?`<b style="color:#f08a4b">${'▼'.repeat(l)}</b> `:''}${m.toFixed(2)}倍`};
+ const mk=(i,j)=>{const m=ratio(i,j),l=lev(i,j);return K==null?'―':m>.95?'同じ':`${l?`<b style="color:#f08a4b">${'▼'.repeat(l)}</b> `:''}${m.toFixed(2)}倍`};
  $('sw').innerHTML='<tr><th>方面</th><th>経路の最高<br>地磁気緯度</th><th>経路上の<br>オーロラ確率</th><th>160～40m</th><th>30～17m</th><th>15～10m</th></tr>'+R.map((r,i)=>{const p=r.length>2?path(r[2],r[3]).mag:null,a=r.length>2?oval(r[2],r[3]):null;return`<tr><th scope="row">${r[1]}</th><td>${p==null?'―':Math.round(p)+'°'}</td><td>${a==null?'―':Math.round(a)+'％'}</td><td>${mk(i,1)}</td><td>${mk(i,4)}</td><td>${mk(i,6)}</td></tr>`}).join('');
  $('adj').textContent=K==null?'宇宙天気を取得できないため、数字は補正していません。':K<=3?'いまは静かなので、数字は補正していません。':'数字は、宇宙天気の影響を入れて補正した値です。';
  $('n160').textContent=dir=='JA_to_DX'?'160mは記録が少なく年の差も大きいため、「<5」「約15」のように粗く示します。':'';
  const h=hr(),t=TH[dir],c=cls();
  document.querySelectorAll('[data-d]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.d==dir));
  document.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c==(man||'auto')));
- $('cl').textContent=`いまは「${CN[c][0]}」：${CN[c][1]}の平日20日。160～40mは、SFIで分けず全6年の記録を使っています`;$('hh').textContent=`${h}時台（${String((h+15)%24).padStart(2,'0')} UTC）`;
+ $('cl').textContent=`いまは「${CN[c][0]}」：${CN[c][1]}の平日20日だけで、数は多くありません。160～40mは、SFIで分けず全6年の記録を使っています`;$('hh').textContent=`${h}時台（${String((h+15)%24).padStart(2,'0')} UTC）`;
  $('lg').innerHTML=[['c4',t[3]+'％以上'],['c3',t[2]+'～'+(t[3]-1)],['c2',t[1]+'～'+(t[2]-1)],['c1',t[0]+'～'+(t[1]-1)],['c0',t[0]+'未満'],['n','記録不足']].map(x=>`<span class="${x[0]}">${x[1]}</span>`).join('');
  const hd=B.map((b,j)=>`<th scope="col">${b}<small>${MHZ[j]}MHz</small></th>`).join('');
  $('grid').innerHTML='<tr><td></td>'+hd+'</tr>'+R.map((r,i)=>`<tr><th scope="row">${r[1]}</th>`+B.map((b,j)=>{const v=val(i,j,h),x=hits(i,b),f=ft8(i,b),q=lev(i,j);
   return`<td class="${col(v)}${x.length?' hit':''}" title="${esc(x.map(e=>e.name).join('、'))}">${fmt(v,j)}${x.length||f||q?`<span class="m">${x.length?'●':''}${f?'F':''}${'▼'.repeat(q)}</span>`:''}</td>`}).join('')+'</tr>').join('')+
-  `<tr><th scope="row" class="act">JA局の出方</th>${ACT[c].map(v=>`<td class="act">${v==null?'―':v>=10?Math.round(v):v}</td>`).join('')}</tr>`;
+  `<tr><th scope="row" class="act">JA局の出方<br><small>1日平均の延べ局数</small></th>${ACT[c].map(v=>`<td class="act">${v==null?'―':v>=10?Math.round(v):v}</td>`).join('')}</tr>`;
  // お薦め：方面ごとに1つ。実況があれば優先する
  const L=[];R.forEach((r,i)=>{let m=null;B.forEach((b,j)=>{const v=val(i,j,h),x=hits(i,b);if(v==null&&!x.length)return;const s=(v??0)+(x.length?(R[i][0].startsWith('NA_')&&i<3?t[0]:t[2]):0);if((v>=t[1]||x.length)&&(!m||s>m.s))m={i,b,v,x,s}});if(m)L.push(m)});L.sort((a,b)=>b.s-a.s);
- $('picks').innerHTML=L.map(m=>{const r=R[m.i],g=r.length>2;return`<button class="pk${m.x.length?' live':''}" data-r="${m.i}"><span>${r[1]}</span><span class="pb">${m.b}</span><small>${m.v!=null&&m.v<t[1]?'見込みは低いが届いた':'見込み'} ${m.v==null?'記録不足':fmt(m.v,B.indexOf(m.b))+'％'}</small>${m.x.length?`<small class="lv">実況：${esc(m.x.slice(0,2).map(e=>e.name).join('、'))}</small>`:''}${g?`<small>短経路 ${Math.round(az(r[2],r[3]))}°</small>`:''}${g&&aur(r[2],r[3])?'<small class="au">オーロラ帯を通る</small>':''}${lev(m.i,B.indexOf(m.b))?`<small style="color:#f08a4b">${'▼'.repeat(lev(m.i,B.indexOf(m.b)))} 弱まりやすい</small>`:''}</button>`}).join('')||'<p>この時間に目立って開く方面はありません。</p>';
+ $('picks').innerHTML=L.map(m=>{const r=R[m.i],g=r.length>2;return`<button class="pk${m.x.length?' live':''}" data-r="${m.i}"><span>${r[1]}</span><span class="pb">${m.b}</span><small>${m.v!=null&&m.v<t[1]?'見込みは低いが届いた':'見込み'} ${m.v==null?'記録不足':pct(m.v,B.indexOf(m.b))}</small>${m.x.length?`<small class="lv">実況：${esc(m.x.slice(0,2).map(e=>e.name).join('、'))}</small>`:''}${g?`<small>短経路 ${Math.round(az(r[2],r[3]))}°</small>`:''}${g&&aur(r[2],r[3])?'<small class="au">オーロラ帯を通る</small>':''}${lev(m.i,B.indexOf(m.b))?`<small style="color:#f08a4b">${'▼'.repeat(lev(m.i,B.indexOf(m.b)))} 弱まりやすい</small>`:''}</button>`}).join('')||'<p>この時間に目立って開く方面はありません。</p>';
  const a=L.filter(m=>m.v!=null&&m.v>=t[1]).slice(0,3).map(m=>`${R[m.i][1]} ${m.b}${m.x.length?'（実況あり）':''}`);
  $('ol').textContent=(a.length?`${h}時台は、${a.join('、')}が狙い目です。`:`${h}時台は、目立って開く方面がありません。`)+(tried&&!fresh()?'実況を取得できないため、過去の記録だけで示しています。':'');
  const T=[];R.forEach((r,i)=>T.push(`<button data-r="${i}" aria-pressed="${i==reg}">${r[1]}</button>`));$('chips').innerHTML=T.join('');
@@ -189,7 +192,7 @@ function sun(t){const d=new Date(t),n=(t-Date.UTC(d.getUTCFullYear(),0,0))/864e5
 function mkArcs(){arcs=[];const h=hr();
  if(view=='live'){if(!fresh()||!CTY)return;const m=(NOW.modes||{}).CW||{},c=(dir=='JA_to_DX'?m.tx:m.rx)||{};
   MB.forEach((b,j)=>{if(!on.has(b)||!c[b])return;c[b].top.concat((c[b].more||[]).map(n=>({name:n}))).forEach(x=>{const q=pos(x.name);if(q)arcs.push({b,q,n:x.name,w:1.1+Math.max(0,Math.min(35,x.snr??10))/16,tx:`${x.name}　${b}${x.snr!=null?`　SNR ${Math.round(x.snr)} dB`:''}`,j})})})}
- else R.forEach((r,i)=>{if(r.length<3)return;B.forEach((b,j)=>{const v=val(i,j,h);if(!on.has(b)||v==null||v<TH[dir][1])return;arcs.push({b,q:[r[2],r[3]],n:r[1],w:1+v/TH[dir][3]*2.2,a:Math.min(1,.45+v/TH[dir][3]*.5),tx:`${r[1]}　${b}　見込み ${fmt(v,j)}％`,j})})});
+ else R.forEach((r,i)=>{if(r.length<3)return;B.forEach((b,j)=>{const v=val(i,j,h);if(!on.has(b)||v==null||v<TH[dir][1])return;arcs.push({b,q:[r[2],r[3]],n:r[1],w:1+v/TH[dir][3]*2.2,a:Math.min(1,.45+v/TH[dir][3]*.5),tx:`${r[1]}　${b}　見込み ${pct(v,j)}`,j})})});
  arcs.forEach(a=>{a.g=gc(JA,a.q);if(dir!='JA_to_DX')a.g.reverse();a.p=(a.j*.37+a.n.length*.13)%1})}
 function base(W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#0c2740';g.fillRect(0,0,W,H);
  if(LAND){g.fillStyle='#3c4a45';g.strokeStyle='#6d8078';g.lineWidth=W/1600;for(const r of LAND){for(const sh of[-W,0,W]){g.beginPath();let last=null,off=0;r.forEach(([lo,la],k)=>{let[x,y]=px(la,lo,W,H);if(last!=null){if(x+off-last>W/2)off-=W;else if(x+off-last<-W/2)off+=W}x+=off;last=x;k?g.lineTo(x+sh,y):g.moveTo(x+sh,y)});g.fill();g.stroke()}}}
@@ -254,7 +257,7 @@ $('f').onsubmit=async e=>{e.preventDefault();const c=$('dx').value.trim().toUppe
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
  if(s.v){view=s.v;mapSet()}if(s.b){if(s.b=='all')on=new Set(MB);else if(on.size==MB.length)on=new Set([s.b]);else{on.has(s.b)?on.delete(s.b):on.add(s.b);if(!on.size)on=new Set(MB)}mapSet()}
  if(s.d)dir=s.d;if(s.c)man=s.c=='auto'?null:s.c;if(s.r)reg=+s.r;if(s.d||s.c||s.r){draw();if(b.classList.contains('pk')||s.r){$('t2').open=true}if(b.closest('#picks')||b.classList.contains('pk'))$('t2').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
-$('mk').onclick=()=>{const h=hr(),n=jst().toISOString().slice(0,16).replace('T',' ');$('rec').value=`記録 ${n} JST / ${dir=='JA_to_DX'?'日本→海外':'海外→日本'} / ${R[reg][1]} / ${h}時台 / SFI ${sfi??'-'} Kp ${kp??'-'} 実効Kp ${keff()==null?'-':keff().toFixed(1)} 速度 ${sp==null?'-':Math.round(sp)} Bz ${bz==null?'-':bz.toFixed(1)} / 表 ${CN[cls()][0]}\n`+B.map((b,j)=>{const v=val(reg,j,h);return`${b}\t${v==null?'記録不足':fmt(v,j)+'%'}${lev(reg,j)?' '+'▼'.repeat(lev(reg,j)):''}${hits(reg,b).length?'\t実況あり':''}`}).join('\n')+'\n出力:      アンテナ:      方位:      結果:'};
+$('mk').onclick=()=>{const h=hr(),n=jst().toISOString().slice(0,16).replace('T',' ');$('rec').value=`記録 ${n} JST / ${dir=='JA_to_DX'?'日本→海外':'海外→日本'} / ${R[reg][1]} / ${h}時台 / SFI ${sfi??'-'} Kp ${kp??'-'} 実効Kp ${keff()==null?'-':keff().toFixed(1)} 速度 ${sp==null?'-':Math.round(sp)} Bz ${bz==null?'-':bz.toFixed(1)} / 表 ${CN[cls()][0]}\n`+B.map((b,j)=>{const v=val(reg,j,h);return`${b}\t${v==null?'記録不足':(rough(j)?fmt(v,j):v)+'%'}${lev(reg,j)?' '+'▼'.repeat(lev(reg,j)):''}${hits(reg,b).length?'\t実況あり':''}`}).join('\n')+'\n出力:      アンテナ:      方位:      結果:'};
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('rec').value);$('cm').textContent='コピーしました'}catch(e){$('rec').select();$('cm').textContent='選択しました。Ctrl+C でコピーしてください'}};
 $('reload').onclick=load;draw();{const w=$('mw');w.scrollLeft=(w.scrollWidth-w.clientWidth)*.47}load();cty().then(mapSet).catch(()=>{});J('https://ja1bbe.github.io/ja1bbe-iono/land.json').then(x=>{LAND=x.rings;mapSet()}).catch(()=>{});setInterval(draw,6e4);setInterval(load,3e5);
 </script></body></html>
