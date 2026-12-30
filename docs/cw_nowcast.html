@@ -47,6 +47,9 @@ td.hit{box-shadow:inset 0 0 0 3px #fff}.act{color:var(--muted);font-size:.82rem}
 .old{border-left:3px solid #d64545;background:rgba(214,69,69,.12);padding:6px 10px;margin:8px 0}
 input{padding:6px 10px;width:11em;text-transform:uppercase;font-family:var(--mono)}textarea{width:100%;height:190px;font:14px/1.6 var(--mono);padding:8px;margin-top:8px}
 @media(max-width:640px){#sw td{font-size:.85rem}#sw th[scope=row],#grid th[scope=row]{white-space:normal;width:5.6em;min-width:5.6em;line-height:1.3;font-size:.8rem}.box{padding:14px 12px}}
+#mw{position:relative;overflow-x:auto;border-radius:10px;border:1px solid var(--line);background:#04090f}#map{display:block;width:100%;min-width:680px;aspect-ratio:5/2}
+#tip{position:absolute;pointer-events:none;background:#0b0b0cf2;border:1px solid var(--gold);border-radius:6px;padding:4px 10px;font-size:.82rem;line-height:1.5;white-space:nowrap}
+.mc{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 10px}.mc>div{display:flex;flex-wrap:wrap;gap:6px}.bc{padding:2px 10px;font-size:.86rem;border-width:2px}.bc[aria-pressed=true]{color:#0b0b0c}
 </style>
 </head>
 <body><div class="wrap">
@@ -54,6 +57,11 @@ input{padding:6px 10px;width:11em;text-transform:uppercase;font-family:var(--mon
 <p>過去6年の冬の記録からの見込みと、いま届いている記録を並べて示します。JA1BBE</p></header>
 <div class="bar"><span id="upd">データを取得しています…</span><button id="reload">今すぐ更新</button><a href="m.html?mode=cw">宇宙天気とHF帯バンド ナウキャストへ</a></div>
 <section class="oneline" aria-live="polite"><div class="olh">いまの見通し</div><p id="ol">読み込み中…</p></section>
+<section class="box" id="mapbox" style="margin-top:16px"><h3><span id="mt">日本のCWは、いまどこへ届いているか</span><span class="kd obs" id="mk1">実測</span></h3>
+<div class="mc"><div role="group" aria-label="地図の内容"><button data-v="live" aria-pressed="true">実況（直近3時間）</button><button data-v="fore" aria-pressed="false">いまの見込み</button></div><div role="group" aria-label="地図の向き"><button data-d="JA_to_DX" aria-pressed="true">日本 → 海外</button><button data-d="DX_to_JA" aria-pressed="false">海外 → 日本</button></div></div>
+<div class="mc"><div id="mb" role="group" aria-label="地図に出すバンド"></div></div>
+<div id="mw"><canvas id="map" role="img" aria-label="日本を中心にした世界地図。CWが届いた相手への大圏経路、昼夜、オーロラを表示"></canvas><div id="tip" hidden></div></div>
+<p class="fn" id="mn"></p><div class="mc" style="margin:8px 0 0"><div><button id="ms">動きを止める</button><button id="mp">画像（PNG）で保存</button></div></div></section>
 <nav class="toc" aria-label="ページ内の段"><a href="#t1"><b>1</b> 電波伝搬の現状</a><a href="#t2"><b>2</b> プロパゲーション</a><a href="#t3"><b>3</b> DXハンティング</a><a href="#t4"><b>4</b> エビデンス</a></nav>
 <p class="fn">表示の区別：<span class="kd obs">実測</span> 実際に受信されたもの　<span class="kd phy">物理</span> 計算　<span class="kd pre">予測</span> 過去の記録からの見込み</p>
 <div class="old" id="warn" hidden></div>
@@ -97,7 +105,7 @@ input{padding:6px 10px;width:11em;text-transform:uppercase;font-family:var(--mon
 <p>方面とバンド別の補正は、この関係を式にしたものです。嵐の組を1つずつ隠して試すと、高緯度の経路では18組中14～17組で予測が良くなりました。作成に使っていない12月の60日分では、良くも悪くもほとんど変わりませんでした。日本→海外の30～17mで中間の経路は、改善しなかったため補正していません。</p>
 <p>この表は嵐の日の値です。ふだんの12月では、実効Kp 3～4でここまで下がらなかったため、画面の補正は3から少しずつ効くように控えめにしています。</p>
 <p>実効Kp 7以上は例が少なく、補正した数字よりさらに半分ほどに落ちる傾向がありました。嵐の後の回復の遅れや、オーロラ帯を避ける方位・長経路の効果は含みません。</p>
-<h3>もとのデータ</h3><p class="fn">見込み：Reverse Beacon Network（2012・2014・2015・2019・2021・2024年12月の平日 各10日と、磁気嵐の比較用の57日）、NASA OMNI。前後1時間の記録と全6年の平均も加えてならしています。宇宙天気の現在値：NOAA SWPC（Kp、太陽風、OVATION）。実況：RBNとPSK Reporterを20分ごとに8分間受け取った、直近3時間の記録。SFI・Kp：NOAA SWPC。国の判定：cty.dat（country-files.com）。</p></section></details>
+<h3>もとのデータ</h3><p class="fn">見込み：Reverse Beacon Network（2012・2014・2015・2019・2021・2024年12月の平日 各10日と、磁気嵐の比較用の57日）、NASA OMNI。前後1時間の記録と全6年の平均も加えてならしています。宇宙天気の現在値：NOAA SWPC（Kp、太陽風、OVATION）。実況：RBNとPSK Reporterを20分ごとに8分間受け取った、直近3時間の記録。SFI・Kp：NOAA SWPC。国の判定：cty.dat（country-files.com）。地図の陸地：Natural Earth（パブリックドメイン）。</p></section></details>
 <p class="fn" style="text-align:center">版：2026-12-30</p>
 </div>
 <script>
@@ -160,11 +168,58 @@ function draw(){const K=keff(),fx=(v,n,u)=>v==null?'取得できず':v.toFixed(n
  else $('dn').textContent='離れた地域をまとめているため、方位は「交信したい相手」で確かめてください。';
  const m=jst().getUTCMonth()+1,w=[];if(![11,12,1].includes(m))w.push('いまは冬ではありません。見込みは12月の記録なので参考になりません。');
  if(K!=null&&K>=5)w.push(`実効Kp ${K.toFixed(1)} の磁気嵐です。高緯度を通る方面は大きく弱まります。${K>=7?'実効Kp 7以上では、補正した数字よりさらに半分ほどに落ちた例が多くありました。':''}`);
- $('warn').hidden=!w.length;$('warn').textContent=w.join(' ');live()}
+ mapSet();$('warn').hidden=!w.length;$('warn').textContent=w.join(' ');live()}
 function live(){const el=$('live'),a=age();if(!NOW){el.textContent=tried?'実況を取得できませんでした。時間をおいて「今すぐ更新」を押してください。':'読み込み中…';return}
  const m=(NOW.modes||{}).CW;if(!m){el.textContent='CWの記録がまだありません。';return}
  const ls=c=>B.filter(b=>c&&c[b]).map(b=>`<div class="npline"><b>${b}</b>（${c[b].n}）：${c[b].top.map(x=>`${esc(x.name)}${x.snr!=null?` ${Math.round(x.snr)}dB`:''}`).join('、')}${c[b].more?`、ほか ${c[b].more.map(esc).join('、')}`:''}</div>`).join('')||'<div class="npline">この3時間にはありませんでした。</div>';
  el.innerHTML=(a>=90?`<div class="old">実況が約${Math.round(a/60)}時間前から更新されていません。表の印には使っていません。</div>`:'')+`<div class="mdh">日本の局のCWが、海外で聞こえた</div>${ls(m.tx)}<div class="mdh">海外の局のCWが、日本で聞こえた</div>${ls(m.rx)}<div class="mdh">国際ビーコン JA2IGY（100W）が聞こえた所</div>${ls(m.bcn)}<p class="fn">抜き取り${m.samples||0}回分（20分ごとに8分間）。遠い順に、13番目からは国名だけを示します。dBは最良のSNRで、FT8の値とは比べられません。CWを出す局は少ないため、「ない」は「届かない」とは限りません。</p>`}
+// ---- 地図（日本を中央に置いた正距円筒図。大圏の短経路で描く）
+const MB=['160m',...B],MC={'160m':'#f7ec59','80m':'#8ee05f','40m':'#ff9d2e','30m':'#ff5f5f','20m':'#c98bff','17m':'#6f9bff','15m':'#46d5ea','12m':'#3be8ac','10m':'#ff78c8'};
+const LO0=-30,LA1=86,LA0=-58,EX={US:[39,-98],CA:[50,-100]};
+let view='live',on=new Set(MB),LAND=null,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,arcs=[],baseC=null,seen=true,mouse=null;
+const px=(la,lo,W,H)=>[((lo-LO0)%360+360)%360/360*W,(LA1-la)/(LA1-LA0)*H];
+function gc(a,b){const A=V(...a),C=V(...b),w=Math.acos(Math.max(-1,Math.min(1,dot(A,C)))),n=Math.max(12,Math.round(w/rad/1.5)),o=[];for(let i=0;i<=n;i++){const s=Math.sin((1-i/n)*w)/Math.sin(w),t=Math.sin(i/n*w)/Math.sin(w),c=A.map((x,k)=>s*x+t*C[k]);o.push([Math.asin(Math.max(-1,Math.min(1,c[2])))/rad,Math.atan2(c[1],c[0])/rad])}return o}
+const pos=n=>{if(n=='United States')return EX.US;if(n=='Canada')return EX.CA;const e=CTY&&CTY.ent.find(e=>e[0]==n);return e?[e[1],e[2]]:null};
+function sun(t){const d=new Date(t),n=(t-Date.UTC(d.getUTCFullYear(),0,0))/864e5,g=2*Math.PI*(n-81)/365,h=d.getUTCHours()+d.getUTCMinutes()/60,eq=9.87*Math.sin(2*g)-7.53*Math.cos(g)-1.5*Math.sin(g);return V(23.44*Math.sin(g),(12-h-eq/60)*15)}
+function mkArcs(){arcs=[];const h=hr();
+ if(view=='live'){if(!fresh()||!CTY)return;const m=(NOW.modes||{}).CW||{},c=(dir=='JA_to_DX'?m.tx:m.rx)||{};
+  MB.forEach((b,j)=>{if(!on.has(b)||!c[b])return;c[b].top.concat((c[b].more||[]).map(n=>({name:n}))).forEach(x=>{const q=pos(x.name);if(q)arcs.push({b,q,n:x.name,w:1.1+Math.max(0,Math.min(35,x.snr??10))/16,tx:`${x.name}　${b}${x.snr!=null?`　SNR ${Math.round(x.snr)} dB`:''}`,j})})})}
+ else R.forEach((r,i)=>{if(r.length<3)return;B.forEach((b,j)=>{const v=val(i,j,h);if(!on.has(b)||v==null||v<TH[dir][1])return;arcs.push({b,q:[r[2],r[3]],n:r[1],w:1+v/TH[dir][3]*2.2,a:Math.min(1,.45+v/TH[dir][3]*.5),tx:`${r[1]}　${b}　見込み ${v}％`,j:j+1})})});
+ arcs.forEach(a=>{a.g=gc(JA,a.q);if(dir!='JA_to_DX')a.g.reverse();a.p=(a.j*.37+a.n.length*.13)%1})}
+function base(W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#0c2740';g.fillRect(0,0,W,H);
+ if(LAND){g.fillStyle='#3c4a45';g.strokeStyle='#6d8078';g.lineWidth=W/1600;for(const r of LAND){for(const sh of[-W,0,W]){g.beginPath();let last=null,off=0;r.forEach(([lo,la],k)=>{let[x,y]=px(la,lo,W,H);if(last!=null){if(x+off-last>W/2)off-=W;else if(x+off-last<-W/2)off+=W}x+=off;last=x;k?g.lineTo(x+sh,y):g.moveTo(x+sh,y)});g.fill();g.stroke()}}}
+ // 昼夜とオーロラ
+ const w=360,h=144,o=document.createElement('canvas');o.width=w;o.height=h;const q=o.getContext('2d'),I=q.createImageData(w,h),S=sun(Date.now());
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const la=LA1-(y+.5)/h*(LA1-LA0),lo=LO0+(x+.5)/w*360,e=Math.asin(Math.max(-1,Math.min(1,dot(V(la,lo),S))))/rad,k=(y*w+x)*4,n=Math.max(0,Math.min(1,(2-e)/14)),A=AUR?AUR[(Math.round(lo)+360)%360*181+Math.round(la)+90]:0,u=Math.min(1,A/45);
+  I.data[k]=u*70;I.data[k+1]=u*255;I.data[k+2]=8+u*130;I.data[k+3]=A>=5?Math.max(n*165,60+u*140):n*165}
+ q.putImageData(I,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(o,0,0,W,H);
+ g.strokeStyle='#ffffff14';g.lineWidth=W/2000;for(let l=0;l<360;l+=30){g.beginPath();g.moveTo(l/360*W,0);g.lineTo(l/360*W,H);g.stroke()}for(let l=-30;l<=60;l+=30){const y=px(l,0,W,H)[1];g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}return c}
+function paint(g,W,H,t,still){const u=W/1000;g.clearRect(0,0,W,H);g.drawImage(baseC&&baseC.width==W?baseC:(baseC=base(W,H)),0,0);
+ const J0=px(...JA,W,H),pt=a=>a.xy&&a.xyW==W?a.xy:(a.xyW=W,a.xy=a.g.map((p,k)=>{const[x,y]=px(p[0],p[1],W,H),f=Math.sin(Math.PI*k/(a.g.length-1))*(a.j-4)*3.2*u;return[x,y+f]}));
+ g.lineCap='round';g.lineJoin='round';
+ for(const a of arcs){const q=pt(a),hi=mouse&&mouse.a==a;const ln=()=>{g.beginPath();q.forEach((p,k)=>k&&Math.abs(p[0]-q[k-1][0])<W/2?g.lineTo(...p):g.moveTo(...p));g.stroke()};
+  g.strokeStyle=MC[a.b];g.globalAlpha=(a.a??.9)*.22;g.lineWidth=a.w*4.2*u;ln();g.globalAlpha=hi?1:(a.a??.9)*.85;g.lineWidth=a.w*(hi?2:1)*u;ln();
+  if(!still||true){const L=q.length-1,f=((t/2600+a.p)%1)*1.15;for(let k=0;k<9;k++){const v=f-k*.012;if(v<0||v>1)continue;const i=Math.min(L-1,Math.floor(v*L)),z=v*L-i;if(Math.abs(q[i+1][0]-q[i][0])>W/2)continue;g.globalAlpha=(1-k/9)*.95;g.fillStyle=k<2?'#fff':MC[a.b];g.beginPath();g.arc(q[i][0]+(q[i+1][0]-q[i][0])*z,q[i][1]+(q[i+1][1]-q[i][1])*z,(2.7-k*.2)*u,0,7);g.fill()}}}
+ g.globalAlpha=1;const done={};for(const a of arcs){const p=px(...a.q,W,H);g.fillStyle=MC[a.b];g.strokeStyle='#fff';g.lineWidth=.8*u;g.beginPath();g.arc(...p,3.2*u,0,7);g.fill();g.stroke();done[a.n]=p}
+ const f=(t/1800)%1;g.strokeStyle='#fff';for(const k of[f,(f+.5)%1]){g.globalAlpha=1-k;g.lineWidth=1.6*u;g.beginPath();g.arc(...J0,(4+k*20)*u,0,7);g.stroke()}g.globalAlpha=1;g.fillStyle='#ff3b3b';g.beginPath();g.arc(...J0,4.6*u,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=1.4*u;g.stroke();
+ // 名前は、重ならないものだけ
+ g.font=`600 ${11.5*u}px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif`;g.textBaseline='middle';const used=[[J0[0]-12*u,J0[1]-10*u,J0[0]+62*u,J0[1]+10*u]],lab=(s,p)=>{const w=g.measureText(s).width;for(const[dx,dy]of[[7*u,0],[-7*u-w,0],[-w/2,-11*u],[-w/2,11*u]]){const x=p[0]+dx,y=p[1]+dy,r=[x-2*u,y-7*u,x+w+2*u,y+7*u];if(r[0]<2||r[2]>W-2||r[1]<2||r[3]>H-20*u||used.some(b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1]))continue;used.push(r);g.lineWidth=3*u;g.strokeStyle='#04090fd9';g.strokeText(s,x,y);g.fillStyle='#fff';g.fillText(s,x,y);return}};
+ g.lineWidth=3*u;g.strokeStyle='#04090fd9';g.strokeText('日本',J0[0]+10*u,J0[1]);g.fillStyle='#ffe08a';g.fillText('日本',J0[0]+10*u,J0[1]);
+ Object.entries(done).sort((a,b)=>Math.hypot(b[1][0]-J0[0],b[1][1]-J0[1])-Math.hypot(a[1][0]-J0[0],a[1][1]-J0[1])).forEach(([n,p])=>lab(n,p));
+ g.font=`${10.5*u}px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif`;g.textBaseline='bottom';const d=jst(),K=keff(),cap=`${d.toISOString().slice(0,16).replace('T',' ')} JST　${view=='live'?'直近3時間の実況':'いまの見込み'}　${dir=='JA_to_DX'?'日本→海外':'海外→日本'}　SFI ${sfi??'-'}　実効Kp ${K==null?'-':K.toFixed(1)}　JA1BBE CWナウキャスト`;g.lineWidth=3*u;g.strokeStyle='#04090fd9';g.strokeText(cap,8*u,H-6*u);g.fillStyle='#dfe6ea';g.fillText(cap,8*u,H-6*u)}
+let raf=0;function mapDraw(){const c=$('map'),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(c.clientWidth*dpr),H=Math.round(W*.4);if(!W)return;if(c.width!=W||c.height!=H){c.width=W;c.height=H}paint(c.getContext('2d'),W,H,run?performance.now():1500,!run)}
+function loop(t){raf=0;if(!run||!seen||document.hidden)return;if(t-(loop.t||0)>33){loop.t=t;mapDraw()}raf=requestAnimationFrame(loop)}
+const kick=()=>{if(run&&!raf&&seen&&!document.hidden)raf=requestAnimationFrame(loop)};
+function mapSet(){baseC=null;mouse=null;$('tip').hidden=true;mkArcs();document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v==view));
+ $('mb').innerHTML=MB.map(b=>`<button class="bc" data-b="${b}" aria-pressed="${on.has(b)}" style="border-color:${MC[b]};${on.has(b)?`background:${MC[b]}`:`color:${MC[b]}`}">${b}</button>`).join('')+'<button class="bc" data-b="all">全部</button>';
+ $('mt').textContent=view=='live'?(dir=='JA_to_DX'?'日本のCWは、いまどこへ届いているか':'いま日本で聞こえている、海外のCW'):(dir=='JA_to_DX'?'いま、どこへ届きそうか':'いま、どこが聞こえそうか');$('mk1').textContent=view=='live'?'実測':'予測';$('mk1').className='kd '+(view=='live'?'obs':'pre');
+ const n=new Set(arcs.map(a=>a.n)).size;$('mn').textContent=(view=='live'?(!tried?'読み込み中です。':!fresh()?'実況を取得できていません。「いまの見込み」はご覧いただけます。':!CTY?'国の位置の表を読み込めないため、線を描けません。':`${n}か国・地域、${arcs.length}本。線の色はバンド、太さはSNR（スキマーの値）です。線に触れると内容を表示します。`):`色の付いた線は、見込みが${TH[dir][1]}％以上の方面とバンドです。太いほど見込みが高く、160mの見込みはまだありません。`)+'暗い所は夜、緑はオーロラの確率が高い所です。線は短経路で描いています。実際に通った経路とは限りません。';
+ $('ms').textContent=run?'動きを止める':'動かす';if(!run||!seen)mapDraw();kick()}
+$('map').onpointerdown=$('map').onpointermove=e=>{const c=$('map'),r=c.getBoundingClientRect(),k=c.width/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;let m=null,dm=14*k;for(const a of arcs)for(const p of a.xy||[]){const d=Math.hypot(p[0]-x,p[1]-y);if(d<dm){dm=d;m=a}}mouse=m?{a:m}:null;const t=$('tip');t.hidden=!m;if(m){const all=arcs.filter(a=>a.n==m.n);t.innerHTML=(all.length>6?all.slice(0,6):all).map(a=>`<span style="color:${MC[a.b]}">●</span> ${esc(a.tx)}`).join('<br>');const X=e.clientX-r.left;t.style.left=Math.max(4,Math.min(X+14,r.width-t.offsetWidth-6))+'px';t.style.top=Math.max(4,Math.min(e.clientY-r.top+14,r.height-t.offsetHeight-6))+'px'}if(!run)mapDraw()};
+$('map').onpointerleave=()=>{mouse=null;$('tip').hidden=true;if(!run)mapDraw()};
+$('ms').onclick=()=>{run=!run;mapSet()};
+$('mp').onclick=()=>{const c=document.createElement('canvas');c.width=3000;c.height=1200;const k=baseC;baseC=null;mouse=null;paint(c.getContext('2d'),3000,1200,1500,true);baseC=k;arcs.forEach(a=>a.xyW=0);c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`cw_map_${jst().toISOString().slice(0,16).replace(/[-:]/g,'').replace('T','_')}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)},'image/png')};
+new IntersectionObserver(e=>{seen=e[0].isIntersecting;kick()}).observe($('map'));document.addEventListener('visibilitychange',kick);new ResizeObserver(()=>{if(!run)mapDraw()}).observe($('map'));
 const J=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw r.status;return r.json()};
 async function own(){const el=$('own'),n=new Date(),out=[];let bad=false;
  for(const k of[0,1]){const d=new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth()-k,1));try{const r=await fetch(`${RAW}own_rbn/${d.toISOString().slice(0,7)}.csv`,{cache:'no-store'});if(r.status==404)continue;if(!r.ok)throw 0;
@@ -192,8 +247,9 @@ $('f').onsubmit=async e=>{e.preventDefault();const c=$('dx').value.trim().toUppe
  const m=fresh()&&NOW.modes&&NOW.modes.CW,lv=m?B.filter(b=>[m.tx,m.rx].some(s=>((s||{})[b]||{top:[]}).top.some(x=>x.name==E[0]))):[];
  o.innerHTML=`<p><b>${esc(c)}</b>：${esc(E[0])}（${R[i][1]}）　短経路 <b>${Math.round(z)}°</b>・長経路 ${Math.round((z+180)%360)}°・約${Math.round(p.km).toLocaleString()} km${aur(E[1],E[2])?'・オーロラ帯を通る目安':''}</p><p>${lv.length?`直近3時間のCWの実況：<b>${lv.join('、')}</b>`:'直近3時間に、この国とのCWの実況はありません。'}</p><p>${R[i][1]}が開きやすい時間：${best.map(x=>`<b>${x[1]}</b> ${x[2]}時台（${x[0]}％）`).join('、')||'目立つ時間はありません'}</p><p class="fn">方位はその国の代表地点へのものです。見込みは方面全体の値で、この国だけの値ではありません。</p>`};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
+ if(s.v){view=s.v;mapSet()}if(s.b){if(s.b=='all')on=new Set(MB);else if(on.size==MB.length)on=new Set([s.b]);else{on.has(s.b)?on.delete(s.b):on.add(s.b);if(!on.size)on=new Set(MB)}mapSet()}
  if(s.d)dir=s.d;if(s.c)man=s.c=='auto'?null:s.c;if(s.r)reg=+s.r;if(s.d||s.c||s.r){draw();if(b.classList.contains('pk')||s.r){$('t2').open=true}if(b.closest('#picks')||b.classList.contains('pk'))$('t2').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
 $('mk').onclick=()=>{const h=hr(),n=jst().toISOString().slice(0,16).replace('T',' ');$('rec').value=`記録 ${n} JST / ${dir=='JA_to_DX'?'日本→海外':'海外→日本'} / ${R[reg][1]} / ${h}時台 / SFI ${sfi??'-'} Kp ${kp??'-'} 実効Kp ${keff()==null?'-':keff().toFixed(1)} 速度 ${sp==null?'-':Math.round(sp)} Bz ${bz==null?'-':bz.toFixed(1)} / 表 ${CN[cls()][0]}\n`+B.map((b,j)=>{const v=val(reg,j,h);return`${b}\t${v==null?'記録不足':v+'%'}${lev(reg,j)?' '+'▼'.repeat(lev(reg,j)):''}${hits(reg,b).length?'\t実況あり':''}`}).join('\n')+'\n出力:      アンテナ:      方位:      結果:'};
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('rec').value);$('cm').textContent='コピーしました'}catch(e){$('rec').select();$('cm').textContent='選択しました。Ctrl+C でコピーしてください'}};
-$('reload').onclick=load;draw();load();setInterval(draw,6e4);setInterval(load,3e5);
+$('reload').onclick=load;draw();{const w=$('mw');w.scrollLeft=(w.scrollWidth-w.clientWidth)*.47}load();cty().then(mapSet).catch(()=>{});J('https://ja1bbe.github.io/ja1bbe-iono/land.json').then(x=>{LAND=x.rings;mapSet()}).catch(()=>{});setInterval(draw,6e4);setInterval(load,3e5);
 </script></body></html>
