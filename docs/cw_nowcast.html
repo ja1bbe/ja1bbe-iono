@@ -95,6 +95,7 @@ input{padding:6px 10px;width:11em;text-transform:uppercase;font-family:var(--mon
 <h3>宇宙天気との関係</h3><p>2012～2025年の10～3月から、最大Kp 6以上の平日20日と、それぞれの前後の静かな日を選び、届いた割合を比べました。静かな日に期待される数を1とすると、次のように変わりました（両方の向き、全バンドの合計）。</p>
 <div class="sc"><table><tr><th>実効Kp</th><th>高緯度の経路<br>（北米中部・東部、北欧・西欧）</th><th>中間の経路<br>（北米西部、東欧・南欧、中南米）</th><th>低緯度の経路<br>（オセアニア、アジア、アフリカ）</th></tr><tr><td>3～4</td><td>0.46</td><td>0.81</td><td>1.05</td></tr><tr><td>4～5</td><td>0.37</td><td>0.77</td><td>0.95</td></tr><tr><td>5～6</td><td>0.42</td><td>0.79</td><td>1.09</td></tr><tr><td>6～7</td><td>0.27</td><td>0.59</td><td>1.04</td></tr><tr><td>7以上</td><td>0.06</td><td>0.25</td><td>0.92</td></tr></table></div>
 <p>方面とバンド別の補正は、この関係を式にしたものです。嵐の組を1つずつ隠して試すと、高緯度の経路では18組中14～17組で予測が良くなりました。作成に使っていない12月の60日分では、良くも悪くもほとんど変わりませんでした。日本→海外の30～17mで中間の経路は、改善しなかったため補正していません。</p>
+<p>この表は嵐の日の値です。ふだんの12月では、実効Kp 3～4でここまで下がらなかったため、画面の補正は3から少しずつ効くように控えめにしています。</p>
 <p>実効Kp 7以上は例が少なく、補正した数字よりさらに半分ほどに落ちる傾向がありました。嵐の後の回復の遅れや、オーロラ帯を避ける方位・長経路の効果は含みません。</p>
 <h3>もとのデータ</h3><p class="fn">見込み：Reverse Beacon Network（2012・2014・2015・2019・2021・2024年12月の平日 各10日と、磁気嵐の比較用の57日）、NASA OMNI。前後1時間の記録と全6年の平均も加えてならしています。宇宙天気の現在値：NOAA SWPC（Kp、太陽風、OVATION）。実況：RBNとPSK Reporterを20分ごとに8分間受け取った、直近3時間の記録。SFI・Kp：NOAA SWPC。国の判定：cty.dat（country-files.com）。</p></section></details>
 <p class="fn" style="text-align:center">版：2026-12-30</p>
@@ -129,13 +130,13 @@ const age=()=>{if(!NOW)return null;const t=Date.parse(NOW.generated.replace(' ',
 const fresh=()=>{const a=age();return a!=null&&a<90};
 // 直近3時間のCW。方面×バンドごとの一覧
 function hits(i,b){if(!fresh())return[];const m=NOW.modes&&NOW.modes.CW;if(!m)return[];const c=(dir=='JA_to_DX'?m.tx:m.rx)||{},k=R[i][0];
- return((c[b]||{}).top||[]).filter(x=>{const r=REG[x.name];return r==k||(r=='NA'&&/^NA_[WCE]$/.test(k))})}
+ return((c[b]||{}).top||[]).concat(((c[b]||{}).more||[]).map(n=>({name:n}))).filter(x=>{const r=REG[x.name];return r==k||(r=='NA'&&/^NA_[WCE]$/.test(k))})}
 const NAF={W:['CM','CN','CO','DM','DN','DO'],C:['DL','EL','EM','EN','EO'],E:['FL','FM','FN','FO','GN']};
 function ft8(i,b){if(!fresh())return false;const x=(NOW.recent.bands[b]||{}).hits||[],k=R[i][0];
  return x.some(h=>{const r=REG[h.name];return r==k||(r=='NA'&&/^NA_[WCE]$/.test(k)&&(h.f||[]).some(f=>NAF[k[3]].includes(f)))})}
 function draw(){const K=keff(),fx=(v,n,u)=>v==null?'取得できず':v.toFixed(n)+u;
  $('swx').innerHTML=`<b>実効Kp ${K==null?'―':K.toFixed(1)}</b>（${K==null?'判定できません':K<3?'静穏':K<4?'やや乱れ':K<5?'乱れ':'磁気嵐'}）　Kp ${fx(kp,1,'')}　太陽風速度 ${fx(sp,0,' km/s')}　Bz ${fx(bz,1,' nT')}（30分平均）`;
- const mk=(i,j)=>{const m=Math.exp(lodd(i,j)),l=lev(i,j);return K==null?'―':m>.95?'同じ':`${l?`<b style="color:#f08a4b">${'▼'.repeat(l)}</b> `:''}約${m.toFixed(m<.1?2:1)}倍`};
+ const mk=(i,j)=>{const m=Math.exp(lodd(i,j)),l=lev(i,j);return K==null?'―':m>.95?'同じ':`${l?`<b style="color:#f08a4b">${'▼'.repeat(l)}</b> `:''}${m.toFixed(2)}倍`};
  $('sw').innerHTML='<tr><th>方面</th><th>経路の最高<br>地磁気緯度</th><th>経路上の<br>オーロラ確率</th><th>80・40m</th><th>30～17m</th><th>15～10m</th></tr>'+R.map((r,i)=>{const p=r.length>2?path(r[2],r[3]).mag:null,a=r.length>2?oval(r[2],r[3]):null;return`<tr><th scope="row">${r[1]}</th><td>${p==null?'―':Math.round(p)+'°'}</td><td>${a==null?'―':Math.round(a)+'％'}</td><td>${mk(i,0)}</td><td>${mk(i,3)}</td><td>${mk(i,5)}</td></tr>`}).join('');
  $('adj').textContent=K==null?'宇宙天気を取得できないため、数字は補正していません。':K<=3?'いまは静かなので、数字は補正していません。':'数字は、宇宙天気の影響を入れて補正した値です。';
  const h=hr(),t=TH[dir],c=cls();
@@ -149,7 +150,7 @@ function draw(){const K=keff(),fx=(v,n,u)=>v==null?'取得できず':v.toFixed(n
   `<tr><th scope="row" class="act">JA局の出方</th>${ACT[c].map(v=>`<td class="act">${v>=10?Math.round(v):v}</td>`).join('')}</tr>`;
  // お薦め：方面ごとに1つ。実況があれば優先する
  const L=[];R.forEach((r,i)=>{let m=null;B.forEach((b,j)=>{const v=val(i,j,h),x=hits(i,b);if(v==null&&!x.length)return;const s=(v??0)+(x.length?(R[i][0].startsWith('NA_')&&i<3?t[0]:t[2]):0);if((v>=t[1]||x.length)&&(!m||s>m.s))m={i,b,v,x,s}});if(m)L.push(m)});L.sort((a,b)=>b.s-a.s);
- $('picks').innerHTML=L.map(m=>{const r=R[m.i],g=r.length>2;return`<button class="pk${m.x.length?' live':''}" data-r="${m.i}"><span>${r[1]}</span><span class="pb">${m.b}</span><small>見込み ${m.v==null?'記録不足':m.v+'％'}</small>${m.x.length?`<small class="lv">実況：${esc(m.x.slice(0,2).map(e=>e.name).join('、'))}</small>`:''}${g?`<small>短経路 ${Math.round(az(r[2],r[3]))}°</small>`:''}${g&&aur(r[2],r[3])?'<small class="au">オーロラ帯を通る</small>':''}${lev(m.i,B.indexOf(m.b))?`<small style="color:#f08a4b">${'▼'.repeat(lev(m.i,B.indexOf(m.b)))} 弱まりやすい</small>`:''}</button>`}).join('')||'<p>この時間に目立って開く方面はありません。</p>';
+ $('picks').innerHTML=L.map(m=>{const r=R[m.i],g=r.length>2;return`<button class="pk${m.x.length?' live':''}" data-r="${m.i}"><span>${r[1]}</span><span class="pb">${m.b}</span><small>${m.v!=null&&m.v<t[1]?'見込みは低いが届いた':'見込み'} ${m.v==null?'記録不足':m.v+'％'}</small>${m.x.length?`<small class="lv">実況：${esc(m.x.slice(0,2).map(e=>e.name).join('、'))}</small>`:''}${g?`<small>短経路 ${Math.round(az(r[2],r[3]))}°</small>`:''}${g&&aur(r[2],r[3])?'<small class="au">オーロラ帯を通る</small>':''}${lev(m.i,B.indexOf(m.b))?`<small style="color:#f08a4b">${'▼'.repeat(lev(m.i,B.indexOf(m.b)))} 弱まりやすい</small>`:''}</button>`}).join('')||'<p>この時間に目立って開く方面はありません。</p>';
  const a=L.filter(m=>m.v!=null&&m.v>=t[1]).slice(0,3).map(m=>`${R[m.i][1]} ${m.b}${m.x.length?'（実況あり）':''}`);
  $('ol').textContent=(a.length?`${h}時台は、${a.join('、')}が狙い目です。`:`${h}時台は、目立って開く方面がありません。`)+(tried&&!fresh()?'実況を取得できないため、過去の記録だけで示しています。':'');
  const T=[];R.forEach((r,i)=>T.push(`<button data-r="${i}" aria-pressed="${i==reg}">${r[1]}</button>`));$('chips').innerHTML=T.join('');
@@ -162,8 +163,8 @@ function draw(){const K=keff(),fx=(v,n,u)=>v==null?'取得できず':v.toFixed(n
  $('warn').hidden=!w.length;$('warn').textContent=w.join(' ');live()}
 function live(){const el=$('live'),a=age();if(!NOW){el.textContent=tried?'実況を取得できませんでした。時間をおいて「今すぐ更新」を押してください。':'読み込み中…';return}
  const m=(NOW.modes||{}).CW;if(!m){el.textContent='CWの記録がまだありません。';return}
- const ls=c=>B.filter(b=>c&&c[b]).map(b=>`<div class="npline"><b>${b}</b>（${c[b].n}）：${c[b].top.map(x=>`${esc(x.name)}${x.snr!=null?` ${Math.round(x.snr)}dB`:''}`).join('、')}</div>`).join('')||'<div class="npline">この3時間にはありませんでした。</div>';
- el.innerHTML=(a>=90?`<div class="old">実況が約${Math.round(a/60)}時間前から更新されていません。表の印には使っていません。</div>`:'')+`<div class="mdh">日本の局のCWが、海外で聞こえた</div>${ls(m.tx)}<div class="mdh">海外の局のCWが、日本で聞こえた</div>${ls(m.rx)}<div class="mdh">国際ビーコン JA2IGY（100W）が聞こえた所</div>${ls(m.bcn)}<p class="fn">抜き取り${m.samples||0}回分（20分ごとに8分間）。遠い順に各バンド最大12。dBは最良のSNRで、FT8の値とは比べられません。CWを出す局は少ないため、「ない」は「届かない」とは限りません。</p>`}
+ const ls=c=>B.filter(b=>c&&c[b]).map(b=>`<div class="npline"><b>${b}</b>（${c[b].n}）：${c[b].top.map(x=>`${esc(x.name)}${x.snr!=null?` ${Math.round(x.snr)}dB`:''}`).join('、')}${c[b].more?`、ほか ${c[b].more.map(esc).join('、')}`:''}</div>`).join('')||'<div class="npline">この3時間にはありませんでした。</div>';
+ el.innerHTML=(a>=90?`<div class="old">実況が約${Math.round(a/60)}時間前から更新されていません。表の印には使っていません。</div>`:'')+`<div class="mdh">日本の局のCWが、海外で聞こえた</div>${ls(m.tx)}<div class="mdh">海外の局のCWが、日本で聞こえた</div>${ls(m.rx)}<div class="mdh">国際ビーコン JA2IGY（100W）が聞こえた所</div>${ls(m.bcn)}<p class="fn">抜き取り${m.samples||0}回分（20分ごとに8分間）。遠い順に、13番目からは国名だけを示します。dBは最良のSNRで、FT8の値とは比べられません。CWを出す局は少ないため、「ない」は「届かない」とは限りません。</p>`}
 const J=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw r.status;return r.json()};
 async function own(){const el=$('own'),n=new Date(),out=[];let bad=false;
  for(const k of[0,1]){const d=new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth()-k,1));try{const r=await fetch(`${RAW}own_rbn/${d.toISOString().slice(0,7)}.csv`,{cache:'no-store'});if(r.status==404)continue;if(!r.ok)throw 0;
