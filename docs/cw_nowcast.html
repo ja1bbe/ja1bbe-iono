@@ -58,12 +58,12 @@ input{padding:6px 10px;width:11em;text-transform:uppercase;font-family:var(--mon
 <div class="bar"><span id="upd">データを取得しています…</span><button id="reload">今すぐ更新</button><a href="m.html?mode=cw">宇宙天気とHF帯バンド ナウキャストへ</a></div>
 <section class="oneline" aria-live="polite"><div class="olh">いまの見通し</div><p id="ol">読み込み中…</p></section>
 <section class="box" id="mapbox" style="margin-top:16px"><h3><span id="mt">日本のCWは、いまどこへ届いているか</span><span class="kd obs" id="mk1">実測</span></h3>
-<div class="mc"><div role="group" aria-label="地図の内容"><button data-v="live" aria-pressed="true">実況（直近3時間）</button><button data-v="fore" aria-pressed="false">いまの見込み</button></div><div role="group" aria-label="地図の向き"><button data-d="JA_to_DX" aria-pressed="true">日本 → 海外</button><button data-d="DX_to_JA" aria-pressed="false">海外 → 日本</button></div></div>
+<div class="mc"><div role="group" aria-label="地図の内容"><button data-v="live" aria-pressed="true">実況（直近3時間）</button><button data-v="fore" aria-pressed="false">届いた割合の見込み</button></div><div role="group" aria-label="地図の向き"><button data-d="JA_to_DX" aria-pressed="true">日本 → 海外</button><button data-d="DX_to_JA" aria-pressed="false">海外 → 日本</button></div></div>
 <div class="mc"><div id="mb" role="group" aria-label="地図に出すバンド"></div></div>
 <div id="mw"><canvas id="map" role="img" aria-label="日本を中心にした世界地図。CWが届いた相手への大圏経路、昼夜、オーロラを表示"></canvas><div id="tip" hidden></div></div>
 <p class="fn" id="mn"></p><div class="mc" style="margin:8px 0 0"><div><button id="ms">動きを止める</button><button id="mp">画像（PNG）で保存</button></div></div></section>
 <nav class="toc" aria-label="ページ内の段"><a href="#t1"><b>1</b> 電波伝搬の現状</a><a href="#t2"><b>2</b> プロパゲーション</a><a href="#t3"><b>3</b> DXハンティング</a><a href="#t4"><b>4</b> エビデンス</a></nav>
-<p class="fn">表示の区別：<span class="kd obs">実測</span> 実際に受信されたもの　<span class="kd phy">物理</span> 計算　<span class="kd pre">予測</span> 過去の記録からの見込み</p>
+<p class="fn">表示の区別：<span class="kd obs">実測</span> 実際に観測・受信されたもの　<span class="kd phy">物理</span> 太陽の高さ・オーロラ帯などからの計算　<span class="kd pre">予測</span> 過去の記録からの見込み</p>
 <div class="old" id="warn" hidden></div>
 
 <details class="tier" id="t1" open><summary><h2><span class="tn">1</span>電波伝搬の現状<span class="tchev"></span></h2></summary>
@@ -74,10 +74,10 @@ input{padding:6px 10px;width:11em;text-transform:uppercase;font-family:var(--mon
 <p id="swx" style="margin:0 0 8px"></p><div class="sc"><table id="sw"></table></div>
 <p class="fn">実効Kpは、NOAAのKpと、太陽風速度×南向きBz（直近3時間）から求めた値の大きいほうです。Kpより早く変化に気付けます。倍率は、静かな日に期待される届き方を1とした比で、磁気嵐20日の記録から求めました。4段目「エビデンス」の表と同じ意味の数字です。▼は0.8倍以下、▼▼は0.5倍以下、▼▼▼は0.25倍以下です。「同じ」は変わらないことを示します。オーロラ確率は参考の表示で、倍率には使っていません。</p></section>
 <section class="box"><h3>いまのお薦め<span class="kd pre">予測</span><span class="kd obs">実測</span><span class="kd phy">物理</span></h3>
-<p class="fn" style="margin:0">緑の札は、直近3時間にその方面とバンドでCWが実際に届いています。方位とオーロラ帯は計算による目安です。札を押すと、2段目にその方面の1日の変化を出します。</p><div class="picks" id="picks"></div></section>
+<p class="fn" style="margin:0">「見込み」は、届いた割合の見込み（％）です。緑の札は、直近3時間にその方面とバンドでCWが実際に届いています。方位とオーロラ帯は計算による目安です。札を押すと、2段目にその方面の1日の変化を出します。</p><div class="picks" id="picks"></div></section>
 <section class="box"><h3>方面とバンド　<span id="hh"></span><span class="kd pre">予測</span><span class="kd obs">実測</span></h3>
 <div class="lg" id="lg"></div><div class="sc"><table id="grid"></table></div>
-<p class="fn">数字は見込み（％）です。<b>▼</b>は宇宙天気で弱まりやすい度合いです。<span id="adj"></span><span id="n160"></span>白枠と「●」は直近3時間にCWが届いた実況、「F」は同じ時間に日本の局がFT8で受信できた方面です。FT8はCWよりずっと弱い信号でも届くため、「F」だけではCWで届くとは言えません。RBNの米国・カナダは東西を分けられないので、北米の3行に同じ印を付けています。</p></section>
+<p class="fn">数字は、過去の記録から求めた<b>届いた割合の見込み</b>（％）です。信号の強さではありません。<b>▼</b>は宇宙天気で弱まりやすい度合いです。<span id="adj"></span><span id="n160"></span>白枠と「●」は直近3時間にCWが届いた実況、「F」は同じ時間に日本の局がFT8で受信できた方面です。FT8はCWよりずっと弱い信号でも届くため、「F」だけではCWで届くとは言えません。RBNの米国・カナダは東西を分けられないので、北米の3行に同じ印を付けています。</p></section>
 <section class="box"><h3>直近3時間のCW（RBNの受信局）<span class="kd obs">実測</span></h3><div id="live">読み込み中…</div></section>
 </details>
 
@@ -94,7 +94,7 @@ input{padding:6px 10px;width:11em;text-transform:uppercase;font-family:var(--mon
 
 <details class="tier" id="t4"><summary><h2><span class="tn">4</span>エビデンス<span class="tchev"></span></h2></summary>
 <p class="lead">数字の作り方と、どこまで信用できるかです。</p>
-<section class="box"><h3>見込みの数字</h3>
+<section class="box"><h3>届いた割合の見込み</h3>
 <p>「同じ時間に送信が確認できた局のうち、その方面の受信局に届いた割合」です。どこにも届かなかった局は数えられないため、<b>実際に届く確率より高めに出ます</b>。時間帯や方面を比べる目安としてお使いください。</p>
 <p>斜線は記録が少なく判断できない所で、「届かない」という意味ではありません。海外から日本は、日本の受信局が各バンド数局と少ないため割合が低く出ます。色の基準も別にしています。</p>
 <p>「JA局の出方」は、送信が確認できたJA局を1時間ごとに数えて1日分を合計した延べ数の、1日あたりの平均です。平均なので小数が付きます。平均が5局未満のバンドは、開いていないか使う局がいないと考えられ、割合は示していません。</p>
@@ -108,6 +108,18 @@ input{padding:6px 10px;width:11em;text-transform:uppercase;font-family:var(--mon
 <p>方面とバンド別の補正は、この関係を式にしたものです。嵐の組を1つずつ隠して試すと、高緯度の経路では18組中14～17組で予測が良くなりました。作成に使っていない12月の60日分では、良くも悪くもほとんど変わりませんでした。日本→海外の30～17mで中間の経路は、改善しなかったため補正していません。</p>
 <p>この表は嵐の日の値です。ふだんの12月では、実効Kp 3～4でここまで下がらなかったため、画面の補正は3から少しずつ効くように控えめにしています。</p>
 <p>実効Kp 7以上は例が少なく、補正した数字よりさらに半分ほどに落ちる傾向がありました。嵐の後の回復の遅れや、オーロラ帯を避ける方位・長経路の効果は含みません。</p>
+<h3>FT8のページと見比べるとき</h3>
+<div class="sc"><table><tr><th></th><th>このページ（CW）</th><th>宇宙天気とHF帯バンド ナウキャスト（FT8）</th></tr>
+<tr><td>お薦めの％</td><td>日本の局のCWが、<b>海外に届いた</b>割合（ボタンで逆向きに切り替え）</td><td>日本の局がFT8で<b>受信できた</b>割合</td></tr>
+<tr><td>もとの記録</td><td>過去6年の12月など（RBN）</td><td>直近28日間（PSK Reporter）</td></tr>
+<tr><td>もう1つの「見込み」</td><td>なし</td><td>「届く強さの見込み」：送信電力とアンテナから求めた推定</td></tr>
+<tr><td>Kp</td><td>実効KpとNOAAのKpを並べて表示</td><td>NOAAのKp。嵐の広がりの表示では、同じ考え方の「Kp ○相当」を使用</td></tr>
+<tr><td>方面</td><td>北欧・西欧・東欧・南欧</td><td>欧州</td></tr>
+<tr><td></td><td>北米西部・中部・東部</td><td>北米西部・東部</td></tr>
+<tr><td></td><td>アラスカ・中米・カリブ</td><td>カリブ</td></tr>
+<tr><td></td><td>アフリカ</td><td>西アフリカ・南部アフリカ</td></tr>
+<tr><td></td><td>アジア</td><td>東南アジア</td></tr></table></div>
+<p>％の意味が違うので、2つのページの数字を直接は比べられません。欧州を4つに分けているのは、経路がオーロラ帯にかかる度合いが違い、磁気嵐のときの弱まり方も違うためです。</p>
 <h3>もとのデータ</h3><p class="fn">見込み：Reverse Beacon Network（2012・2014・2015・2019・2021・2024年12月の平日 各10日と、磁気嵐の比較用の57日）、NASA OMNI。前後1時間の記録と全6年の平均も加えてならしています。宇宙天気の現在値：NOAA SWPC（Kp、太陽風、OVATION）。実況：RBNとPSK Reporterを20分ごとに8分間受け取った、直近3時間の記録。SFI・Kp：NOAA SWPC。国の判定：cty.dat（country-files.com）。地図の陸地：Natural Earth（パブリックドメイン）。</p></section></details>
 <p class="fn" style="text-align:center">版：2026-12-30</p>
 </div>
@@ -150,7 +162,7 @@ const NAF={W:['CM','CN','CO','DM','DN','DO'],C:['DL','EL','EM','EN','EO'],E:['FL
 function ft8(i,b){if(!fresh())return false;const x=(NOW.recent.bands[b]||{}).hits||[],k=R[i][0];
  return x.some(h=>{const r=REG[h.name];return r==k||(r=='NA'&&/^NA_[WCE]$/.test(k)&&(h.f||[]).some(f=>NAF[k[3]].includes(f)))})}
 function draw(){const K=keff(),fx=(v,n,u)=>v==null?'取得できず':v.toFixed(n)+u;
- $('swx').innerHTML=`<b>実効Kp ${K==null?'―':K.toFixed(1)}</b>（${K==null?'判定できません':K<3?'静穏':K<4?'やや乱れ':K<5?'乱れ':'磁気嵐'}）　Kp ${fx(kp,1,'')}　太陽風速度 ${fx(sp,0,' km/s')}　Bz ${fx(bz,1,' nT')}（30分平均）`;
+ $('swx').innerHTML=`<b>実効Kp ${K==null?'―':K.toFixed(1)}</b>（${K==null?'判定できません':K<3?'静穏':K<4?'やや乱れ':K<5?'乱れ':'磁気嵐'}／NOAAのKpは ${fx(kp,1,'')}）　太陽風速度 ${fx(sp,0,' km/s')}　Bz ${fx(bz,1,' nT')}（30分平均）`;
  const mk=(i,j)=>{const m=ratio(i,j),l=lev(i,j);return K==null?'―':m>.95?'同じ':`${l?`<b style="color:#f08a4b">${'▼'.repeat(l)}</b> `:''}${m.toFixed(2)}倍`};
  $('sw').innerHTML='<tr><th>方面</th><th>経路の最高<br>地磁気緯度</th><th>経路上の<br>オーロラ確率</th><th>160～40m</th><th>30～17m</th><th>15～10m</th></tr>'+R.map((r,i)=>{const p=r.length>2?path(r[2],r[3]).mag:null,a=r.length>2?oval(r[2],r[3]):null;return`<tr><th scope="row">${r[1]}</th><td>${p==null?'―':Math.round(p)+'°'}</td><td>${a==null?'―':Math.round(a)+'％'}</td><td>${mk(i,1)}</td><td>${mk(i,4)}</td><td>${mk(i,6)}</td></tr>`}).join('');
  $('adj').textContent=K==null?'宇宙天気を取得できないため、数字は補正していません。':K<=3?'いまは静かなので、数字は補正していません。':'数字は、宇宙天気の影響を入れて補正した値です。';
@@ -175,7 +187,7 @@ function draw(){const K=keff(),fx=(v,n,u)=>v==null?'取得できず':v.toFixed(n
  if(r.length>2){const p=path(r[2],r[3]),z=az(r[2],r[3]);$('dn').textContent=`代表地点まで約${(Math.round(p.km/100)*100).toLocaleString()} km、短経路 ${Math.round(z)}°、長経路 ${Math.round((z+180)%360)}°。`+(aur(r[2],r[3])?'短経路はオーロラ帯を通る目安です。':'短経路はオーロラ帯にかからない目安です。')+'この表は静かな日の値で、宇宙天気の補正は入れていません。記録は送信方位を含まないため、短経路と長経路の区別はできません。'}
  else $('dn').textContent='離れた地域をまとめているため、方位は「交信したい相手」で確かめてください。';
  const m=jst().getUTCMonth()+1,w=[];if(![11,12,1].includes(m))w.push('いまは冬ではありません。見込みは12月の記録なので参考になりません。');
- if(K!=null&&K>=5)w.push(`実効Kp ${K.toFixed(1)} の磁気嵐です。高緯度を通る方面は大きく弱まります。${K>=7?'実効Kp 7以上では、補正した数字よりさらに半分ほどに落ちた例が多くありました。':''}`);
+ if(K!=null&&K>=5)w.push(`実効Kp ${K.toFixed(1)}（NOAAのKpは ${kp==null?'取得できず':kp.toFixed(1)}）の磁気嵐です。高緯度を通る方面は大きく弱まります。${K>=7?'実効Kp 7以上では、補正した数字よりさらに半分ほどに落ちた例が多くありました。':''}`);
  mapSet();$('warn').hidden=!w.length;$('warn').textContent=w.join(' ');live()}
 function live(){const el=$('live'),a=age();if(!NOW){el.textContent=tried?'実況を取得できませんでした。時間をおいて「今すぐ更新」を押してください。':'読み込み中…';return}
  const m=(NOW.modes||{}).CW;if(!m){el.textContent='CWの記録がまだありません。';return}
@@ -214,14 +226,14 @@ function paint(g,W,H,t,still){const u=W/1000;g.clearRect(0,0,W,H);g.drawImage(ba
  g.font=`600 ${11.5*u}px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif`;g.textBaseline='middle';const used=[[J0[0]-12*u,J0[1]-10*u,J0[0]+62*u,J0[1]+10*u]],lab=(s,p)=>{const w=g.measureText(s).width;for(const[dx,dy]of[[7*u,0],[-7*u-w,0],[-w/2,-11*u],[-w/2,11*u]]){const x=p[0]+dx,y=p[1]+dy,r=[x-2*u,y-7*u,x+w+2*u,y+7*u];if(r[0]<2||r[2]>W-2||r[1]<2||r[3]>H-20*u||used.some(b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1]))continue;used.push(r);g.lineWidth=3*u;g.strokeStyle='#04090fd9';g.strokeText(s,x,y);g.fillStyle='#fff';g.fillText(s,x,y);return}};
  g.lineWidth=3*u;g.strokeStyle='#04090fd9';g.strokeText('日本',J0[0]+10*u,J0[1]);g.fillStyle='#ffe08a';g.fillText('日本',J0[0]+10*u,J0[1]);
  Object.entries(done).sort((a,b)=>Math.hypot(b[1][0]-J0[0],b[1][1]-J0[1])-Math.hypot(a[1][0]-J0[0],a[1][1]-J0[1])).forEach(([n,p])=>lab(n,p));
- g.font=`${10.5*u}px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif`;g.textBaseline='bottom';const d=jst(),K=keff(),cap=`${d.toISOString().slice(0,16).replace('T',' ')} JST　${view=='live'?'直近3時間の実況':'いまの見込み'}　${dir=='JA_to_DX'?'日本→海外':'海外→日本'}　SFI ${sfi??'-'}　実効Kp ${K==null?'-':K.toFixed(1)}　JA1BBE CWナウキャスト`;g.lineWidth=3*u;g.strokeStyle='#04090fd9';g.strokeText(cap,8*u,H-6*u);g.fillStyle='#dfe6ea';g.fillText(cap,8*u,H-6*u)}
+ g.font=`${10.5*u}px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif`;g.textBaseline='bottom';const d=jst(),K=keff(),cap=`${d.toISOString().slice(0,16).replace('T',' ')} JST　${view=='live'?'直近3時間の実況':'届いた割合の見込み'}　${dir=='JA_to_DX'?'日本→海外':'海外→日本'}　SFI ${sfi??'-'}　実効Kp ${K==null?'-':K.toFixed(1)}（NOAAのKp ${kp==null?'-':kp.toFixed(1)}）　JA1BBE CWナウキャスト`;g.lineWidth=3*u;g.strokeStyle='#04090fd9';g.strokeText(cap,8*u,H-6*u);g.fillStyle='#dfe6ea';g.fillText(cap,8*u,H-6*u)}
 let raf=0;function mapDraw(){const c=$('map'),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(c.clientWidth*dpr),H=Math.round(W*.4);if(!W)return;if(c.width!=W||c.height!=H){c.width=W;c.height=H}paint(c.getContext('2d'),W,H,run?performance.now():1500,!run)}
 function loop(t){raf=0;if(!run||!seen||document.hidden)return;if(t-(loop.t||0)>33){loop.t=t;mapDraw()}raf=requestAnimationFrame(loop)}
 const kick=()=>{if(run&&!raf&&seen&&!document.hidden)raf=requestAnimationFrame(loop)};
 function mapSet(){baseC=null;mouse=null;$('tip').hidden=true;mkArcs();document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v==view));
  $('mb').innerHTML=MB.map(b=>`<button class="bc" data-b="${b}" aria-pressed="${on.has(b)}" style="border-color:${MC[b]};${on.has(b)?`background:${MC[b]}`:`color:${MC[b]}`}">${b}</button>`).join('')+'<button class="bc" data-b="all">全部</button>';
  $('mt').textContent=view=='live'?(dir=='JA_to_DX'?'日本のCWは、いまどこへ届いているか':'いま日本で聞こえている、海外のCW'):(dir=='JA_to_DX'?'いま、どこへ届きそうか':'いま、どこが聞こえそうか');$('mk1').textContent=view=='live'?'実測':'予測';$('mk1').className='kd '+(view=='live'?'obs':'pre');
- const n=new Set(arcs.map(a=>a.n)).size;$('mn').textContent=(view=='live'?(!tried?'読み込み中です。':!fresh()?'実況を取得できていません。「いまの見込み」はご覧いただけます。':!CTY?'国の位置の表を読み込めないため、線を描けません。':`${n}か国・地域、${arcs.length}本。線の色はバンド、太さはSNR（スキマーの値）です。線に触れると内容を表示します。`):`色の付いた線は、見込みが${TH[dir][1]}％以上の方面とバンドです。太いほど見込みが高くなります。`)+'暗い所は夜、緑はオーロラの確率が高い所です。線は短経路で描いています。実際に通った経路とは限りません。';
+ const n=new Set(arcs.map(a=>a.n)).size;$('mn').textContent=(view=='live'?(!tried?'読み込み中です。':!fresh()?'実況を取得できていません。「届いた割合の見込み」はご覧いただけます。':!CTY?'国の位置の表を読み込めないため、線を描けません。':`${n}か国・地域、${arcs.length}本。線の色はバンド、太さはSNR（スキマーの値）です。線に触れると内容を表示します。`):`色の付いた線は、届いた割合の見込みが${TH[dir][1]}％以上の方面とバンドです。太いほど見込みが高くなります。`)+'暗い所は夜、緑はオーロラの確率が高い所です。線は短経路で描いています。実際に通った経路とは限りません。';
  $('ms').textContent=run?'動きを止める':'動かす';if(!run||!seen)mapDraw();kick()}
 $('map').onpointerdown=$('map').onpointermove=e=>{const c=$('map'),r=c.getBoundingClientRect(),k=c.width/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;let m=null,dm=14*k;for(const a of arcs)for(const p of a.xy||[]){const d=Math.hypot(p[0]-x,p[1]-y);if(d<dm){dm=d;m=a}}mouse=m?{a:m}:null;const t=$('tip');t.hidden=!m;if(m){const all=arcs.filter(a=>a.n==m.n);t.innerHTML=(all.length>6?all.slice(0,6):all).map(a=>`<span style="color:${MC[a.b]}">●</span> ${esc(a.tx)}`).join('<br>');const X=e.clientX-r.left;t.style.left=Math.max(4,Math.min(X+14,r.width-t.offsetWidth-6))+'px';t.style.top=Math.max(4,Math.min(e.clientY-r.top+14,r.height-t.offsetHeight-6))+'px'}if(!run)mapDraw()};
 $('map').onpointerleave=()=>{mouse=null;$('tip').hidden=true;if(!run)mapDraw()};
@@ -244,7 +256,7 @@ async function load(){$('upd').textContent='データを取得しています…
   J('https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json').then(d=>{const m=rt(d,'bz_gsm');if(m){bz=m[0];bz3=m[1]}}).catch(()=>{}),
   J('https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json').then(d=>{const m=rt(d,'proton_speed');if(m){sp=m[0];sp3=m[1]}}).catch(()=>{}),
   J('https://services.swpc.noaa.gov/json/ovation_aurora_latest.json').then(d=>{const g=new Float32Array(360*181);for(const[lo,la,a]of d.coordinates){if(Math.abs(la)>=30&&Math.abs(la)<=90)g[(Math.round(lo)+360)%360*181+Math.round(la)+90]=a}AUR=g}).catch(()=>{})]);
- tried=true;const g=NOW?`実況 ${NOW.generated.slice(5)}`:'実況 取得できず';$('upd').textContent=`SFI ${sfi??'取得できず'}　Kp ${kp??'取得できず'}　${g}`;draw();own()}
+ tried=true;const g=NOW?`実況 ${NOW.generated.slice(5)}`:'実況 取得できず';$('upd').textContent=`SFI ${sfi??'取得できず'}　NOAAのKp ${kp??'取得できず'}　${g}`;draw();own()}
 async function cty(){if(!CTY)CTY=await J('https://raw.githubusercontent.com/ja1bbe/ja1bbe-iono/main/docs/cty.json');return CTY}
 function find(c){if(c in CTY.exact)return CTY.exact[c];const s=c.split('/').filter(x=>x&&!/^(P|M|MM|AM|QRP|A|B|\d)$/.test(x)).sort((a,b)=>a.length-b.length);for(const q of s.length?[s[0]]:[])for(let n=q.length;n;n--)if(q.slice(0,n)in CTY.prefix)return CTY.prefix[q.slice(0,n)];return null}
 $('f').onsubmit=async e=>{e.preventDefault();const c=$('dx').value.trim().toUpperCase(),o=$('dxo');if(!c)return;o.textContent='調べています…';try{await cty()}catch(x){o.textContent='コールサインの表を読み込めませんでした。';return}
