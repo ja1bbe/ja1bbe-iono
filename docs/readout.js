@@ -26,7 +26,18 @@ const css=`
 #rdP button[aria-pressed=true]{background:#d8b14a;border-color:#d8b14a;color:#111;font-weight:700}
 #rdP svg{width:100%;max-width:640px;height:auto;display:block}
 #rdP .pt{font-size:.92rem;line-height:1.7;margin:6px 0}
-#readout .fnr{color:#a6a6af;font-size:.82rem;margin:6px 0 0;line-height:1.6}`;
+#readout .fnr{color:#a6a6af;font-size:.82rem;margin:6px 0 0;line-height:1.6}
+.rdg{margin:10px 0 16px;border:1px solid #d8b14a;border-radius:12px;background:rgba(216,177,74,.06);padding:14px 16px}
+.rdg h2{margin:0 0 8px;font-size:1.12rem;color:#d8b14a}
+.rdg ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:820px){.rdg ol{grid-template-columns:minmax(0,1fr)}}
+.rdg li{position:relative;background:#16181d;border:1px solid #2c2c31;border-radius:10px;padding:10px 12px 10px 46px}
+.rdg li .n{position:absolute;left:10px;top:10px;width:26px;height:26px;border-radius:50%;background:#d8b14a;color:#111;font-weight:700;display:grid;place-items:center}
+.rdg li b{display:block;font-size:1rem;line-height:1.5}.rdg li span{display:block;font-size:.86rem;color:#b9b9c1;line-height:1.6;margin-top:2px}
+.rdg li a{font-size:.84rem;color:#d8b14a}
+@media(min-width:821px){.rdg li:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:#d8b14a;font-weight:700;z-index:1}}
+.rdg .wy{margin:12px 0 0;font-size:.92rem;line-height:1.75}.rdg .wy p{margin:4px 0}.rdg .mt{margin:10px 0 0;font-weight:700;color:#d8b14a}
+#rdS{grid-template-columns:repeat(5,minmax(0,1fr))!important}@media(max-width:980px){#rdS{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:560px){#rdS{grid-template-columns:minmax(0,1fr)!important}}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 root.innerHTML=`<h3>宇宙天気から、いまを読み解く<span class="rk">実測</span><span class="rk p">物理</span></h3>
 <p class="rsub">太陽で起きたことが、太陽風に乗って地球に届き、磁気圏と電離層を変え、短波の通り道を変えます。目には見えないこの流れを、いまの値で描いています。</p>
@@ -37,13 +48,28 @@ root.innerHTML=`<h3>宇宙天気から、いまを読み解く<span class="rk">�
 <p><b>2. 太陽風 → 地球の磁気圏。</b>太陽風が運ぶ磁場が南向き（Bz がマイナス）だと、地球の磁場とつながって、エネルギーが磁気圏に流れ込みます。扉が開くようなものです。北向きのあいだは、扉はほぼ閉じています。Bt は南を向けられる磁場の大きさの上限で、Bt が大きいほど、南を向いたときの影響が大きくなります。乱れの大きさを 3 時間ごとにまとめた数が Kp です。</p>
 <p><b>3. 磁気圏 → 電離層。</b>流れ込んだエネルギーは、極のまわりのオーロラ帯に降り注ぎます。オーロラ帯では電離層が乱れ、短波は吸収されたり、散らされたりします。乱れが強いほど、オーロラ帯は低い緯度まで広がります。乱れの始めには F 層の電子が増えて上のバンドが伸びる（正相）ことがあり、その後、減って弱まる（負相）ことが多いと言われています。</p>
 <p><b>4. 電離層 → 短波の通り道。</b>日本から北米東部・欧州への経路は、北のオーロラ帯の近くを通ります。だから宇宙天気の影響を強く受けます。アジア・オセアニア・南米・アフリカへの経路は低い緯度を通るので、影響を受けにくくなります。同じ乱れでも、経路によって効き方が違うのが、宇宙天気を見るいちばんの意味です。</p>
-<p class="fnr">季節・時間帯・周波数も交信を大きく左右します。ただ、こちらは日々の運用で体験できるので、このページでは軽く触れるだけにしています。</p></details>
+<p><b>5. 季節と時間帯。</b>電離層をつくるのは太陽の光です。太陽が高い昼は F 層が濃くなって上のバンドが開き、同時に D 層が低いバンドを吸収します。夜は D 層が消えて低いバンドが通り、F 層が薄くなって上のバンドは閉じます。冬は夜が長く、夏は昼が長くなります。宇宙天気は、こうしてできた電離層を、さらに乱したり強めたりします。季節と時間帯は日々の運用で体験できるので、このページでは短く触れ、体験しにくい宇宙天気を詳しく描いています。</p></details>
 <details id="rdP" open><summary>宇宙天気と電波の関係を、実データで確かめる</summary>
 <p class="pt" style="margin-top:8px">日本の局が受信できた海外の国の数を、同じ時間帯の普段の値を 1 として、Kp の大きさで分けて比べました。1 より下なら、普段より届きにくかったことを表します。</p>
 <div class="tabs" role="group" aria-label="バンド"><button data-rb="low">80・40m</button><button data-rb="mid">20・17m</button><button data-rb="hi">15～10m</button></div>
 <div class="tabs" role="group" aria-label="向き"><button data-rd="RX">海外 → 日本</button><button data-rd="TX">日本 → 海外</button></div>
 <div id="rdG"></div><p class="pt" id="rdT"></p>
 <p class="fnr">PSK Reporter の FT8 の受信報告（20分ごとに8分間の抜き取り、2026年11月6日～12月31日、3,825回）と、NOAA の1時間ごとの Kp で調べました。高緯度の経路は北米・欧州（南欧を除く）、低い緯度の経路はアジア・オセアニア・南米・アフリカです。細い縦線は、日ごとに選び直して求めた 90％の範囲です。Kp 4.5 以上の日は 8 日だけで、数が少ないため、確かとは言えません。局の多さ（週末やコンテスト）の違いは除けていません。</p></details>`;
+
+// ---- このサイトの読み方（3段）。ページの先頭に置く
+const pick=a=>{for(const id of a){const e=document.getElementById(id);if(e)return'#'+id}return null};
+const A1=pick(['s1','readout']),A2=pick(['s2','fm','mapbox','t1']),A3=pick(['s3','t3','target','t1']);
+const gd=document.createElement('section');gd.className='rdg';gd.setAttribute('aria-label','このサイトの読み方');
+gd.innerHTML=`<h2>このサイトの読み方：3つの段で、交信できるかを読み解く</h2><ol>
+<li><span class="n">1</span><b>宇宙天気と、季節・時間帯が、電離層をつくる</b><span>太陽の光（紫外線・X 線）と太陽の高さが電離層をつくり、太陽風と地磁気の乱れがそれを乱します。</span>${A1?`<a href="${A1}">→ 宇宙天気から、いまを読み解く</a>`:''}</li>
+<li><span class="n">2</span><b>電離層が、短波の通り道を決める</b><span>どの周波数が、どの方面へ通れるかは、電離層の状態で決まります。</span>${A2?`<a href="${A2}">→ いまの通り道（地図と方面）</a>`:''}</li>
+<li><span class="n">3</span><b>アンテナ・電力・方位・モードで、交信できるかが決まる</b><span>通り道が開いていても、自分の信号が届く強さで乗らなければ交信はできません。</span>${A3?`<a href="${A3}">→ 自分の設備で届くか</a>`:''}</li></ol>
+<div class="wy"><p><b>なぜ、この3段で読むのか。</b></p>
+<p>・<b>交信できなかった理由を切り分けられるからです。</b>通り道が閉じていたのか（1・2段目）、通り道は開いていたのに信号が足りなかったのか、方位やモードが合っていなかったのか（3段目）。原因の段がわかれば、次に何を変えればよいかがわかります。</p>
+<p>・<b>宇宙天気は、目に見えず、体験しにくいからです。</b>季節や時間帯の違いは、毎日の運用で体で覚えられます。しかし、太陽風や地磁気の乱れは、気づかないうちに通り道を変えます。太陽風は 1〜4 日かけて地球に届き、磁場が南を向けば数十分から数時間で効き始めます。1段目を読めれば、2段目の変化を先回りできます。</p>
+<p>・<b>自分で変えられるのは、3段目だけだからです。</b>宇宙天気と電離層は変えられません。でも、それを知っていれば、バンド・時間・方位・電力・モードを、根拠をもって選べます。</p>
+<p class="mt">データは示します。判断は貴方です。</p></div>`;
+{const host=root.closest('.step')||root;host.parentNode.insertBefore(gd,host)}
 const $=i=>document.getElementById(i);
 let V={},tried=false,pb='low',pd='RX';
 const J=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw r.status;return r.json()};
@@ -59,6 +85,12 @@ async function load(){const o={};
   J(SW+'products/10cm-flux-30-day.json').then(d=>{const r=d.filter(x=>x&&x.flux!=null);if(r.length)o.sfi=Math.round(parseFloat(r[r.length-1].flux))}).catch(()=>{}),
   J(SW+'json/goes/primary/xrays-6-hour.json').then(d=>{const r=d.filter(x=>x&&x.energy==='0.1-0.8nm'&&x.flux!=null);if(r.length){const t=Date.parse(r[r.length-1].time_tag);if(Date.now()-t<36e5)o.xr=parseFloat(r[r.length-1].flux)}}).catch(()=>{})]);
  V=o;tried=true;text();graph()}
+
+const sunEl=()=>{const t=Date.now(),d=new Date(t),n=(t-Date.UTC(d.getUTCFullYear(),0,0))/864e5,g=2*Math.PI*(n-81)/365,h=d.getUTCHours()+d.getUTCMinutes()/60,eq=9.87*Math.sin(2*g)-7.53*Math.cos(g)-1.5*Math.sin(g),dec=23.44*Math.sin(g)*Math.PI/180,ha=((h+eq/60-12)*15+139.7)*Math.PI/180,la=35.7*Math.PI/180;return Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(ha))*180/Math.PI};
+function seasonTxt(){const e=sunEl(),mo=new Date(Date.now()+9*36e5).getUTCMonth()+1,a=[];
+ a.push(e>10?`いま日本は昼（太陽の高さ ${Math.round(e)}°）。紫外線で F 層が濃くなり上のバンドが開きやすい一方、D 層が低いバンドを吸収します。`:e>-6?`いま日本は朝夕の境目（太陽の高さ ${Math.round(e)}°）。D 層が薄く、低いバンドで遠くへ届きやすい時間です（グレイライン）。`:`いま日本は夜。D 層が消えて低いバンドが通りやすく、F 層が薄くなって上のバンドは閉じていきます。`);
+ a.push([12,1,2].includes(mo)?'冬は夜が長く、低いバンドが活躍する季節です。':[6,7,8].includes(mo)?'夏は昼が長く、雷の雑音が多い季節です。':'春分・秋分のころは、南北の経路が開きやすい季節です。');
+ return[e>10?2:1,a.join('')]}
 // 段階（1 静か ～ 5 激しい）
 const L={sp:v=>v<400?1:v<500?2:v<600?3:v<800?4:5,bz:v=>v>=2?1:v>-2?2:v>-5?3:v>-10?4:5,kp:v=>v<2?1:v<3?2:v<4?3:v<5?4:5,xr:v=>v<1e-6?1:v<1e-5?2:v<1e-4?4:5,au:v=>v<10?1:v<30?2:v<50?3:v<70?4:5};
 const mode=()=>{try{if(window.RD_MODE)return window.RD_MODE}catch(e){}try{if(typeof MODE!=='undefined')return MODE}catch(e){}return'FT8'};
@@ -82,6 +114,7 @@ function text(){const s=[],k=V.kp,au=aurN(),f=x=>x==null?'―':x;
  else if(k!=null)a.push(`オーロラ帯の南の縁は、地磁気緯度 ${Math.round(66.5-2.04*k)}° ほどの目安です。`);
  if((V.S??0)>=1)a.push('極のまわりの電離層が吸収しやすくなっています（極冠吸収）。');
  s.push(['地球の上空では',l3,a.join('')]);
+ {const z=seasonTxt();s.push(['季節と時間帯は',z[0],z[1]])}
  // 4 だから電波は
  const h=hiPath();a=[];let l4=h?h[0]:2;
  if(h)a.push(`北米東部・欧州など、オーロラ帯の近くを通る経路は<strong>${h[1]}</strong>。アジア・オセアニア・南米・アフリカの低い緯度の経路は、${k>=4.5?'上のバンドで少し弱まることがあります':'影響をあまり受けません'}。`);
