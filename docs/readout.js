@@ -1,0 +1,158 @@
+// readout.js — 宇宙天気から、いまを読み解く（FT8・CW・SSB の3つのページで共通）JA1BBE
+// 使い方：<div id="readout"></div><script src="readout.js"></script>
+// ページ側で window.RD_MODE='SSB' などを決めておくと、4段目の言葉がそのモードになります。
+(()=>{const root=document.getElementById('readout');if(!root)return;
+const SW='https://services.swpc.noaa.gov/';
+// 証明の材料：2026年11月6日～12月31日の FT8 の抜き取り。同じ時間帯（日本時間）の普段の値を 1 とした、届いた国の数の比。
+// [比, 90％の範囲の下, 上, 抜き取りの数, 日数]。Kp の区分は 0〜1.4, 1.5〜2.4, 2.5〜3.4, 3.5〜4.4, 4.5以上
+const PF={"TX_low_hi":[[1.02,0.99,1.05,1577,43],[0.96,0.92,0.99,960,49],[0.93,0.87,0.99,456,29],[0.96,0.87,1.05,129,11],[0.85,0.79,1.02,61,5]],"TX_low_lo":[[1.0,0.98,1.02,1868,43],[0.99,0.97,1.01,1109,49],[1.01,0.96,1.04,611,29],[1.02,0.96,1.07,165,11],[0.99,0.91,1.0,72,5]],"TX_mid_hi":[[1.02,0.95,1.08,1309,43],[1.06,1.0,1.12,803,48],[1.18,1.08,1.29,444,28],[0.95,0.83,1.09,134,10],[0.76,0.71,0.78,35,3]],"TX_mid_lo":[[1.01,0.97,1.04,1490,43],[1.01,0.98,1.04,895,48],[1.04,1.0,1.08,474,28],[0.97,0.91,1.04,140,10],[0.88,0.87,0.91,41,3]],"TX_hi_hi":[[1.04,0.95,1.14,991,39],[1.04,0.93,1.15,619,43],[1.11,0.91,1.38,352,24],[0.66,0.47,0.87,107,10],[null,0.38,1.75,23,2]],"TX_hi_lo":[[1.03,0.97,1.1,1237,42],[1.0,0.94,1.05,754,45],[1.03,0.96,1.12,422,25],[0.79,0.69,0.89,131,10],[null,0.74,1.06,29,2]],"RX_low_hi":[[1.07,1.03,1.1,1651,43],[0.99,0.95,1.02,996,49],[0.96,0.9,1.02,496,29],[0.95,0.83,1.07,138,11],[0.8,0.77,0.91,63,5]],"RX_low_lo":[[0.99,0.96,1.02,1868,43],[1.02,1.0,1.05,1109,49],[0.99,0.94,1.04,611,29],[1.07,0.99,1.14,165,11],[1.07,0.86,1.13,72,5]],"RX_mid_hi":[[1.02,0.93,1.1,1717,43],[1.11,1.02,1.23,1020,49],[1.18,1.05,1.31,557,29],[1.03,0.9,1.23,156,11],[1.14,0.69,1.21,60,5]],"RX_mid_lo":[[1.01,0.98,1.04,1868,43],[1.02,0.99,1.06,1109,49],[1.06,1.02,1.09,611,29],[1.03,0.97,1.1,165,11],[1.11,0.79,1.2,72,5]],"RX_hi_hi":[[1.05,0.93,1.17,946,42],[1.04,0.89,1.16,605,45],[1.04,0.85,1.26,267,25],[0.69,0.54,0.92,95,10],[null,0.42,1.0,18,2]],"RX_hi_lo":[[1.04,0.97,1.1,1326,42],[1.0,0.94,1.06,800,45],[1.08,0.99,1.18,437,25],[0.87,0.78,0.98,134,10],[0.88,0.76,1.26,32,2]]};
+const css=`
+#readout{--rk:#0d1420;margin:12px 0 16px;border:1px solid #3a3526;border-radius:12px;background:linear-gradient(180deg,#121a26,#111214);padding:16px 18px}
+#readout h3{margin:0 0 4px;color:#d8b14a;font-size:1.15rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#readout .rk{display:inline-block;font-size:.7rem;font-weight:700;line-height:1;padding:3px 6px;border-radius:4px;color:#08170e;background:#6fcf97}
+#readout .rk.p{color:#1a0b26;background:#c77dff}
+#readout .rsub{color:#a6a6af;font-size:.86rem;margin:0 0 8px}
+#rdW{position:relative;border-radius:10px;overflow:hidden;background:#05080f;border:1px solid #222a36}
+#rdC{display:block;width:100%;aspect-ratio:1000/330}
+#rdS{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 0}
+@media(max-width:820px){#rdS{grid-template-columns:minmax(0,1fr)}}
+#rdS .st{background:#171b22;border:1px solid #2c2c31;border-left:4px solid #555;border-radius:8px;padding:8px 12px}
+#rdS .st>b{display:block;font-size:.8rem;color:#a6a6af;font-weight:700}#rdS .st p strong{color:#fff}#rdS .st p{margin:2px 0 0;font-size:.95rem;line-height:1.6}
+#rdS .l1{border-left-color:#2bb3a3}#rdS .l2{border-left-color:#7fd3c6}#rdS .l3{border-left-color:#e9c46a}#rdS .l4{border-left-color:#f08a4b}#rdS .l5{border-left-color:#e05555}
+#readout details{margin-top:10px}#readout summary{cursor:pointer;color:#d8b14a;font-size:.92rem}
+#readout .why p{margin:6px 0;font-size:.9rem;line-height:1.7}
+#rdP .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#rdP button{font:inherit;font-size:.86rem;color:#ececec;background:#1e1e21;border:1px solid #55555d;border-radius:6px;padding:3px 10px;cursor:pointer}
+#rdP button[aria-pressed=true]{background:#d8b14a;border-color:#d8b14a;color:#111;font-weight:700}
+#rdP svg{width:100%;max-width:640px;height:auto;display:block}
+#rdP .pt{font-size:.92rem;line-height:1.7;margin:6px 0}
+#readout .fnr{color:#a6a6af;font-size:.82rem;margin:6px 0 0;line-height:1.6}`;
+const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+root.innerHTML=`<h3>宇宙天気から、いまを読み解く<span class="rk">実測</span><span class="rk p">物理</span></h3>
+<p class="rsub">太陽で起きたことが、太陽風に乗って地球に届き、磁気圏と電離層を変え、短波の通り道を変えます。目には見えないこの流れを、いまの値で描いています。</p>
+<div id="rdW"><canvas id="rdC" role="img" aria-label="太陽から太陽風、地球の磁気圏、電離層、短波の経路までの流れを、いまの値で描いた図"></canvas></div>
+<div id="rdS" aria-live="polite"><div class="st"><b>読み込み中…</b></div></div>
+<details class="why"><summary>なぜそうなるのか（物理の筋道）</summary>
+<p><b>1. 太陽 → 太陽風。</b>太陽からは、いつも電気を帯びた粒の風（太陽風、ふだん秒速 300〜400km）が吹いています。コロナホールやコロナ質量放出（CME）があると、風は速く、濃くなります。フレアの X 線は光の速さで 8 分ほどで届き、昼側の電離層の下のほう（D 層）を一気に濃くして、短波を吸収します（デリンジャー現象）。</p>
+<p><b>2. 太陽風 → 地球の磁気圏。</b>太陽風が運ぶ磁場が南向き（Bz がマイナス）だと、地球の磁場とつながって、エネルギーが磁気圏に流れ込みます。扉が開くようなものです。北向きのあいだは、扉はほぼ閉じています。Bt は南を向けられる磁場の大きさの上限で、Bt が大きいほど、南を向いたときの影響が大きくなります。乱れの大きさを 3 時間ごとにまとめた数が Kp です。</p>
+<p><b>3. 磁気圏 → 電離層。</b>流れ込んだエネルギーは、極のまわりのオーロラ帯に降り注ぎます。オーロラ帯では電離層が乱れ、短波は吸収されたり、散らされたりします。乱れが強いほど、オーロラ帯は低い緯度まで広がります。乱れの始めには F 層の電子が増えて上のバンドが伸びる（正相）ことがあり、その後、減って弱まる（負相）ことが多いと言われています。</p>
+<p><b>4. 電離層 → 短波の通り道。</b>日本から北米東部・欧州への経路は、北のオーロラ帯の近くを通ります。だから宇宙天気の影響を強く受けます。アジア・オセアニア・南米・アフリカへの経路は低い緯度を通るので、影響を受けにくくなります。同じ乱れでも、経路によって効き方が違うのが、宇宙天気を見るいちばんの意味です。</p>
+<p class="fnr">季節・時間帯・周波数も交信を大きく左右します。ただ、こちらは日々の運用で体験できるので、このページでは軽く触れるだけにしています。</p></details>
+<details id="rdP" open><summary>宇宙天気と電波の関係を、実データで確かめる</summary>
+<p class="pt" style="margin-top:8px">日本の局が受信できた海外の国の数を、同じ時間帯の普段の値を 1 として、Kp の大きさで分けて比べました。1 より下なら、普段より届きにくかったことを表します。</p>
+<div class="tabs" role="group" aria-label="バンド"><button data-rb="low">80・40m</button><button data-rb="mid">20・17m</button><button data-rb="hi">15～10m</button></div>
+<div class="tabs" role="group" aria-label="向き"><button data-rd="RX">海外 → 日本</button><button data-rd="TX">日本 → 海外</button></div>
+<div id="rdG"></div><p class="pt" id="rdT"></p>
+<p class="fnr">PSK Reporter の FT8 の受信報告（20分ごとに8分間の抜き取り、2026年11月6日～12月31日、3,825回）と、NOAA の1時間ごとの Kp で調べました。高緯度の経路は北米・欧州（南欧を除く）、低い緯度の経路はアジア・オセアニア・南米・アフリカです。細い縦線は、日ごとに選び直して求めた 90％の範囲です。Kp 4.5 以上の日は 8 日だけで、数が少ないため、確かとは言えません。局の多さ（週末やコンテスト）の違いは除けていません。</p></details>`;
+const $=i=>document.getElementById(i);
+let V={},tried=false,pb='low',pd='RX';
+const J=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw r.status;return r.json()};
+function rt(d,k){const v=d.filter(r=>r&&r.active===true&&r[k]!=null).map(r=>[Date.parse(String(r.time_tag).replace(' ','T').replace(/Z?$/,'Z')),parseFloat(r[k])]).filter(x=>isFinite(x[0])&&isFinite(x[1]));if(!v.length)return null;const t=Math.max(...v.map(x=>x[0]));if(Date.now()-t>3*36e5)return null;const w=v.filter(x=>x[0]>t-18e5);return w.reduce((a,x)=>a+x[1],0)/w.length}
+const aurN=()=>{try{if(typeof AUR!=='undefined'&&AUR&&AUR.nmax!=null)return AUR.nmax}catch(e){}try{if(typeof AURN!=='undefined'&&AURN!=null)return AURN}catch(e){}return null};
+const xcls=f=>f==null?null:f>=1e-4?'X'+(f/1e-4).toFixed(1):f>=1e-5?'M'+(f/1e-5).toFixed(1):f>=1e-6?'C'+(f/1e-6).toFixed(1):f>=1e-7?'B'+(f/1e-7).toFixed(1):'A'+(f/1e-8).toFixed(1);
+async function load(){const o={};
+ await Promise.all([
+  J(SW+'products/noaa-planetary-k-index.json').then(d=>{if(Array.isArray(d[0])){const h=d[0];d=d.slice(1).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]])))}d=d.map(r=>[String(r.time_tag),parseFloat(r.Kp??r.kp)]).filter(x=>isFinite(x[1])).sort((a,b)=>a[0]<b[0]?-1:1);if(d.length)o.kp=d[d.length-1][1]}).catch(()=>{}),
+  J(SW+'json/rtsw/rtsw_mag_1m.json').then(d=>{o.bz=rt(d,'bz_gsm');o.bt=rt(d,'bt')}).catch(()=>{}),
+  J(SW+'json/rtsw/rtsw_wind_1m.json').then(d=>{o.sp=rt(d,'proton_speed');o.den=rt(d,'proton_density')}).catch(()=>{}),
+  J(SW+'products/noaa-scales.json').then(d=>{const c=d['0']||{};for(const k of['R','S','G']){const s=(c[k]||{}).Scale;if(s!=null&&s!=='')o[k]=parseInt(s)}}).catch(()=>{}),
+  J(SW+'products/10cm-flux-30-day.json').then(d=>{const r=d.filter(x=>x&&x.flux!=null);if(r.length)o.sfi=Math.round(parseFloat(r[r.length-1].flux))}).catch(()=>{}),
+  J(SW+'json/goes/primary/xrays-6-hour.json').then(d=>{const r=d.filter(x=>x&&x.energy==='0.1-0.8nm'&&x.flux!=null);if(r.length){const t=Date.parse(r[r.length-1].time_tag);if(Date.now()-t<36e5)o.xr=parseFloat(r[r.length-1].flux)}}).catch(()=>{})]);
+ V=o;tried=true;text();graph()}
+// 段階（1 静か ～ 5 激しい）
+const L={sp:v=>v<400?1:v<500?2:v<600?3:v<800?4:5,bz:v=>v>=2?1:v>-2?2:v>-5?3:v>-10?4:5,kp:v=>v<2?1:v<3?2:v<4?3:v<5?4:5,xr:v=>v<1e-6?1:v<1e-5?2:v<1e-4?4:5,au:v=>v<10?1:v<30?2:v<50?3:v<70?4:5};
+const mode=()=>{try{if(window.RD_MODE)return window.RD_MODE}catch(e){}try{if(typeof MODE!=='undefined')return MODE}catch(e){}return'FT8'};
+const hiPath=()=>{const k=V.kp;if(k==null)return null;return k<3?[1,'ふだんどおり']:k<4.5?[3,'少し弱まりやすい']:k<6?[4,'弱まりやすい']:[5,'大きく弱まる']};
+function text(){const s=[],k=V.kp,au=aurN(),f=x=>x==null?'―':x;
+ if(!tried){$('rdS').innerHTML='<div class="st"><b>読み込み中…</b></div>';return}
+ if(k==null&&V.sp==null){$('rdS').innerHTML='<div class="st l3"><b>宇宙天気</b><p>NOAA から値を取得できていません。時間をおいて読み直してください。</p></div>';return}
+ // 1 太陽では
+ let a=[],l1=1;if(V.xr!=null){const c=xcls(V.xr);l1=L.xr(V.xr);a.push(V.xr>=1e-5?`${c} のフレアが起きています。昼側の短波が吸収されやすい状態です（デリンジャー現象）。`:`X 線は ${c} で、大きなフレアは起きていません。`)}
+ if(V.sfi!=null)a.push(`SFI は ${V.sfi}（${V.sfi>=150?'高い':V.sfi>=100?'中くらい':'低い'}）。`);
+ if((V.S??0)>=1){a.push(`高エネルギーの陽子が届いています（S${V.S}）。`);l1=Math.max(l1,4)}
+ s.push(['太陽では',l1,a.join('')||'値を取得できていません。']);
+ // 2 太陽風は
+ a=[];let l2=1;if(V.sp!=null){l2=L.sp(V.sp);a.push(`秒速 ${Math.round(V.sp)}km（${V.sp<400?'ふだんどおり':V.sp<500?'やや速め':V.sp<600?'速い':'とても速い'}）。`)}
+ if(V.bz!=null){l2=Math.max(l2,L.bz(V.bz));a.push(V.bz<=-5?`磁場は南向き（Bz ${V.bz.toFixed(1)}nT）で、地球の磁気圏への扉が開いています。`:V.bz<0?`磁場はやや南向き（Bz ${V.bz.toFixed(1)}nT）です。`:`磁場は北向き（Bz +${V.bz.toFixed(1)}nT）で、扉はほぼ閉じています。`)}
+ if(V.bt!=null&&V.bt>=10&&(V.bz??0)>-5)a.push(`Bt が ${V.bt.toFixed(1)}nT と大きく、南を向くと急に乱れるおそれがあります。`);
+ s.push(['太陽風は',l2,a.join('')||'値を取得できていません。']);
+ // 3 地球の上空では
+ a=[];let l3=k==null?2:L.kp(k);if(k!=null)a.push(`地磁気は Kp ${k.toFixed(1)}（${k<2?'静か':k<3?'ほぼ静か':k<4?'やや乱れ':k<5?'乱れ':'磁気嵐'}）。`);
+ if(au!=null){l3=Math.max(l3,L.au(au));a.push(`北のオーロラ帯の確率は最大 ${Math.round(au)}％${au>=50?'で、低い緯度まで広がっています':au>=30?'で、やや広がっています':'で、広がってはいません'}。`)}
+ else if(k!=null)a.push(`オーロラ帯の南の縁は、地磁気緯度 ${Math.round(66.5-2.04*k)}° ほどの目安です。`);
+ if((V.S??0)>=1)a.push('極のまわりの電離層が吸収しやすくなっています（極冠吸収）。');
+ s.push(['地球の上空では',l3,a.join('')]);
+ // 4 だから電波は
+ const h=hiPath();a=[];let l4=h?h[0]:2;
+ if(h)a.push(`北米東部・欧州など、オーロラ帯の近くを通る経路は<strong>${h[1]}</strong>。アジア・オセアニア・南米・アフリカの低い緯度の経路は、${k>=4.5?'上のバンドで少し弱まることがあります':'影響をあまり受けません'}。`);
+ if(V.xr!=null&&V.xr>=1e-5){a.push('昼側の経路は、フレアが収まるまで弱まります。');l4=Math.max(l4,4)}
+ if(k!=null&&k>=2.5&&k<3.5)a.push('やや乱れのときは、20・17m の高緯度の経路がかえって伸びることがありました（下の実データ）。');
+ const m=mode();a.push(m=='SSB'?'SSB は余裕が小さいので、影響の小さい経路から狙うのが確実です。':m=='CW'?'CW は弱い信号でも拾えるので、弱まった経路でも粘る価値があります。':'FT8 は −20dB 前後まで届くので、弱まった経路でもまだ届くことがあります。');
+ s.push(['だから電波は',l4,a.join('')]);
+ $('rdS').innerHTML=s.map(x=>`<div class="st l${x[1]}"><b>${x[0]}</b><p>${x[2]}</p></div>`).join('')}
+// ---- 証明のグラフ
+function graph(){document.querySelectorAll('#rdP [data-rb]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rb==pb));document.querySelectorAll('#rdP [data-rd]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rd==pd));
+ const H=PF[`${pd}_${pb}_hi`],Lo=PF[`${pd}_${pb}_lo`],W=640,Ht=260,x0=56,x1=W-16,y0=20,y1=Ht-46,ymin=.5,ymax=1.35,X=i=>x0+(i+.5)*(x1-x0)/5,Y=v=>y1-(v-ymin)/(ymax-ymin)*(y1-y0);
+ const lab=['0〜1','2','3','4','5以上'];let g='';
+ for(const v of[.6,.8,1,1.2])g+=`<line x1="${x0}" x2="${x1}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v==1?'#8a8a92':'#2c2c31'}" stroke-width="${v==1?1.4:1}" ${v==1?'stroke-dasharray="4 4"':''}/><text x="${x0-8}" y="${Y(v)+4}" fill="#a6a6af" font-size="12" text-anchor="end">${v.toFixed(1)}</text>`;
+ lab.forEach((t,i)=>g+=`<text x="${X(i)}" y="${y1+18}" fill="#a6a6af" font-size="12" text-anchor="middle">${t}</text>`);
+ g+=`<text x="${(x0+x1)/2}" y="${Ht-6}" fill="#a6a6af" font-size="12" text-anchor="middle">Kp（1時間ごと）</text><text x="${x0}" y="12" fill="#a6a6af" font-size="12">普段を 1 とした、届いた国の数の比</text>`;
+ const k=V.kp;if(k!=null){const i=k<1.5?0:k<2.5?1:k<3.5?2:k<4.5?3:4;g+=`<rect x="${X(i)-(x1-x0)/10}" y="${y0}" width="${(x1-x0)/5}" height="${y1-y0}" fill="#d8b14a" opacity=".1"/><text x="${X(i)}" y="${y0+12}" fill="#d8b14a" font-size="12" text-anchor="middle">いま</text>`}
+ const ser=(d,c,dx)=>{let p='',q='';d.forEach((r,i)=>{if(r[0]==null)return;const x=X(i)+dx;q+=`<line x1="${x}" x2="${x}" y1="${Y(Math.min(ymax,r[2]))}" y2="${Y(Math.max(ymin,r[1]))}" stroke="${c}" stroke-width="2" opacity=".45"/><circle cx="${x}" cy="${Y(r[0])}" r="5.5" fill="${c}"/>`;p+=(p?'L':'M')+x+' '+Y(r[0])});return`<path d="${p}" fill="none" stroke="${c}" stroke-width="2.4"/>`+q};
+ g+=ser(Lo,'#5fd3f3',7)+ser(H,'#f08a4b',-7);
+ g+=`<circle cx="${x1-200}" cy="${y1-34}" r="5" fill="#f08a4b"/><text x="${x1-190}" y="${y1-30}" fill="#ececec" font-size="12.5">高緯度の経路（北米・欧州）</text><circle cx="${x1-200}" cy="${y1-14}" r="5" fill="#5fd3f3"/><text x="${x1-190}" y="${y1-10}" fill="#ececec" font-size="12.5">低い緯度の経路（アジアなど）</text>`;
+ $('rdG').innerHTML=`<svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Kp と、届いた国の数の比のグラフ">${g}</svg>`;
+ const T={low:'80・40m では、Kp が上がるにつれて、<b>高緯度の経路だけが弱まり</b>ました（普段の 1.07 倍から、Kp 4.5 以上で 0.80 倍）。低い緯度の経路はほぼ 1 のままです。オーロラ帯の近くを通る経路ほど影響を受ける、という物理の筋道と合います。',
+  mid:'20・17m では、意外なことに、Kp 2.5〜3.4 の「やや乱れ」のときに<b>高緯度の経路がかえって伸び</b>ました（1.18 倍）。乱れの始めに F 層の電子が増える「正相」と合うかもしれません。ただ、まだ確かめてはいません。1月以降に、荒れ始めから何時間目かで分けて確かめる予定です。',
+  hi:'15〜10m では、Kp 3.5〜4.4 で、<b>高緯度の経路（0.69 倍）も低い緯度の経路（0.87 倍）も</b>弱まりました。乱れが進むと F 層の電子が減る「負相」が、低い緯度まで及ぶことと合います。上のバンドは、宇宙天気の影響が経路を選ばずに出やすいと言えそうです。'};
+ $('rdT').innerHTML=T[pb]+(pd=='TX'?' 日本 → 海外（海外の局が日本の局を受信した報告）でも、傾向はほぼ同じです。':'')}
+root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rb){pb=b.dataset.rb;graph()}if(b.dataset.rd){pd=b.dataset.rd;graph()}});
+// ---- 流れの図（太陽 → 太陽風 → 磁気圏 → 電離層 → 短波）
+const C=$('rdC');let P=[],seen=true,raf=0;const run=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const col=l=>['#2bb3a3','#2bb3a3','#7fd3c6','#e9c46a','#f08a4b','#e05555'][l]||'#7fd3c6';
+function frame(t){const dpr=Math.min(2,devicePixelRatio||1),W=Math.round(C.clientWidth*dpr),H=Math.round(W*.33);if(!W)return;if(C.width!=W||C.height!=H){C.width=W;C.height=H}
+ const g=C.getContext('2d'),u=W/1000;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.scale(u,u);
+ // 星
+ g.fillStyle='#fff';for(let i=0;i<60;i++){const x=(i*137.5)%1000,y=(i*71.3)%330;g.globalAlpha=.15+.15*Math.sin(t/900+i);g.fillRect(x,y,1.2,1.2)}g.globalAlpha=1;
+ const sp=V.sp??400,den=V.den??4,bz=V.bz??0,k=V.kp??1,au=aurN(),xr=V.xr;
+ // 太陽
+ const sx=70,sy=165,fl=xr!=null&&xr>=1e-5;const gr=g.createRadialGradient(sx,sy,10,sx,sy,fl?120:90);gr.addColorStop(0,'#fff6c8');gr.addColorStop(.25,'#ffb23f');gr.addColorStop(.6,'#ff6a1a55');gr.addColorStop(1,'#ff6a1a00');g.fillStyle=gr;g.beginPath();g.arc(sx,sy,fl?120:90,0,7);g.fill();
+ g.fillStyle='#ffcf5a';g.beginPath();g.arc(sx,sy,44,0,7);g.fill();
+ if(fl){g.strokeStyle='#ffffffaa';g.lineWidth=3;const r=(t/8%200)+50;g.globalAlpha=Math.max(0,1-r/250);g.beginPath();g.arc(sx,sy,r,0,7);g.stroke();g.globalAlpha=1}
+ // 地球
+ const ex=640,ey=165;
+ // 磁気圏（太陽風の強さで押しつぶす）
+ const pr=Math.max(.65,Math.min(1.1,Math.pow(400*400*4/(sp*sp*Math.max(.5,den)),1/6)));const mc=bz<=-5?'#f08a4b':bz<0?'#e9c46a':'#5fd3f3';
+ g.strokeStyle=mc;g.lineWidth=1.6;for(let i=1;i<=4;i++){g.globalAlpha=.55-i*.09;g.beginPath();g.ellipse(ex+20*i,ey,(40+i*28)*pr+i*18,40+i*24,0,Math.PI*.5,Math.PI*1.5);g.stroke();g.beginPath();g.ellipse(ex+40*i,ey,(40+i*34)+i*30,40+i*24,0,-Math.PI*.5,Math.PI*.5);g.stroke()}g.globalAlpha=1;
+ // 太陽風の粒
+ const want=Math.round(20+Math.min(80,den*6));while(P.length<want)P.push({x:130+Math.random()*850,y:60+Math.random()*210,v:.6+Math.random()*.6});if(P.length>want)P.length=want;
+ const vx=sp/400*2.2;g.fillStyle=bz<=-5?'#ffb46b':'#cfe8ff';
+ for(const p of P){if(run)p.x+=vx*p.v;const bow=ex-(40+28)*pr-40;if(p.x>bow){const dy=p.y-ey;if(Math.abs(dy)<110*pr&&bz>-5){p.y+=Math.sign(dy||1)*2.2}else if(bz<=-5&&Math.abs(dy)<80&&p.x>ex-40){p.x=130+Math.random()*40;p.y=60+Math.random()*210}if(p.x>990){p.x=130+Math.random()*40;p.y=60+Math.random()*210}}
+  g.globalAlpha=.85;g.fillRect(p.x,p.y-1.2,3.4,2.6);g.globalAlpha=.3;g.fillRect(p.x-vx*5,p.y-.6,vx*5,1.4)}g.globalAlpha=1;
+ // 南向きなら、粒が極へ流れ込む
+ if(bz<0){const n=bz<=-5?14:5;g.strokeStyle='#ffb46b';g.lineWidth=1.4;for(let i=0;i<n;i++){const ph=((t/1200+i/n)%1);g.globalAlpha=(1-ph)*.8;const yy=ey-60-ph*0,ang=-Math.PI/2-.5+ph*.4;g.beginPath();g.arc(ex,ey,70-ph*30,ang,ang+.25);g.stroke();g.beginPath();g.arc(ex,ey,70-ph*30,-ang-.25,-ang);g.stroke()}g.globalAlpha=1}
+ // 電離層とオーロラ帯
+ g.strokeStyle='#7fd3c655';g.lineWidth=6;g.beginPath();g.arc(ex,ey,40,0,7);g.stroke();
+ const ao=au!=null?Math.min(1,au/60):Math.min(1,k/7),aw=.35+ao*.55;g.strokeStyle=`rgba(80,255,150,${.35+ao*.55})`;g.lineWidth=5+ao*6;g.shadowColor='#50ff96';g.shadowBlur=10+ao*14;
+ g.beginPath();g.arc(ex,ey,42,-Math.PI/2-aw,-Math.PI/2+aw);g.stroke();g.beginPath();g.arc(ex,ey,42,Math.PI/2-aw,Math.PI/2+aw);g.stroke();g.shadowBlur=0;
+ const eg=g.createRadialGradient(ex-10,ey-10,4,ex,ey,34);eg.addColorStop(0,'#5fb0ff');eg.addColorStop(1,'#123a73');g.fillStyle=eg;g.beginPath();g.arc(ex,ey,34,0,7);g.fill();
+ // 短波の経路（日本から2本）
+ const hp=hiPath(),hc=col(hp?hp[0]:2),lc=col(k>=4.5?3:1),jx=ex+18,jy=ey-12;
+ const arc=(x2,y2,cy,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(jx,jy);g.quadraticCurveTo((jx+x2)/2,cy,x2,y2);g.stroke();const ph=(t/1600)%1;const bx=(1-ph)*(1-ph)*jx+2*(1-ph)*ph*(jx+x2)/2+ph*ph*x2,by=(1-ph)*(1-ph)*jy+2*(1-ph)*ph*cy+ph*ph*y2;g.fillStyle='#fff';g.beginPath();g.arc(bx,by,3,0,7);g.fill()};
+ arc(930,86,0,hc,hp&&hp[0]>=4?2:3.5);arc(930,262,250,lc,3.5);g.fillStyle='#ff3b3b';g.beginPath();g.arc(jx,jy,4,0,7);g.fill();
+ // 文字
+ g.font='700 15px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';g.textAlign='center';g.fillStyle='#ffe7a8';g.fillText('太陽',sx,sy+70);
+ g.font='600 12.5px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';g.fillStyle='#dfe6ea';
+ g.fillText(xr!=null?`X線 ${xcls(xr)}`:'X線 ―',sx,sy+88);g.fillText(`SFI ${V.sfi??'―'}`,sx,sy+104);
+ g.font='700 15px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';g.fillStyle='#cfe8ff';g.fillText('太陽風',330,40);
+ g.font='600 12.5px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';g.fillStyle='#dfe6ea';g.fillText(`秒速 ${V.sp!=null?Math.round(V.sp):'―'} km・密度 ${V.den!=null?V.den.toFixed(1):'―'}`,330,58);
+ g.fillStyle=mc;g.fillText(`Bz ${V.bz!=null?(V.bz>0?'+':'')+V.bz.toFixed(1):'―'} nT（${bz<=-5?'南向き：扉が開く':bz<0?'やや南向き':'北向き：扉は閉じる'}）`,330,300);
+ g.font='700 15px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';g.fillStyle='#ececec';g.fillText('地球の磁気圏',ex-70,40);g.font='600 12.5px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';g.fillStyle=col(V.kp==null?2:L.kp(k));g.fillText(`Kp ${V.kp!=null?k.toFixed(1):'―'}`,ex-70,58);
+ g.fillStyle='#7dffb0';g.fillText(`オーロラ帯 ${au!=null?Math.round(au)+'％':'―'}`,ex,ey+62);
+ g.textAlign='right';g.font='700 13px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';g.fillStyle=hc;g.fillText(`高緯度の経路：${hp?hp[1]:'―'}`,990,26);g.fillStyle=lc;g.fillText(`低い緯度の経路：${k>=4.5?'上のバンドで少し弱まる':'影響小'}`,990,292);
+ g.textAlign='left';g.font='11px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';g.fillStyle='#8a94a0';g.fillText('図は模式図です（大きさ・距離は実際とは違います）。粒の速さと数は太陽風の速度と密度、色は Bz の向きで変わります。',12,322)}
+function loop(t){raf=0;if(!seen||document.hidden)return;if(t-(loop.t||0)>33){loop.t=t;frame(t)}if(run)raf=requestAnimationFrame(loop)}
+const kick=()=>{if(!raf&&seen&&!document.hidden)raf=requestAnimationFrame(loop)};
+new IntersectionObserver(e=>{seen=e[0].isIntersecting;kick()}).observe(C);document.addEventListener('visibilitychange',kick);new ResizeObserver(()=>{if(!run)frame(1500);kick()}).observe(C);
+const rl=document.getElementById('reload');if(rl)rl.addEventListener('click',load);
+text();graph();kick();load();setInterval(load,6e5);setInterval(()=>{text();if(!run)frame(1500)},2e4)})();
