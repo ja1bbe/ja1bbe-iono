@@ -63,6 +63,7 @@ input{padding:6px 10px;width:11em;text-transform:uppercase;font-family:var(--mon
 <header><h1>HF帯 CW ナウキャスト<span class="kd pre">冬の試作版</span></h1>
 <p>過去6年の冬の記録からの見込みと、いま届いている記録を並べて示します。JA1BBE</p></header>
 <div class="bar"><span id="upd">データを取得しています…</span><button id="reload">今すぐ更新</button><a href="m.html?mode=cw">宇宙天気とHF帯バンド ナウキャストへ</a><a href="ssb_nowcast.html">SSB ナウキャストへ</a></div>
+<div id="readout"></div>
 <section class="box" id="wx" style="margin-top:16px"><h3>宇宙天気のいま<span class="kd obs">実測</span></h3>
 <div class="grid" id="cards"></div><p class="verdict" id="swv"></p><p class="fn">方面ごとの影響と、見込みの補正は、1段目の「宇宙天気の影響」にあります。</p></section>
 <div class="flow" aria-hidden="true">▼</div>
@@ -306,4 +307,5 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('mk').onclick=()=>{const h=hr(),n=jst().toISOString().slice(0,16).replace('T',' ');$('rec').value=`記録 ${n} JST / ${dir=='JA_to_DX'?'日本→海外':'海外→日本'} / ${R[reg][1]} / ${h}時台 / SFI ${sfi??'-'} Kp ${kp??'-'} 実効Kp ${keff()==null?'-':keff().toFixed(1)} 速度 ${sp==null?'-':Math.round(sp)} Bz ${bz==null?'-':bz.toFixed(1)} / 表 ${CN[cls()][0]}\n`+B.map((b,j)=>{const v=val(reg,j,h);return`${b}\t${v==null?'記録不足':(rough(j)?fmt(v,j):v)+'%'}${lev(reg,j)?' '+'▼'.repeat(lev(reg,j)):''}${hits(reg,b).length?'\t実況あり':''}`}).join('\n')+'\n出力:      アンテナ:      方位:      結果:'};
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('rec').value);$('cm').textContent='コピーしました'}catch(e){$('rec').select();$('cm').textContent='選択しました。Ctrl+C でコピーしてください'}};
 $('reload').onclick=load;draw();{const w=$('mw');w.scrollLeft=(w.scrollWidth-w.clientWidth)*.47}load();cty().then(mapSet).catch(()=>{});J('https://ja1bbe.github.io/ja1bbe-iono/land.json').then(x=>{LAND=x.rings;mapSet()}).catch(()=>{});setInterval(draw,6e4);setInterval(load,3e5);
-</script></body></html>
+</script>
+<script>window.RD_MODE='CW'</script><script src="readout.js"></script></body></html>
