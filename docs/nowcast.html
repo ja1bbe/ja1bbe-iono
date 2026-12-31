@@ -275,6 +275,12 @@ h4.stp span{flex:none;white-space:nowrap;font-size:.75rem;font-weight:700;color:
 .oneline .olgo{display:none;margin-top:6px;font-size:.85rem;color:var(--gold)}
 html.olonly body{margin:0;padding:8px}html.olonly body>*:not(.wrap){display:none!important}html.olonly .wrap{padding:0;margin:0;max-width:none}
 html.olonly .wrap>*:not(#oneline){display:none!important}html.olonly .oneline{margin:0}
+#fm .fmc{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:6px 0}#fm .fmc>div{display:flex;flex-wrap:wrap;gap:6px}
+#fm button{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid #55555d;border-radius:6px;padding:4px 12px;cursor:pointer}#fm button:hover{border-color:var(--gold)}
+#fm button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#111;font-weight:700}
+#fm .fbc{padding:2px 10px;font-size:.86rem;border-width:2px}#fm .fbc[aria-pressed=true]{color:#0b0b0c}
+#fmW{position:relative;overflow-x:auto;border-radius:10px;border:1px solid var(--line);background:#04090f}#fmC{display:block;width:100%;min-width:680px;aspect-ratio:5/2}
+#fm a{color:var(--gold)}#fmTip{position:absolute;pointer-events:none;background:#0b0b0cf2;border:1px solid var(--gold);border-radius:6px;padding:4px 10px;font-size:.82rem;line-height:1.5;white-space:nowrap;z-index:2}
 </style>
 </head>
 <body>
@@ -306,6 +312,14 @@ html.olonly .wrap>*:not(#oneline){display:none!important}html.olonly .oneline{ma
 <details class="tier" id="t1" open><summary><h2><span class="tn">1</span>電波伝搬の現状<span class="tchev"></span></h2>
 <p class="lead">いまどの方面を何mで狙えそうか、バンドの区分ごとの傾向、日本の局が実際に受信している相手です。</p></summary>
 <section class="verdict" id="modeBox" hidden aria-live="polite"><div class="lab" id="modeBoxLab">いまの CW</div><div id="modeBody" class="gtxt">読み込み中…</div></section>
+<section class="verdict" id="fm">
+<div class="lab"><span id="fmT">日本の FT8 は、いまどこへ届いているか</span><span class="kd kd-obs">実測</span></div>
+<div class="fmc"><div role="group" aria-label="地図の向き"><button type="button" data-fd="JA_to_DX" aria-pressed="true">日本 → 海外</button><button type="button" data-fd="DX_to_JA" aria-pressed="false">海外 → 日本</button></div></div>
+<div class="fmc"><div id="fmB" role="group" aria-label="地図に出すバンド"></div></div>
+<div id="fmW"><canvas id="fmC" role="img" aria-label="日本を中心にした世界地図。直近3時間に日本の局の FT8 が届いた相手への大圏経路、昼夜、オーロラを表示"></canvas><div id="fmTip" hidden></div></div>
+<p class="fn" id="fmN" style="margin:6px 0 0">読み込み中…</p>
+<div class="fmc" style="margin:8px 0 0"><div><button type="button" id="fmS">動きを止める</button><button type="button" id="fmP">画像（PNG）で保存</button></div><span class="fn" style="margin:0">CW は <a href="cw_nowcast.html">CW ナウキャスト</a>、SSB は <a href="ssb_nowcast.html">SSB ナウキャスト</a>に同じ地図があります。</span></div>
+</section>
 <section class="verdict trend" id="hero">
   <div class="lab">宇宙天気のいまの傾向（メール配信と同じ判定）<span class="kd kd-obs">実測</span></div>
   <div class="trow"><span class="tword" id="hero-word">…</span><span class="tmx" id="hero-mx"></span></div>
@@ -2087,5 +2101,85 @@ load();loadIono();setInterval(load,5*60e3);setInterval(loadIono,15*60e3);setInte
 })();
 </script>
 <p style="text-align:center;color:#666;font-size:.72rem;margin:18px 0 8px">版：2026-12-11</p>
+<script>
+// ---- FT8 の届き先の地図（直近3時間、PSK Reporter の抜き取りを直接読む）
+(()=>{const $=i=>document.getElementById(i);if(!$('fmC'))return;
+const RAW='https://raw.githubusercontent.com/ja1bbe/propagation/main/data/',API='https://api.github.com/repos/ja1bbe/propagation/contents/data/pskr/';
+const B=['160m','80m','40m','30m','20m','17m','15m','12m','10m'],MC={'160m':'#f7ec59','80m':'#8ee05f','40m':'#ff9d2e','30m':'#ff5f5f','20m':'#c98bff','17m':'#6f9bff','15m':'#46d5ea','12m':'#3be8ac','10m':'#ff78c8'};
+const JA=[35.7,139.7],LO0=-30,LA1=86,LA0=-58,rad=Math.PI/180,BIG=new Set(['United States','Canada','Asiatic Russia','European Russia','Brazil','Australia','China','Argentina','Kazakhstan','India']);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let dir='JA_to_DX',on=new Set(B),LV=null,LVt=null,src='',CT=null,AD=null,LD=null,arcs=[],baseC=null,mouse=null,seen=true,tried=false,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,raf=0;
+const J=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw r.status;return r.json()};
+const gz=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw r.status;return new Response((await r.blob()).stream().pipeThrough(new DecompressionStream('gzip'))).text()};
+const csv=t=>{const L=t.replace(/^\uFEFF/,'').trim().split(/\r?\n/).map(x=>x.split(',')),H=L.shift();return L.map(x=>Object.fromEntries(H.map((k,i)=>[k,x[i]])))};
+const V=(la,lo)=>[Math.cos(la*rad)*Math.cos(lo*rad),Math.cos(la*rad)*Math.sin(lo*rad),Math.sin(la*rad)],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const px=(la,lo,W,H)=>[((lo-LO0)%360+360)%360/360*W,(LA1-la)/(LA1-LA0)*H];
+const fld=f=>{f=(f||'').toUpperCase();return/^[A-R]{2}$/.test(f)?[(f.charCodeAt(1)-65)*10-90+5,(f.charCodeAt(0)-65)*20-180+10]:null};
+const aurG=()=>{try{return typeof AUR!=='undefined'&&AUR&&AUR.grid?AUR.grid:null}catch(e){return null}};
+const kpNow=()=>{try{return typeof SW_NOW!=='undefined'&&SW_NOW&&SW_NOW.kp!=null?SW_NOW.kp:null}catch(e){return null}};
+function gc(a,b){const A=V(...a),C=V(...b),w=Math.acos(Math.max(-1,Math.min(1,dot(A,C)))),n=Math.max(12,Math.round(w/rad/1.5)),o=[];for(let i=0;i<=n;i++){const s=Math.sin((1-i/n)*w)/Math.sin(w),t=Math.sin(i/n*w)/Math.sin(w),c=A.map((x,k)=>s*x+t*C[k]);o.push([Math.asin(Math.max(-1,Math.min(1,c[2])))/rad,Math.atan2(c[1],c[0])/rad])}return o}
+function sun(t){const d=new Date(t),n=(t-Date.UTC(d.getUTCFullYear(),0,0))/864e5,g=2*Math.PI*(n-81)/365,h=d.getUTCHours()+d.getUTCMinutes()/60,eq=9.87*Math.sin(2*g)-7.53*Math.cos(g)-1.5*Math.sin(g);return V(23.44*Math.sin(g),(12-h-eq/60)*15)}
+const ent=i=>CT&&CT.ent[i]?CT.ent[i]:null;
+async function load(){try{if(!CT)CT=await J('https://raw.githubusercontent.com/ja1bbe/ja1bbe-iono/main/docs/cty.json')}catch(e){}
+ if(!LD)J('https://ja1bbe.github.io/ja1bbe-iono/land.json').then(x=>{LD=x.rings;set()}).catch(()=>{});
+ const now=Date.now(),fs=[];
+ try{if(!AD)AD=await J('https://raw.githubusercontent.com/ja1bbe/propagation/main/adif_cty.json');
+  for(const k of[0,1]){const d=new Date(now-k*864e5),p=d.toISOString().slice(0,10).split('-');
+   try{(await J(API+p.join('/'))).forEach(x=>{const m=/^(\d\d)(\d\d)\.csv\.gz$/.exec(x.name);if(m)fs.push({t:Date.UTC(+p[0],p[1]-1,+p[2],+m[1],+m[2]),u:`${RAW}pskr/${p.join('/')}/${x.name}`})})}catch(e){if(e!=404)throw e}}
+  const use=fs.filter(f=>now-f.t<=3*36e5+6e5).sort((a,b)=>b.t-a.t).slice(0,10);if(!use.length)throw 0;
+  const o={JA_to_DX:{},DX_to_JA:{}};let t0=0;
+  (await Promise.all(use.map(f=>gz(f.u).then(csv).catch(()=>[])))).forEach(rows=>rows.forEach(r=>{if(r.mode!='FT8'||!B.includes(r.band))return;const e=AD[r.dx_dxcc],v=parseFloat(r.snr_p90);const E=ent(e);if(!E||E[0]=='Japan'||!isFinite(v))return;
+   const d=r.dir=='TX'?'JA_to_DX':r.dir=='RX'?'DX_to_JA':null;if(!d)return;const f=(r.dx_field||'').trim().toUpperCase(),key=BIG.has(E[0])&&fld(f)?e+':'+f:String(e);
+   const c=(o[d][r.band]=o[d][r.band]||{}),x=(c[key]=c[key]||{e:+e,f,snr:-99,n:0});x.snr=Math.max(x.snr,v);x.n+=+r.n_reports||1;
+   const s=r.sample_id||'',st=Date.UTC(+s.slice(0,4),s.slice(4,6)-1,+s.slice(6,8),+s.slice(8,10),+s.slice(10,12));if(st>t0)t0=st}));
+  LV=o;LVt=t0||use[0].t;src='raw'}
+ catch(e){LV=null;LVt=null;src='';try{const N=await J(RAW+'summary/now.json'),t=Date.parse(N.generated.replace(' ','T').replace('Z',':00Z'));if(now-t<90*6e4){const o={DX_to_JA:{}};for(const b of B){o.DX_to_JA[b]={};((N.recent.bands[b]||{}).hits||[]).forEach(x=>{o.DX_to_JA[b][x.e]={e:x.e,f:(x.f||[])[0]||'',snr:x.snr??-15,n:x.s||1}})}LV=o;LVt=t;src='now'}}catch(x){}}
+ tried=true;set()}
+function mk(){arcs=[];if(!LV||!CT)return;const c=LV[dir]||{};
+ B.forEach((b,j)=>{if(!on.has(b))return;for(const k in c[b]||{}){const x=c[b][k],E=ent(x.e);if(!E)continue;const p=BIG.has(E[0])&&fld(x.f)||[E[1],E[2]],nm=E[0]+(BIG.has(E[0])&&x.f?` (${x.f})`:'');
+  arcs.push({b,j,q:p,n:nm,w:1+Math.max(0,Math.min(40,x.snr+24))/14,tx:`${nm}　${b}　SNR ${x.snr>0?'+':''}${Math.round(x.snr)} dB（上位10％）`})}});
+ arcs.forEach(a=>{a.g=gc(JA,a.q);if(dir!='JA_to_DX')a.g.reverse();a.p=(a.j*.37+a.n.length*.13)%1})}
+function base(W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#0c2740';g.fillRect(0,0,W,H);
+ if(LD){g.fillStyle='#3c4a45';g.strokeStyle='#6d8078';g.lineWidth=W/1600;for(const r of LD){for(const sh of[-W,0,W]){g.beginPath();let last=null,off=0;r.forEach(([lo,la],k)=>{let[x,y]=px(la,lo,W,H);if(last!=null){if(x+off-last>W/2)off-=W;else if(x+off-last<-W/2)off+=W}x+=off;last=x;k?g.lineTo(x+sh,y):g.moveTo(x+sh,y)});g.fill();g.stroke()}}}
+ const w=360,h=144,o=document.createElement('canvas');o.width=w;o.height=h;const q=o.getContext('2d'),I=q.createImageData(w,h),S=sun(Date.now()),AG=aurG();
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const la=LA1-(y+.5)/h*(LA1-LA0),lo=LO0+(x+.5)/w*360,e=Math.asin(Math.max(-1,Math.min(1,dot(V(la,lo),S))))/rad,k=(y*w+x)*4,n=Math.max(0,Math.min(1,(2-e)/14)),A=AG?AG[(Math.round(lo)+360)%360*181+Math.round(la)+90]:0,u=Math.min(1,A/45);
+  I.data[k]=u*70;I.data[k+1]=u*255;I.data[k+2]=8+u*130;I.data[k+3]=A>=5?Math.max(n*165,60+u*140):n*165}
+ q.putImageData(I,0,0);g.imageSmoothingEnabled=true;g.drawImage(o,0,0,W,H);
+ g.strokeStyle='#ffffff14';g.lineWidth=W/2000;for(let l=0;l<360;l+=30){g.beginPath();g.moveTo(l/360*W,0);g.lineTo(l/360*W,H);g.stroke()}for(let l=-30;l<=60;l+=30){const y=px(l,0,W,H)[1];g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}return c}
+function paint(g,W,H,t){const u=W/1000;g.clearRect(0,0,W,H);g.drawImage(baseC&&baseC.width==W?baseC:(baseC=base(W,H)),0,0);
+ const J0=px(...JA,W,H),pt=a=>a.xy&&a.xyW==W?a.xy:(a.xyW=W,a.xy=a.g.map((p,k)=>{const[x,y]=px(p[0],p[1],W,H),f=Math.sin(Math.PI*k/(a.g.length-1))*(a.j-4)*3.2*u;return[x,y+f]}));
+ g.lineCap='round';g.lineJoin='round';
+ for(const a of arcs){const q=pt(a),hi=mouse&&mouse.a==a,ln=()=>{g.beginPath();q.forEach((p,k)=>k&&Math.abs(p[0]-q[k-1][0])<W/2?g.lineTo(...p):g.moveTo(...p));g.stroke()};
+  g.strokeStyle=MC[a.b];g.globalAlpha=.2;g.lineWidth=a.w*4.2*u;ln();g.globalAlpha=hi?1:.8;g.lineWidth=a.w*(hi?2:1)*u;ln();
+  const L=q.length-1,f=((t/2600+a.p)%1)*1.15;for(let k=0;k<9;k++){const v=f-k*.012;if(v<0||v>1)continue;const i=Math.min(L-1,Math.floor(v*L)),z=v*L-i;if(Math.abs(q[i+1][0]-q[i][0])>W/2)continue;g.globalAlpha=(1-k/9)*.95;g.fillStyle=k<2?'#fff':MC[a.b];g.beginPath();g.arc(q[i][0]+(q[i+1][0]-q[i][0])*z,q[i][1]+(q[i+1][1]-q[i][1])*z,(2.7-k*.2)*u,0,7);g.fill()}}
+ g.globalAlpha=1;const done={};for(const a of arcs){const p=px(...a.q,W,H);g.fillStyle=MC[a.b];g.strokeStyle='#fff';g.lineWidth=.8*u;g.beginPath();g.arc(...p,3.2*u,0,7);g.fill();g.stroke();done[a.n.replace(/ \(.*/,'')]=done[a.n.replace(/ \(.*/,'')]||p}
+ const f=(t/1800)%1;g.strokeStyle='#fff';for(const k of[f,(f+.5)%1]){g.globalAlpha=1-k;g.lineWidth=1.6*u;g.beginPath();g.arc(...J0,(4+k*20)*u,0,7);g.stroke()}g.globalAlpha=1;g.fillStyle='#ff3b3b';g.beginPath();g.arc(...J0,4.6*u,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=1.4*u;g.stroke();
+ g.font=`600 ${11.5*u}px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif`;g.textBaseline='middle';const used=[[J0[0]-12*u,J0[1]-10*u,J0[0]+62*u,J0[1]+10*u]],lab=(s,p)=>{const w=g.measureText(s).width;for(const[dx,dy]of[[7*u,0],[-7*u-w,0],[-w/2,-11*u],[-w/2,11*u]]){const x=p[0]+dx,y=p[1]+dy,r=[x-2*u,y-7*u,x+w+2*u,y+7*u];if(r[0]<2||r[2]>W-2||r[1]<2||r[3]>H-20*u||used.some(b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1]))continue;used.push(r);g.lineWidth=3*u;g.strokeStyle='#04090fd9';g.strokeText(s,x,y);g.fillStyle='#fff';g.fillText(s,x,y);return}};
+ g.lineWidth=3*u;g.strokeStyle='#04090fd9';g.strokeText('日本',J0[0]+10*u,J0[1]);g.fillStyle='#ffe08a';g.fillText('日本',J0[0]+10*u,J0[1]);
+ Object.entries(done).sort((a,b)=>Math.hypot(b[1][0]-J0[0],b[1][1]-J0[1])-Math.hypot(a[1][0]-J0[0],a[1][1]-J0[1])).forEach(([n,p])=>lab(n,p));
+ g.font=`${10.5*u}px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif`;g.textBaseline='bottom';const d=new Date(Date.now()+9*36e5),K=kpNow(),cap=`${d.toISOString().slice(0,16).replace('T',' ')} JST　直近3時間の実況（FT8）　${dir=='JA_to_DX'?'日本→海外':'海外→日本'}　Kp ${K==null?'-':(+K).toFixed(1)}　JA1BBE 宇宙天気とHF帯バンド ナウキャスト`;g.lineWidth=3*u;g.strokeStyle='#04090fd9';g.strokeText(cap,8*u,H-6*u);g.fillStyle='#dfe6ea';g.fillText(cap,8*u,H-6*u)}
+function drw(){const c=$('fmC'),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(c.clientWidth*dpr),H=Math.round(W*.4);if(!W)return;if(c.width!=W||c.height!=H){c.width=W;c.height=H}paint(c.getContext('2d'),W,H,run?performance.now():1500)}
+function loop(t){raf=0;if(!run||!seen||document.hidden)return;if(t-(loop.t||0)>33){loop.t=t;drw()}raf=requestAnimationFrame(loop)}
+const kick=()=>{if(run&&!raf&&seen&&!document.hidden)raf=requestAnimationFrame(loop)};
+function set(){baseC=null;mouse=null;$('fmTip').hidden=true;mk();
+ document.querySelectorAll('[data-fd]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.fd==dir));
+ $('fmB').innerHTML=B.map(b=>`<button type="button" class="fbc" data-fb="${b}" aria-pressed="${on.has(b)}" style="border-color:${MC[b]};${on.has(b)?`background:${MC[b]}`:`color:${MC[b]}`}">${b}</button>`).join('')+'<button type="button" class="fbc" data-fb="all">全部</button>';
+ $('fmT').textContent=dir=='JA_to_DX'?'日本の FT8 は、いまどこへ届いているか':'いま日本で受信できている、海外の FT8';
+ const n=new Set(arcs.map(a=>a.n.replace(/ \(.*/,''))).size;
+ $('fmN').textContent=(!tried?'読み込み中です。':!LV?'実況を取得できませんでした。時間をおいて「今すぐ更新」を押してください。':dir=='JA_to_DX'&&src=='now'?'日本 → 海外の実況は取得できませんでした（海外 → 日本だけ表示できます）。':`${n}か国・地域、${arcs.length}本（${new Date(LVt+9*36e5).toISOString().slice(5,16).replace('T',' ')} JST までの抜き取り）。線の色はバンド、太さは SNR（上位10％）です。線に触れると内容を表示します。`)+'暗い所は夜、緑はオーロラの確率が高い所です。線は短経路で描いています。実際に通った経路とは限りません。米国・カナダ・ロシアなどの大きな国は、グリッドの大区画ごとに描いています。日本全体の記録で、個々の局で届くとは限りません。';
+ $('fmS').textContent=run?'動きを止める':'動かす';if(!run||!seen)drw();kick()}
+document.addEventListener('click',e=>{const b=e.target.closest('#fm button');if(!b)return;const s=b.dataset;
+ if(s.fd){dir=s.fd;set()}if(s.fb){if(s.fb=='all')on=new Set(B);else if(on.size==B.length)on=new Set([s.fb]);else{on.has(s.fb)?on.delete(s.fb):on.add(s.fb);if(!on.size)on=new Set(B)}set()}});
+$('fmC').onpointerdown=$('fmC').onpointermove=e=>{const c=$('fmC'),r=c.getBoundingClientRect(),k=c.width/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;let m=null,dm=14*k;for(const a of arcs)for(const p of a.xy||[]){const d=Math.hypot(p[0]-x,p[1]-y);if(d<dm){dm=d;m=a}}mouse=m?{a:m}:null;const t=$('fmTip');t.hidden=!m;if(m){const nm=m.n.replace(/ \(.*/,''),all=arcs.filter(a=>a.n.replace(/ \(.*/,'')==nm);t.innerHTML=all.slice(0,8).map(a=>`<span style="color:${MC[a.b]}">●</span> ${esc(a.tx)}`).join('<br>');t.style.left=Math.max(4,Math.min(e.clientX-r.left+14,r.width-t.offsetWidth-6))+'px';t.style.top=Math.max(4,Math.min(e.clientY-r.top+14,r.height-t.offsetHeight-6))+'px'}if(!run)drw()};
+$('fmC').onpointerleave=()=>{mouse=null;$('fmTip').hidden=true;if(!run)drw()};
+$('fmS').onclick=()=>{run=!run;set()};
+$('fmP').onclick=()=>{const c=document.createElement('canvas');c.width=3000;c.height=1200;const k=baseC;baseC=null;mouse=null;paint(c.getContext('2d'),3000,1200,1500);baseC=k;arcs.forEach(a=>a.xyW=0);c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`ft8_map_${new Date(Date.now()+9*36e5).toISOString().slice(0,16).replace(/[-:]/g,'').replace('T','_')}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)},'image/png')};
+new IntersectionObserver(e=>{seen=e[0].isIntersecting;kick()}).observe($('fmC'));document.addEventListener('visibilitychange',kick);new ResizeObserver(()=>{if(!run)drw()}).observe($('fmC'));
+{const w=$('fmW');setTimeout(()=>{w.scrollLeft=(w.scrollWidth-w.clientWidth)*.47},0)}
+// オーロラの格子はページ本体が読み込む。届いたら背景を描き直す
+let ag=null;setInterval(()=>{const g=aurG();if(g!==ag){ag=g;baseC=null;if(!run)drw()}},5e3);
+const rl=$('reload');if(rl)rl.addEventListener('click',load);
+set();load();setInterval(load,6e5)})();
+</script>
 </body>
 </html>
