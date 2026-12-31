@@ -2163,13 +2163,13 @@ function loop(t){raf=0;if(!run||!seen||document.hidden)return;if(t-(loop.t||0)>3
 const kick=()=>{if(run&&!raf&&seen&&!document.hidden)raf=requestAnimationFrame(loop)};
 function set(){baseC=null;mouse=null;$('fmTip').hidden=true;mk();
  document.querySelectorAll('[data-fd]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.fd==dir));
- $('fmB').innerHTML=B.map(b=>`<button type="button" class="fbc" data-fb="${b}" aria-pressed="${on.has(b)}" style="border-color:${MC[b]};${on.has(b)?`background:${MC[b]}`:`color:${MC[b]}`}">${b}</button>`).join('')+'<button type="button" class="fbc" data-fb="all">全部</button>';
+ $('fmB').innerHTML=B.map(b=>`<button type="button" class="fbc" data-fb="${b}" aria-pressed="${on.size==1&&on.has(b)}" style="border-color:${MC[b]};${on.size==1&&on.has(b)?`background:${MC[b]}`:`color:${MC[b]}`}">${b}</button>`).join('')+`<button type="button" class="fbc" data-fb="all" aria-pressed="${on.size==B.length}">全部</button>`;
  $('fmT').textContent=dir=='JA_to_DX'?'日本の FT8 は、いまどこへ届いているか':'いま日本で受信できている、海外の FT8';
  const n=new Set(arcs.map(a=>a.n.replace(/ \(.*/,''))).size;
  $('fmN').textContent=(!tried?'読み込み中です。':!LV?'実況を取得できませんでした。時間をおいて「今すぐ更新」を押してください。':dir=='JA_to_DX'&&src=='now'?'日本 → 海外の実況は取得できませんでした（海外 → 日本だけ表示できます）。':`${n}か国・地域、${arcs.length}本（${new Date(LVt+9*36e5).toISOString().slice(5,16).replace('T',' ')} JST までの抜き取り）。線の色はバンド、太さは SNR（上位10％）です。線に触れると内容を表示します。`)+'暗い所は夜、緑はオーロラの確率が高い所です。線は短経路で描いています。実際に通った経路とは限りません。米国・カナダ・ロシアなどの大きな国は、グリッドの大区画ごとに描いています。日本全体の記録で、個々の局で届くとは限りません。';
  $('fmS').textContent=run?'動きを止める':'動かす';if(!run||!seen)drw();kick()}
 document.addEventListener('click',e=>{const b=e.target.closest('#fm button');if(!b)return;const s=b.dataset;
- if(s.fd){dir=s.fd;set()}if(s.fb){if(s.fb=='all')on=new Set(B);else if(on.size==B.length)on=new Set([s.fb]);else{on.has(s.fb)?on.delete(s.fb):on.add(s.fb);if(!on.size)on=new Set(B)}set()}});
+ if(s.fd){dir=s.fd;set()}if(s.fb){on=s.fb=='all'?new Set(B):new Set([s.fb]);set()}});
 $('fmC').onpointerdown=$('fmC').onpointermove=e=>{const c=$('fmC'),r=c.getBoundingClientRect(),k=c.width/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;let m=null,dm=14*k;for(const a of arcs)for(const p of a.xy||[]){const d=Math.hypot(p[0]-x,p[1]-y);if(d<dm){dm=d;m=a}}mouse=m?{a:m}:null;const t=$('fmTip');t.hidden=!m;if(m){const nm=m.n.replace(/ \(.*/,''),all=arcs.filter(a=>a.n.replace(/ \(.*/,'')==nm);t.innerHTML=all.slice(0,8).map(a=>`<span style="color:${MC[a.b]}">●</span> ${esc(a.tx)}`).join('<br>');t.style.left=Math.max(4,Math.min(e.clientX-r.left+14,r.width-t.offsetWidth-6))+'px';t.style.top=Math.max(4,Math.min(e.clientY-r.top+14,r.height-t.offsetHeight-6))+'px'}if(!run)drw()};
 $('fmC').onpointerleave=()=>{mouse=null;$('fmTip').hidden=true;if(!run)drw()};
 $('fmS').onclick=()=>{run=!run;set()};
