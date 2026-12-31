@@ -37,6 +37,7 @@ const css=`
 .rdg li a{font-size:.84rem;color:#d8b14a}
 @media(min-width:821px){.rdg li:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:#d8b14a;font-weight:700;z-index:1}}
 .rdg .wy{margin:12px 0 0;font-size:.92rem;line-height:1.75}.rdg .wy p{margin:4px 0}.rdg .mt{margin:10px 0 0;font-weight:700;color:#d8b14a}
+#rdNG svg{width:100%;height:auto;display:block;max-width:900px}
 #rdS{grid-template-columns:repeat(5,minmax(0,1fr))!important}@media(max-width:980px){#rdS{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:560px){#rdS{grid-template-columns:minmax(0,1fr)!important}}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 root.innerHTML=`<h3>宇宙天気から、いまを読み解く<span class="rk">実測</span><span class="rk p">物理</span></h3>
@@ -49,6 +50,13 @@ root.innerHTML=`<h3>宇宙天気から、いまを読み解く<span class="rk">�
 <p><b>3. 磁気圏 → 電離層。</b>流れ込んだエネルギーは、極のまわりのオーロラ帯に降り注ぎます。オーロラ帯では電離層が乱れ、短波は吸収されたり、散らされたりします。乱れが強いほど、オーロラ帯は低い緯度まで広がります。乱れの始めには F 層の電子が増えて上のバンドが伸びる（正相）ことがあり、その後、減って弱まる（負相）ことが多いと言われています。</p>
 <p><b>4. 電離層 → 短波の通り道。</b>日本から北米東部・欧州への経路は、北のオーロラ帯の近くを通ります。だから宇宙天気の影響を強く受けます。アジア・オセアニア・南米・アフリカへの経路は低い緯度を通るので、影響を受けにくくなります。同じ乱れでも、経路によって効き方が違うのが、宇宙天気を見るいちばんの意味です。</p>
 <p><b>5. 季節と時間帯。</b>電離層をつくるのは太陽の光です。太陽が高い昼は F 層が濃くなって上のバンドが開き、同時に D 層が低いバンドを吸収します。夜は D 層が消えて低いバンドが通り、F 層が薄くなって上のバンドは閉じます。冬は夜が長く、夏は昼が長くなります。宇宙天気は、こうしてできた電離層を、さらに乱したり強めたりします。季節と時間帯は日々の運用で体験できるので、このページでは短く触れ、体験しにくい宇宙天気を詳しく描いています。</p></details>
+<details id="rdN"><summary>低いバンドの「夜の窓」：北米の早開き、欧州・アフリカの遅開きは、なぜ起きるのか</summary>
+<p class="pt" style="margin-top:8px">80m・40m のような低いバンドは、昼の D 層に吸収されるため、<b>経路の全体が夜になったとき</b>に遠くまで届きます。下の図は、きょうの日本時間で、各地が夜（太陽が地平線の下）になる時間を描いたものです。色の帯が、日本と相手の<b>両端がともに夜</b>になる時間です。</p>
+<div id="rdNG"></div><p class="pt" id="rdNT"></p>
+<div class="why"><p><b>北米の早開き（日本の夕方 18〜21時ごろ）。</b>北米は日本の東にあり、日本より 14〜17 時間遅れて一日が進みます。日本が日没を迎える冬の夕方、北米はすでに真夜中です。つまり、日本が暗くなった時点で経路の両端が夜になり、北米の日の出（ふだんの窓、日本時間 21〜23時ごろ）を待たずに開くことがあります。経路はアラスカやアリューシャンの近く、高い緯度を通るので、宇宙天気の影響も受けやすくなります。どんな日に起きやすいかは、前の日の Bz との関係を確かめているところです（予測 P13）。</p>
+<p><b>欧州・アフリカの遅開き（日本の深夜）。</b>欧州とアフリカは日本の西にあり、一日が 7〜9 時間遅れて進みます。日本が暗くなっても、相手側はまだ昼で、経路の西の端が太陽に照らされています。相手側が暗くなって、ようやく両端が夜になるので、日本から見ると開くのが遅くなります。南アフリカは 12 月が夏で日が長く、日没が遅いため、日本時間の 2〜4 時ごろまで待つことになります。冬の欧州は日没が早いので、日本時間の 0 時ごろから開きます。</p>
+<p><b>東と西で、同じ現象の見え方が違うだけです。</b>「両端が夜」という同じ条件が、東の相手では早く、西の相手では遅くそろいます。もし同じしくみなら、北米の早開きと欧州・アフリカの遅開きは、同じ夜にそろって起きやすいはずです。これも確かめているところです（予測 P14）。</p>
+<p class="fnr">図は、各地の代表地点（日本は東京）で太陽が地平線の下にある時間です。実際には、経路の途中も暗くなっている必要があり、D 層は日没後しばらく残るので、窓は図より少し短くなります。</p></div></details>
 <details id="rdP" open><summary>宇宙天気と電波の関係を、実データで確かめる</summary>
 <p class="pt" style="margin-top:8px">日本の局が受信できた海外の国の数を、同じ時間帯の普段の値を 1 として、Kp の大きさで分けて比べました。1 より下なら、普段より届きにくかったことを表します。</p>
 <div class="tabs" role="group" aria-label="バンド"><button data-rb="low">80・40m</button><button data-rb="mid">20・17m</button><button data-rb="hi">15～10m</button></div>
@@ -90,7 +98,23 @@ const sunEl=()=>{const t=Date.now(),d=new Date(t),n=(t-Date.UTC(d.getUTCFullYear
 function seasonTxt(){const e=sunEl(),mo=new Date(Date.now()+9*36e5).getUTCMonth()+1,a=[];
  a.push(e>10?`いま日本は昼（太陽の高さ ${Math.round(e)}°）。紫外線で F 層が濃くなり上のバンドが開きやすい一方、D 層が低いバンドを吸収します。`:e>-6?`いま日本は朝夕の境目（太陽の高さ ${Math.round(e)}°）。D 層が薄く、低いバンドで遠くへ届きやすい時間です（グレイライン）。`:`いま日本は夜。D 層が消えて低いバンドが通りやすく、F 層が薄くなって上のバンドは閉じていきます。`);
  a.push([12,1,2].includes(mo)?'冬は夜が長く、低いバンドが活躍する季節です。':[6,7,8].includes(mo)?'夏は昼が長く、雷の雑音が多い季節です。':'春分・秋分のころは、南北の経路が開きやすい季節です。');
+ const jh=new Date(Date.now()+9*36e5).getUTCHours();if(jh>=17&&jh<22)a.push('いまは北米の早開きが起きることのある時間帯です（下の「夜の窓」）。');else if(jh>=0&&jh<5)a.push('いまは欧州・アフリカの遅開きの時間帯です（下の「夜の窓」）。');
  return[e>10?2:1,a.join('')]}
+
+const elAt=(la0,lo0,t)=>{const d=new Date(t),n=(t-Date.UTC(d.getUTCFullYear(),0,0))/864e5,g=2*Math.PI*(n-81)/365,h=d.getUTCHours()+d.getUTCMinutes()/60,eq=9.87*Math.sin(2*g)-7.53*Math.cos(g)-1.5*Math.sin(g),dec=23.44*Math.sin(g)*Math.PI/180,ha=((h+eq/60-12)*15+lo0)*Math.PI/180,la=la0*Math.PI/180;return Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(ha))*180/Math.PI};
+const NL=[['日本（東京）',35.7,139.7],['北米東部',40,-77],['北米西部',40,-120],['西欧',50,5],['南アフリカ',-26,28]];
+const NP=[[1,'北米東部の窓','#f4a261'],[2,'北米西部の窓','#f4a261'],[3,'西欧の窓','#90be6d'],[4,'南アフリカの窓','#e9c46a']];
+function nightWin(){const now=Date.now(),j=new Date(now+9*36e5),st=Date.UTC(j.getUTCFullYear(),j.getUTCMonth(),j.getUTCDate(),12)-9*36e5-(j.getUTCHours()<12?864e5:0),N=144,dk=NL.map(L=>{const a=[];for(let i=0;i<N;i++)a.push(elAt(L[1],L[2],st+i*6e5)<0);return a});
+ const W=900,x0=118,x1=W-12,rh=22,X=i=>x0+i/N*(x1-x0),rows=NL.length+NP.length,Ht=34+rows*rh+30;let g='';
+ for(let hh=0;hh<=24;hh+=3){const x=x0+hh/24*(x1-x0);g+=`<line x1="${x}" x2="${x}" y1="22" y2="${Ht-26}" stroke="#2c2c31"/><text x="${x}" y="${Ht-10}" fill="#a6a6af" font-size="12" text-anchor="middle">${(12+hh)%24}時</text>`}
+ const bar=(r,arr,c,op)=>{let o='',s0=-1;for(let i=0;i<=N;i++){const v=i<N&&arr[i];if(v&&s0<0)s0=i;if(!v&&s0>=0){o+=`<rect x="${X(s0)}" y="${28+r*rh}" width="${X(i)-X(s0)}" height="${rh-7}" rx="3" fill="${c}" opacity="${op}"/>`;s0=-1}}return o};
+ NL.forEach((L,r)=>{g+=`<text x="${x0-8}" y="${28+r*rh+12}" fill="#ececec" font-size="12.5" text-anchor="end">${L[0]}</text>`+bar(r,dk[r],'#3b5b8a',.9)});
+ const txt=[];NP.forEach((p,k)=>{const r=NL.length+k,a=dk[0].map((v,i)=>v&&dk[p[0]][i]);g+=`<text x="${x0-8}" y="${28+r*rh+12}" fill="${p[2]}" font-size="12.5" text-anchor="end">${p[1]}</text>`+bar(r,a,p[2],.95);
+  const f=i=>{const d=new Date(st+i*6e5+9*36e5);return d.getUTCHours()+':'+String(d.getUTCMinutes()).padStart(2,'0')},sg=[];let s0=-1;for(let i=0;i<=N;i++){const v=i<N&&a[i];if(v&&s0<0)s0=i;if(!v&&s0>=0){if(i-s0>=3)sg.push(`${f(s0)}〜${f(i)}`);s0=-1}}if(sg.length)txt.push(`${p[1].replace('の窓','')} ${sg.join('・')}`)});
+ const ni=Math.round((now-st)/6e5);if(ni>=0&&ni<N)g+=`<line x1="${X(ni)}" x2="${X(ni)}" y1="20" y2="${Ht-26}" stroke="#ff3b3b" stroke-width="2"/><text x="${X(ni)}" y="14" fill="#ff7b7b" font-size="12" text-anchor="middle">いま</text>`;
+ g+=`<text x="${x0}" y="14" fill="#a6a6af" font-size="12">青＝夜（太陽が地平線の下）　色の帯＝日本と相手の両端が夜</text>`;
+ $('rdNG').innerHTML=`<svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="日本時間で各地が夜になる時間と、両端が夜になる窓">${g}</svg>`;
+ $('rdNT').textContent=txt.length?`きょうの両端が夜の窓（日本時間）：${txt.join('、')}。`:''}
 // 段階（1 静か ～ 5 激しい）
 const L={sp:v=>v<400?1:v<500?2:v<600?3:v<800?4:5,bz:v=>v>=2?1:v>-2?2:v>-5?3:v>-10?4:5,kp:v=>v<2?1:v<3?2:v<4?3:v<5?4:5,xr:v=>v<1e-6?1:v<1e-5?2:v<1e-4?4:5,au:v=>v<10?1:v<30?2:v<50?3:v<70?4:5};
 const mode=()=>{try{if(window.RD_MODE)return window.RD_MODE}catch(e){}try{if(typeof MODE!=='undefined')return MODE}catch(e){}return'FT8'};
@@ -188,4 +212,4 @@ function loop(t){raf=0;if(!seen||document.hidden)return;if(t-(loop.t||0)>33){loo
 const kick=()=>{if(!raf&&seen&&!document.hidden)raf=requestAnimationFrame(loop)};
 new IntersectionObserver(e=>{seen=e[0].isIntersecting;kick()}).observe(C);document.addEventListener('visibilitychange',kick);new ResizeObserver(()=>{if(!run)frame(1500);kick()}).observe(C);
 const rl=document.getElementById('reload');if(rl)rl.addEventListener('click',load);
-text();graph();kick();load();setInterval(load,6e5);setInterval(()=>{text();if(!run)frame(1500)},2e4)})();
+text();graph();nightWin();kick();load();setInterval(load,6e5);setInterval(()=>{text();nightWin();if(!run)frame(1500)},6e4)})();
