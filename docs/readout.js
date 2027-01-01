@@ -252,10 +252,10 @@ function antDraw(){if(!$('raB'))return;const bt=(id,lab,arr,cur,key,fmt)=>{$(id)
  for(let d=0;d<=20000;d+=5000)h+=`<text x="${X(d)}" y="${H2-18}" fill="#8a94a0" font-size="10" text-anchor="middle">${d.toLocaleString()}km</text>`;
  let ly='',lv='',gap=true;for(let d=500;d<=20000;d+=250){const r=antPath(f,d,E);if(!r){gap=true;continue}ly+=(gap?'M':'L')+X(d).toFixed(1)+' '+Y(r.sy).toFixed(1);lv+=(gap?'M':'L')+X(d).toFixed(1)+' '+Y(r.sv).toFixed(1);gap=false}
  h+=`<path d="${lv}" fill="none" stroke="#5fd3f3" stroke-width="2.2"/><path d="${ly}" fill="none" stroke="#f4a261" stroke-width="2.2"/><line x1="${X(ad)}" x2="${X(ad)}" y1="${y0}" y2="${y1}" stroke="#fff" stroke-dasharray="4 4" opacity=".6"/>`;
- h+=`<text x="${x0}" y="${H2-4}" fill="#8a94a0" font-size="10">相手までの距離（届く強さ dB、2.5kHz の帯域）</text>`;
+ h+=`<text x="${x0}" y="${H2-4}" fill="#8a94a0" font-size="10">相手までの距離（届く強さ dB、2.5kHz の帯域）。ぎざぎざは、ホップの数が 1 つ増えるところ</text>`;
  $('raS').innerHTML=`<svg viewBox="0 0 ${W2} ${H2}" role="img" aria-label="距離ごとの届く強さの比較">${h}</svg>`;
  // 文
- const t=[],m=v=>v>=12?'SSB・CW・FT8':v>=-15?'CW・FT8':v>=-20?'FT8 だけ':'届かない',fm=v=>v<-40?'−40dB 未満':(v>0?'+':'')+Math.round(v)+'dB';
+ const t=[],m=v=>(v=Math.round(v),v>=12?'SSB・CW・FT8':v>=-15?'CW・FT8':v>=-20?'FT8 だけ':'届かない'),fm=v=>v<-40?'−40dB 未満':(v>0?'+':'')+Math.round(v)+'dB';
  const an=isYagi(f)?'八木':'水平ダイポール';t.push(`${ab} で、${an}は地上高 ${ah} m（${(ah/lam).toFixed(2)} 波長）。この高さでの${an}の強さのピークは、打ち上げ角 約 ${(()=>{let b=0,bd=0;for(let d=1;d<=89;d++){const v=gains(f,d)[0];if(v>b||!bd){b=v;bd=d}}return bd})()}° です。`);
  if(!pt)t.push(`<b>${ad.toLocaleString()} km</b> へは、いまの電離層では ${ab} が跳ね返らず、どちらのアンテナでも届きません。`);
  else{t.push(`<b>${ad.toLocaleString()} km</b> へは、${pt.n} ホップ・打ち上げ角 約 ${Math.round(pt.dl)}° が必要です。その角度で、${an} ${pt.gy.toFixed(1)}dBi、バーチカル ${pt.gv.toFixed(1)}dBi。`);
