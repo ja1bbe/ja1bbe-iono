@@ -60,7 +60,7 @@ root.innerHTML=`<h3>宇宙天気から、いまを読み解く<span class="rk">�
 <div class="tabs" role="group" aria-label="送信電力" id="rhP"></div>
 <div class="tabs"><label class="fnr" style="margin:0">時刻 <select id="rhT" style="font:inherit;background:#1e1e21;color:#ececec;border:1px solid #55555d;border-radius:6px;padding:2px 6px"></select></label></div>
 <div id="rhG"></div><div id="rhX" class="pt"></div>
-<p class="fnr">模式図です。高さは分かりやすいように大きく描いています（電離層の高さは 300 km、地球の半径は 6,371 km）。跳ね返る上限は「真上で跳ね返る上限（foF2）× 係数」で、係数は電波が電離層に当たる角度から求めました（セカントの法則）。foF2 は、上の 1 ホップの MUF を約 3,000 km の係数で割った推定です。届く強さは、自由空間の損失、地面での反射（1 回 2dB）、昼の D 層の吸収（目安）、その他の損失 20dB、雑音（住宅地の人工雑音）から求め、アンテナは送受とも 3.5dBi としています。目安の値：FT8 −20dB、CW −15dB、SSB +12dB（声の平均がピークより 6dB 低いことを含む）。実際には、電離層の高さや濃さは経路の場所ごとに違い、この図のように同じではありません。</p></details>
+<p class="fnr">模式図です。高さは分かりやすいように大きく描いています（電離層の高さは 300 km、地球の半径は 6,371 km）。跳ね返る上限は「真上で跳ね返る上限（foF2）× 係数」で、係数は電波が電離層に当たる角度から求めました（セカントの法則）。foF2 は、上の 1 ホップの MUF を約 3,000 km の係数で割った推定です。届く強さは、自由空間の損失、地面での反射（1 回 2dB）、昼の D 層の吸収と、夜にも残る電離層の下のほうでの吸収（いずれも目安）、その他の損失 20dB、雑音（住宅地の人工雑音）から求め、アンテナは送受とも 3.5dBi としています。目安の値：FT8 −20dB、CW −15dB、SSB +12dB（声の平均がピークより 6dB 低いことを含む）。実際には、電離層の高さや濃さは経路の場所ごとに違い、この図のように同じではありません。</p></details>
 <details class="why"><summary>なぜそうなるのか（物理の筋道）</summary>
 <p><b>1. 太陽 → 太陽風。</b>太陽からは、いつも電気を帯びた粒の風（太陽風、ふだん秒速 300〜400km）が吹いています。コロナホールやコロナ質量放出（CME）があると、風は速く、濃くなります。フレアの X 線は光の速さで 8 分ほどで届き、昼側の電離層の下のほう（D 層）を一気に濃くして、短波を吸収します（デリンジャー現象）。</p>
 <p><b>2. 太陽風 → 地球の磁気圏。</b>太陽風が運ぶ磁場が南向き（Bz がマイナス）だと、地球の磁場とつながって、エネルギーが磁気圏に流れ込みます。扉が開くようなものです。北向きのあいだは、扉はほぼ閉じています。Bt は南を向けられる磁場の大きさの上限で、Bt が大きいほど、南を向いたときの影響が大きくなります。乱れの大きさを 3 時間ごとにまとめた数が Kp です。</p>
@@ -152,7 +152,7 @@ function mufDraw(){const v=$('rdMv'),gh=$('rdMg');if(!v)return;if(!MU){v.textCon
  gh.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="直近24時間の、電波で測った1ホップのMUF">${g}</svg>`}
 
 // ---- 打ち上げ角とホップ（セカントの法則による模式図）
-const HB=[['80m',3.5],['40m',7],['30m',10.1],['20m',14],['17m',18.1],['15m',21],['12m',24.9],['10m',28]],HA=[3,5,10,15,20,30,45,60,80],HP=[50,100,200,500,1000];
+const HB=[['160m',1.83],['80m',3.5],['40m',7],['30m',10.1],['20m',14],['17m',18.1],['15m',21],['12m',24.9],['10m',28]],HA=[3,5,10,15,20,30,45,60,80],HP=[50,100,200,500,1000];
 let hb='40m',ha=10,hp=500,ht='now';
 const ER=6371,HF=300,HD=90;
 const geo=(d)=>{const D=d*Math.PI/180,sf=ER*Math.cos(D)/(ER+HF),ph=Math.asin(Math.min(1,sf)),be=Math.PI/2-D-ph,s1=Math.sqrt(ER*ER+(ER+HF)**2-2*ER*(ER+HF)*Math.cos(be));return{ph,be,km:2*be*ER,s:s1,sec:1/Math.cos(ph),secD:1/Math.cos(Math.asin(Math.min(1,ER*Math.cos(D)/(ER+HD))))}};
@@ -167,7 +167,7 @@ function hopCalc(){const f=HB.find(x=>x[0]==hb)[1],jnow=new Date(Date.now()+9*36
  // スキップの距離（この周波数で跳ね返る、いちばん近い距離）
  let skip=0,closed=false;if(f>fo){const phc=Math.acos(fo/f),cd=(ER+HF)*Math.sin(phc)/ER;if(cd>=1)closed=true;else{const dc=Math.acos(cd)*180/Math.PI;skip=geo(dc).km}}
  // 届く強さ（ホップごと）
- const Fa=Math.max(72.5-27.7*Math.log10(f),52-23*Math.log10(f)),N=-170+Fa,P=10*Math.log10(hp),Ah=day*180/((f+1.4)**2)*g.secD,hops=[];
+ const Fa=Math.max(72.5-27.7*Math.log10(f),52-23*Math.log10(f)),N=-170+Fa,P=10*Math.log10(hp),Ah=(day*350+8)/((f+1.4)**2)*g.secD,hops=[];
  if(refl){for(let n=1;n*g.km<=20100&&n<=40;n++){const L=32.45+20*Math.log10(f)+20*Math.log10(2*n*g.s),S=P+7-L-2*(n-1)-Ah*n-20-N;hops.push({n,km:n*g.km,S});if(S<-20)break}}
  return{f,H,muf,cap,src,fo,g,mufA,refl,skip,closed,day,el,hops,Ah,N}}
 function hopDraw(){const bx=$('rhB');if(!bx)return;
@@ -199,8 +199,9 @@ function hopDraw(){const bx=$('rhB');if(!bx)return;
  if(c.closed)t.push(`<b>${hb}（${c.f}MHz）は、${ht=='now'?'いま':'この時刻'}はどの打ち上げ角でも電離層を突き抜けます</b>。このバンドは閉じています。`);
  else if(!c.refl)t.push(`<b>${ha}° では高すぎて、${hb} は突き抜けます</b>（この角度で跳ね返る上限は ${c.mufA.toFixed(1)}MHz）。角度を下げてみてください。`);
  else{const last=c.hops.filter(h=>h.S>=-20).pop();t.push(`${ha}° で出すと、1 ホップは約 ${Math.round(c.g.km/100)*100} km。${last?`${hb}・${hp>=1000?'1kW':hp+'W'} では、${last.n} ホップ・約 ${(Math.round(last.km/100)*100).toLocaleString()} km${last.km>=19000?'（地球のほぼ裏側）':''}まで FT8 で届く強さです（この角度で跳ね返る上限は ${c.mufA.toFixed(1)}MHz）。`:'1 ホップ目から、FT8 でも届く強さに足りません。'}`)}
- if(!c.closed)t.push(c.skip>60?`<b>スキップゾーン</b>：${hb} は約 ${Math.round(c.skip/10)*10} km より近くへは、どの角度でも跳ね返りません。近い国内が聞こえなくなるのはこのためです。`:`${hb} は${ht=='now'?'いま':'この時刻'}真上でも跳ね返るので、スキップゾーンはなく、国内にも届きます（低い角度は遠くへ、高い角度は近くへ）。`);
+ if(!c.closed)t.push(c.skip>60?`<b>スキップゾーン</b>：${hb} は約 ${Math.round(c.skip/10)*10} km より近くへは、どの角度でも跳ね返りません。近い国内が聞こえなくなるのはこのためです。`:(c.refl&&!c.hops.some(h=>h.S>=-20)?`${hb} は電離層では跳ね返りますが、${c.day>.05?'昼の D 層の吸収で弱まり、':''}届く強さに足りません。`:`${hb} は${ht=='now'?'いま':'この時刻'}真上でも跳ね返るので、スキップゾーンはなく、国内にも届きます（低い角度は遠くへ、高い角度は近くへ）。`));
  if(c.day>.05&&c.f<12)t.push(`日本側は昼なので、D 層が ${hb} を 1 ホップあたり約 ${Math.round(c.Ah)}dB 吸収しています（目安）。`);
+ if(hb=='160m')t.push('160m は、この図の考え方がいちばん当てはまりにくいバンドです。夜でも電離層の下のほうで吸収を受け、地球の磁場の影響（電子のジャイロ周波数 約 1.4MHz に近いこと）で、偏波によって吸収のされ方が大きく変わります。地上波も遠くまで届きます。図の値は、ごく大まかな目安としてご覧ください。');
  $('rhX').innerHTML=t.join('<br>')}
 root.addEventListener('click',e=>{const b=e.target.closest('#rdH button');if(!b)return;if(b.dataset.hb)hb=b.dataset.hb;if(b.dataset.ha)ha=+b.dataset.ha;if(b.dataset.hp)hp=+b.dataset.hp;hopDraw()});
 // 段階（1 静か ～ 5 激しい）
