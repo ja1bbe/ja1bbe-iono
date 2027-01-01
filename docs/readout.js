@@ -37,13 +37,18 @@ const css=`
 .rdg li a{font-size:.84rem;color:#d8b14a}
 @media(min-width:821px){.rdg li:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:#d8b14a;font-weight:700;z-index:1}}
 .rdg .wy{margin:12px 0 0;font-size:.92rem;line-height:1.75}.rdg .wy p{margin:4px 0}.rdg .mt{margin:10px 0 0;font-weight:700;color:#d8b14a}
+#rdM{margin:12px 0 0;background:#141a22;border:1px solid #2c3a4a;border-left:4px solid #5fd3f3;border-radius:8px;padding:10px 14px}
+#rdM .mh{font-size:.9rem;font-weight:700;color:#5fd3f3;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#rdM .mv{font-size:1.02rem;margin:4px 0 6px;line-height:1.6}#rdM .mv strong{font:700 1.5rem "JetBrains Mono",Consolas,monospace;color:#fff;margin-right:6px}
+#rdMg svg{width:100%;max-width:760px;height:auto;display:block}
 #rdNG svg{width:100%;height:auto;display:block;max-width:900px}
 #rdS{grid-template-columns:repeat(5,minmax(0,1fr))!important}@media(max-width:980px){#rdS{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:560px){#rdS{grid-template-columns:minmax(0,1fr)!important}}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 root.innerHTML=`<h3>宇宙天気から、いまを読み解く<span class="rk">実測</span><span class="rk p">物理</span></h3>
 <p class="rsub">太陽で起きたことが、太陽風に乗って地球に届き、磁気圏と電離層を変え、短波の通り道を変えます。目には見えないこの流れを、いまの値で描いています。</p>
 <div id="rdW"><canvas id="rdC" role="img" aria-label="太陽から太陽風、地球の磁気圏、電離層、短波の経路までの流れを、いまの値で描いた図"></canvas></div>
-<div id="rdS" aria-live="polite"><div class="st"><b>読み込み中…</b></div></div>
+<div id="rdS" aria-live="polite"><div class="st"><b>読み込み中…</b></div></div><div id="rdM" aria-live="polite"><div class="mh">② いまの電離層（電波で測った 1 ホップの MUF）<span class="rk">実測</span></div><div id="rdMv" class="mv">読み込み中…</div><div id="rdMg"></div>
+<p class="fnr">日本の局の FT8 が、日本から 800〜3,500 km の相手（F 層で 1 回反射して届く距離）と届いている、いちばん高いバンドです。反射する点は日本から 400〜1,750 km の上空なので、日本の近くの電離層の濃さを、電波そのもので測ったことになります。20分ごとの抜き取り（PSK Reporter）から求め、点線は直近28日間の同じ時間帯の中央値（普段）です。10m より上は調べていないので、「28」は「28MHz 以上」の意味です。バンドの刻みでしか測れないことと、その時間に出ている局が少ないと低めに出ることにご注意ください。</p></div>
 <details class="why"><summary>なぜそうなるのか（物理の筋道）</summary>
 <p><b>1. 太陽 → 太陽風。</b>太陽からは、いつも電気を帯びた粒の風（太陽風、ふだん秒速 300〜400km）が吹いています。コロナホールやコロナ質量放出（CME）があると、風は速く、濃くなります。フレアの X 線は光の速さで 8 分ほどで届き、昼側の電離層の下のほう（D 層）を一気に濃くして、短波を吸収します（デリンジャー現象）。</p>
 <p><b>2. 太陽風 → 地球の磁気圏。</b>太陽風が運ぶ磁場が南向き（Bz がマイナス）だと、地球の磁場とつながって、エネルギーが磁気圏に流れ込みます。扉が開くようなものです。北向きのあいだは、扉はほぼ閉じています。Bt は南を向けられる磁場の大きさの上限で、Bt が大きいほど、南を向いたときの影響が大きくなります。乱れの大きさを 3 時間ごとにまとめた数が Kp です。</p>
@@ -115,6 +120,24 @@ function nightWin(){const now=Date.now(),j=new Date(now+9*36e5),st=Date.UTC(j.ge
  g+=`<text x="${x0}" y="14" fill="#a6a6af" font-size="12">青＝夜（太陽が地平線の下）　色の帯＝日本と相手の両端が夜</text>`;
  $('rdNG').innerHTML=`<svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="日本時間で各地が夜になる時間と、両端が夜になる窓">${g}</svg>`;
  $('rdNT').textContent=txt.length?`きょうの両端が夜の窓（日本時間）：${txt.join('、')}。`:''}
+
+// ---- 電波で測った 1 ホップの MUF（propagation の now.json）
+let MU=null;const BN={7:'40m',10:'30m',14:'20m',18:'17m',21:'15m',24:'12m',28:'10m'};
+async function mufLoad(){try{const r=await fetch('https://raw.githubusercontent.com/ja1bbe/propagation/main/data/summary/now.json',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();MU=d.muf1||null;MU&&(MU.gen=d.generated)}catch(e){MU=null}mufDraw();text()}
+function mufDraw(){const v=$('rdMv'),gh=$('rdMg');if(!v)return;if(!MU){v.textContent='まだ値がありません（記録は 2027年1月1日から）。';gh.innerHTML='';return}
+ const st=MU.sid,t=Date.UTC(+st.slice(0,4),st.slice(4,6)-1,+st.slice(6,8),+st.slice(8,10),+st.slice(10,12)),jt=new Date(t+9*36e5),h=jt.getUTCHours(),usual=MU.median_hour[h],m=MU.mhz;
+ const old=Date.now()-t>70*6e4,fm=x=>x>=28?'28MHz 以上':x>0?x+'MHz':'判定できず',bn=x=>x>=28?'10m まで開いている':x>0?`${BN[x]} まで開いている`:'',
+  stt=MU.state=='high'?'普段より高い：電離層が普段より濃い（正相の可能性）':MU.state=='low'?'普段より低い：電離層が普段より薄い（負相の可能性）':MU.state=='normal'?'普段どおり':'普段の値の記録がまだ足りません';
+ v.innerHTML=`<strong>${fm(m)}</strong>${bn(m)}（${String(h).padStart(2,'0')}:${String(jt.getUTCMinutes()).padStart(2,'0')} の抜き取り）<br>この時間の普段は ${usual==null?'―':fm(usual)}。直近1時間は <b>${stt}</b>。${old?'<br><span style="color:#f08a4b">最新の抜き取りが 1 時間以上前です。</span>':''}`;
+ // 24時間の図（日本時間）
+ const W=760,H=200,x0=46,x1=W-10,y0=26,y1=H-30,L=[7,10,14,18,21,24,28],Y=f=>{const i=L.indexOf(f);return i<0?y1+8:y1-i*(y1-y0)/(L.length-1)},t0=Date.now()-24*36e5,X=tt=>x0+(tt-t0)/(24*36e5)*(x1-x0);let g='';
+ L.forEach(f=>g+=`<line x1="${x0}" x2="${x1}" y1="${Y(f)}" y2="${Y(f)}" stroke="#2c2c31"/><text x="${x0-6}" y="${Y(f)+4}" fill="#a6a6af" font-size="11" text-anchor="end">${BN[f]}</text>`);
+ for(let k=0;k<=24;k+=3){const tt=t0+k*36e5,hh=new Date(tt+9*36e5).getUTCHours();g+=`<text x="${X(tt)}" y="${H-10}" fill="#a6a6af" font-size="11" text-anchor="middle">${hh}時</text>`}
+ let p='';for(let k=0;k<=24*4;k++){const tt=t0+k*9e5,hh=new Date(tt+9*36e5).getUTCHours(),u=MU.median_hour[hh];if(u==null||!u)continue;p+=(p?'L':'M')+X(tt).toFixed(1)+' '+Y(u).toFixed(1)}
+ g+=`<path d="${p}" fill="none" stroke="#e9c46a" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+ (MU.recent||[]).forEach(([k,f])=>{const tt=Date.UTC(+k.slice(0,4),k.slice(4,6)-1,+k.slice(6,8),+k.slice(8,10),+k.slice(10,12));if(tt<t0)return;g+=`<circle cx="${X(tt).toFixed(1)}" cy="${Y(f).toFixed(1)}" r="3.6" fill="${f?'#5fd3f3':'#555'}"/>`});
+ g+=`<text x="${x1}" y="12" fill="#e9c46a" font-size="11" text-anchor="end">点線＝普段（28日間の中央値）　点＝実測</text>`;
+ gh.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="直近24時間の、電波で測った1ホップのMUF">${g}</svg>`}
 // 段階（1 静か ～ 5 激しい）
 const L={sp:v=>v<400?1:v<500?2:v<600?3:v<800?4:5,bz:v=>v>=2?1:v>-2?2:v>-5?3:v>-10?4:5,kp:v=>v<2?1:v<3?2:v<4?3:v<5?4:5,xr:v=>v<1e-6?1:v<1e-5?2:v<1e-4?4:5,au:v=>v<10?1:v<30?2:v<50?3:v<70?4:5};
 const mode=()=>{try{if(window.RD_MODE)return window.RD_MODE}catch(e){}try{if(typeof MODE!=='undefined')return MODE}catch(e){}return'FT8'};
@@ -142,6 +165,7 @@ function text(){const s=[],k=V.kp,au=aurN(),f=x=>x==null?'―':x;
  // 4 だから電波は
  const h=hiPath();a=[];let l4=h?h[0]:2;
  if(h)a.push(`北米東部・欧州など、オーロラ帯の近くを通る経路は<strong>${h[1]}</strong>。アジア・オセアニア・南米・アフリカの低い緯度の経路は、${k>=4.5?'上のバンドで少し弱まることがあります':'影響をあまり受けません'}。`);
+ if(MU&&MU.mhz)a.push(`日本の近くの上空では、いま ${MU.mhz>=28?'10m 以上':BN[MU.mhz]+' まで'}が開いています（電波で測った値）。`);
  if(V.xr!=null&&V.xr>=1e-5){a.push('昼側の経路は、フレアが収まるまで弱まります。');l4=Math.max(l4,4)}
  if(k!=null&&k>=2.5&&k<3.5)a.push('やや乱れのときは、20・17m の高緯度の経路がかえって伸びることがありました（下の実データ）。');
  const m=mode();a.push(m=='SSB'?'SSB は余裕が小さいので、影響の小さい経路から狙うのが確実です。':m=='CW'?'CW は弱い信号でも拾えるので、弱まった経路でも粘る価値があります。':'FT8 は −20dB 前後まで届くので、弱まった経路でもまだ届くことがあります。');
@@ -233,4 +257,4 @@ function loop(t){raf=0;if(!seen||document.hidden)return;if(t-(loop.t||0)>33){loo
 const kick=()=>{if(!raf&&seen&&!document.hidden)raf=requestAnimationFrame(loop)};
 new IntersectionObserver(e=>{seen=e[0].isIntersecting;kick()}).observe(C);document.addEventListener('visibilitychange',kick);new ResizeObserver(()=>{if(!run)frame(1500);kick()}).observe(C);
 const rl=document.getElementById('reload');if(rl)rl.addEventListener('click',load);
-text();graph();nightWin();kick();load();setInterval(load,6e5);setInterval(()=>{text();nightWin();if(!run)frame(1500)},6e4)})();
+text();graph();nightWin();kick();load();mufLoad();setInterval(mufLoad,6e5);setInterval(load,6e5);setInterval(()=>{text();nightWin();if(!run)frame(1500)},6e4)})();
