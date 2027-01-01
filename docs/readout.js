@@ -41,6 +41,10 @@ const css=`
 #rdM .mh{font-size:.9rem;font-weight:700;color:#5fd3f3;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #rdM .mv{font-size:1.02rem;margin:4px 0 6px;line-height:1.6}#rdM .mv strong{font:700 1.5rem "JetBrains Mono",Consolas,monospace;color:#fff;margin-right:6px}
 #rdMg svg{width:100%;max-width:760px;height:auto;display:block}
+#rdH select{cursor:pointer}#rhG svg{width:100%;height:auto;display:block}
+#rdH .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#rdH .tabs b{font-size:.8rem;color:#a6a6af;align-self:center;min-width:5.5em}
+#rdH button{font:inherit;font-size:.86rem;color:#ececec;background:#1e1e21;border:1px solid #55555d;border-radius:6px;padding:3px 10px;cursor:pointer}
+#rdH button[aria-pressed=true]{background:#5fd3f3;border-color:#5fd3f3;color:#111;font-weight:700}
 #rdNG svg{width:100%;height:auto;display:block;max-width:900px}
 #rdS{grid-template-columns:repeat(5,minmax(0,1fr))!important}@media(max-width:980px){#rdS{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:560px){#rdS{grid-template-columns:minmax(0,1fr)!important}}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
@@ -49,6 +53,14 @@ root.innerHTML=`<h3>宇宙天気から、いまを読み解く<span class="rk">�
 <div id="rdW"><canvas id="rdC" role="img" aria-label="太陽から太陽風、地球の磁気圏、電離層、短波の経路までの流れを、いまの値で描いた図"></canvas></div>
 <div id="rdS" aria-live="polite"><div class="st"><b>読み込み中…</b></div></div><div id="rdM" aria-live="polite"><div class="mh">② いまの電離層（電波で測った 1 ホップの MUF）<span class="rk">実測</span></div><div id="rdMv" class="mv">読み込み中…</div><div id="rdMg"></div>
 <p class="fnr">日本の局の FT8 が、日本から 800〜3,500 km の相手（F 層で 1 回反射して届く距離）と届いている、いちばん高いバンドです。反射する点は日本から 400〜1,750 km の上空なので、日本の近くの電離層の濃さを、電波そのもので測ったことになります。20分ごとの抜き取り（PSK Reporter）から求め、点線は直近28日間の同じ時間帯の中央値（普段）です。10m より上は調べていないので、「28」は「28MHz 以上」の意味です。バンドの刻みでしか測れないことと、その時間に出ている局が少ないと低めに出ることにご注意ください。</p></div>
+<details id="rdH" open><summary>打ち上げ角とホップを試す：1ホップ、2ホップで、どこまで届くか</summary>
+<p class="pt" style="margin-top:8px">いまの電離層（上の実測）をもとに、選んだバンド・打ち上げ角・送信電力で、電波が何ホップで、どこまで届くかを描きます。打ち上げ角が高いほど 1 ホップは短くなり、高すぎると電離層を突き抜けます。届かない近い距離が「スキップゾーン」です。</p>
+<div class="tabs" role="group" aria-label="バンド" id="rhB"></div>
+<div class="tabs" role="group" aria-label="打ち上げ角" id="rhA"></div>
+<div class="tabs" role="group" aria-label="送信電力" id="rhP"></div>
+<div class="tabs"><label class="fnr" style="margin:0">時刻 <select id="rhT" style="font:inherit;background:#1e1e21;color:#ececec;border:1px solid #55555d;border-radius:6px;padding:2px 6px"></select></label></div>
+<div id="rhG"></div><div id="rhX" class="pt"></div>
+<p class="fnr">模式図です。高さは分かりやすいように大きく描いています（電離層の高さは 300 km、地球の半径は 6,371 km）。跳ね返る上限は「真上で跳ね返る上限（foF2）× 係数」で、係数は電波が電離層に当たる角度から求めました（セカントの法則）。foF2 は、上の 1 ホップの MUF を約 3,000 km の係数で割った推定です。届く強さは、自由空間の損失、地面での反射（1 回 2dB）、昼の D 層の吸収（目安）、その他の損失 20dB、雑音（住宅地の人工雑音）から求め、アンテナは送受とも 3.5dBi としています。目安の値：FT8 −20dB、CW −15dB、SSB +12dB（声の平均がピークより 6dB 低いことを含む）。実際には、電離層の高さや濃さは経路の場所ごとに違い、この図のように同じではありません。</p></details>
 <details class="why"><summary>なぜそうなるのか（物理の筋道）</summary>
 <p><b>1. 太陽 → 太陽風。</b>太陽からは、いつも電気を帯びた粒の風（太陽風、ふだん秒速 300〜400km）が吹いています。コロナホールやコロナ質量放出（CME）があると、風は速く、濃くなります。フレアの X 線は光の速さで 8 分ほどで届き、昼側の電離層の下のほう（D 層）を一気に濃くして、短波を吸収します（デリンジャー現象）。</p>
 <p><b>2. 太陽風 → 地球の磁気圏。</b>太陽風が運ぶ磁場が南向き（Bz がマイナス）だと、地球の磁場とつながって、エネルギーが磁気圏に流れ込みます。扉が開くようなものです。北向きのあいだは、扉はほぼ閉じています。Bt は南を向けられる磁場の大きさの上限で、Bt が大きいほど、南を向いたときの影響が大きくなります。乱れの大きさを 3 時間ごとにまとめた数が Kp です。</p>
@@ -123,7 +135,7 @@ function nightWin(){const now=Date.now(),j=new Date(now+9*36e5),st=Date.UTC(j.ge
 
 // ---- 電波で測った 1 ホップの MUF（propagation の now.json）
 let MU=null;const BN={7:'40m',10:'30m',14:'20m',18:'17m',21:'15m',24:'12m',28:'10m'};
-async function mufLoad(){try{const r=await fetch('https://raw.githubusercontent.com/ja1bbe/propagation/main/data/summary/now.json',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();MU=d.muf1||null;MU&&(MU.gen=d.generated)}catch(e){MU=null}mufDraw();text()}
+async function mufLoad(){try{const r=await fetch('https://raw.githubusercontent.com/ja1bbe/propagation/main/data/summary/now.json',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();MU=d.muf1||null;MU&&(MU.gen=d.generated)}catch(e){MU=null}mufDraw();hopDraw();text()}
 function mufDraw(){const v=$('rdMv'),gh=$('rdMg');if(!v)return;if(!MU){v.textContent='まだ値がありません（記録は 2027年1月1日から）。';gh.innerHTML='';return}
  const st=MU.sid,t=Date.UTC(+st.slice(0,4),st.slice(4,6)-1,+st.slice(6,8),+st.slice(8,10),+st.slice(10,12)),jt=new Date(t+9*36e5),h=jt.getUTCHours(),usual=MU.median_hour[h],m=MU.mhz;
  const old=Date.now()-t>70*6e4,fm=x=>x>=28?'28MHz 以上':x>0?x+'MHz':'判定できず',bn=x=>x>=28?'10m まで開いている':x>0?`${BN[x]} まで開いている`:'',
@@ -138,6 +150,59 @@ function mufDraw(){const v=$('rdMv'),gh=$('rdMg');if(!v)return;if(!MU){v.textCon
  (MU.recent||[]).forEach(([k,f])=>{const tt=Date.UTC(+k.slice(0,4),k.slice(4,6)-1,+k.slice(6,8),+k.slice(8,10),+k.slice(10,12));if(tt<t0)return;g+=`<circle cx="${X(tt).toFixed(1)}" cy="${Y(f).toFixed(1)}" r="3.6" fill="${f?'#5fd3f3':'#555'}"/>`});
  g+=`<text x="${x1}" y="12" fill="#e9c46a" font-size="11" text-anchor="end">点線＝普段（28日間の中央値）　点＝実測</text>`;
  gh.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="直近24時間の、電波で測った1ホップのMUF">${g}</svg>`}
+
+// ---- 打ち上げ角とホップ（セカントの法則による模式図）
+const HB=[['80m',3.5],['40m',7],['30m',10.1],['20m',14],['17m',18.1],['15m',21],['12m',24.9],['10m',28]],HA=[3,5,10,15,20,30,45,60,80],HP=[50,100,200,500,1000];
+let hb='40m',ha=10,hp=500,ht='now';
+const ER=6371,HF=300,HD=90;
+const geo=(d)=>{const D=d*Math.PI/180,sf=ER*Math.cos(D)/(ER+HF),ph=Math.asin(Math.min(1,sf)),be=Math.PI/2-D-ph,s1=Math.sqrt(ER*ER+(ER+HF)**2-2*ER*(ER+HF)*Math.cos(be));return{ph,be,km:2*be*ER,s:s1,sec:1/Math.cos(ph),secD:1/Math.cos(Math.asin(Math.min(1,ER*Math.cos(D)/(ER+HD))))}};
+const M3000=(()=>{let b=null;for(let d=.1;d<60;d+=.05){const g=geo(d);if(!b||Math.abs(g.km-3000)<Math.abs(b.km-3000))b=g}return b.sec})();
+function hopCalc(){const f=HB.find(x=>x[0]==hb)[1],jnow=new Date(Date.now()+9*36e5),H=ht=='now'?jnow.getUTCHours():+ht;
+ let muf=null,src='';if(MU){if(ht=='now'&&MU.mhz){muf=MU.mhz;src='いまの実測'}else{const u=MU.median_hour[H];if(u){muf=u;src=`${H}時台の普段（28日間の中央値）`}}}
+ if(!muf){muf=elAt(35.7,139.7,Date.now())>0?21:10;src='記録がないため仮の値'}
+ const cap=muf>=28,fo=muf/M3000;
+ // 日本側の太陽の高さ（D 層の吸収の目安）
+ const tt=ht=='now'?Date.now():(()=>{const d0=new Date(Date.now()+9*36e5);return Date.UTC(d0.getUTCFullYear(),d0.getUTCMonth(),d0.getUTCDate(),H,30)-9*36e5})(),el=elAt(35.7,139.7,tt),day=Math.pow(Math.max(0,Math.sin(el*Math.PI/180)),.7);
+ const g=geo(ha),mufA=fo*g.sec,refl=f<=mufA;
+ // スキップの距離（この周波数で跳ね返る、いちばん近い距離）
+ let skip=0,closed=false;if(f>fo){const phc=Math.acos(fo/f),cd=(ER+HF)*Math.sin(phc)/ER;if(cd>=1)closed=true;else{const dc=Math.acos(cd)*180/Math.PI;skip=geo(dc).km}}
+ // 届く強さ（ホップごと）
+ const Fa=Math.max(72.5-27.7*Math.log10(f),52-23*Math.log10(f)),N=-170+Fa,P=10*Math.log10(hp),Ah=day*180/((f+1.4)**2)*g.secD,hops=[];
+ if(refl){for(let n=1;n*g.km<=20100&&n<=40;n++){const L=32.45+20*Math.log10(f)+20*Math.log10(2*n*g.s),S=P+7-L-2*(n-1)-Ah*n-20-N;hops.push({n,km:n*g.km,S});if(S<-20)break}}
+ return{f,H,muf,cap,src,fo,g,mufA,refl,skip,closed,day,el,hops,Ah,N}}
+function hopDraw(){const bx=$('rhB');if(!bx)return;
+ bx.innerHTML='<b>バンド</b>'+HB.map(x=>`<button data-hb="${x[0]}" aria-pressed="${x[0]==hb}">${x[0]}</button>`).join('');
+ $('rhA').innerHTML='<b>打ち上げ角</b>'+HA.map(x=>`<button data-ha="${x}" aria-pressed="${x==ha}">${x}°</button>`).join('');
+ $('rhP').innerHTML='<b>送信電力</b>'+HP.map(x=>`<button data-hp="${x}" aria-pressed="${x==hp}">${x>=1000?'1kW':x+'W'}</button>`).join('');
+ const sel=$('rhT');if(!sel.options.length){sel.innerHTML='<option value="now">いま</option>'+[...Array(24).keys()].map(h=>`<option value="${h}">${h}時（普段）</option>`).join('');sel.onchange=()=>{ht=sel.value;hopDraw()}}
+ const c=hopCalc(),W=900,Hh=300,x0=14,x1=W-14,DM=Math.max(12000,Math.min(20000,(c.hops.length?c.hops[c.hops.length-1].km:0)+500)),X=d=>x0+d/DM*(x1-x0),YG=d=>236-50*(1-((2*d/DM)-1)**2),ZL=118,YL=d=>YG(d)-ZL,YD=d=>YG(d)-38;
+ let g='';
+ // 空と電離層
+ let p='';for(let d=0;d<=DM;d+=DM/60)p+=(p?'L':'M')+X(d).toFixed(1)+' '+YL(d).toFixed(1);g+=`<path d="${p}" fill="none" stroke="#c77dff" stroke-width="10" opacity=".28"/><path d="${p}" fill="none" stroke="#c77dff" stroke-width="1.2" opacity=".8"/>`;
+ g+=`<text x="${X(DM*.02)}" y="${YL(DM*.02)-10}" fill="#d9b3ff" font-size="12">F 層（高さ 300 km）　foF2 ≈ ${c.fo.toFixed(1)}MHz${c.cap?' 以上':''}</text>`;
+ if(c.day>.05){let q='';for(let d=0;d<=DM*.35;d+=DM/60)q+=(q?'L':'M')+X(d).toFixed(1)+' '+YD(d).toFixed(1);g+=`<path d="${q}" fill="none" stroke="#f4a261" stroke-width="6" opacity="${(.15+c.day*.5).toFixed(2)}"/><text x="${X(DM*.2)}" y="${YD(DM*.2)-7}" fill="#f4a261" font-size="11">D 層（昼。低いバンドを吸収）</text>`}
+ // 地面
+ let gr='';for(let d=0;d<=DM;d+=DM/60)gr+=(gr?'L':'M')+X(d).toFixed(1)+' '+YG(d).toFixed(1);g+=`<path d="${gr}L${x1} ${Hh}L${x0} ${Hh}Z" fill="#1d2e22"/><path d="${gr}" fill="none" stroke="#5a8a62" stroke-width="2"/>`;
+ // スキップゾーン
+ if(c.skip>60&&!c.closed){let z='';for(let d=60;d<=Math.min(c.skip,DM);d+=Math.max(20,c.skip/30))z+=(z?'L':'M')+X(d).toFixed(1)+' '+(YG(d)+1).toFixed(1);g+=`<path d="${z}" fill="none" stroke="#e05555" stroke-width="7" opacity=".75"/><text x="${x0+4}" y="${Hh-22}" fill="#ff8a8a" font-size="12">赤い帯＝スキップゾーン（約 ${(Math.round(c.skip/10)*10).toLocaleString()} km より近くは届かない）</text>`}
+ // 光線
+ if(c.refl){let q=`M${X(0)} ${YG(0)}`;c.hops.forEach((h,i)=>{const d0=(h.n-1)*c.g.km,dm=d0+c.g.km/2;if(dm>DM)return;q+=`L${X(dm).toFixed(1)} ${YL(dm).toFixed(1)}L${X(Math.min(h.km,DM)).toFixed(1)} ${YG(Math.min(h.km,DM)).toFixed(1)}`});g+=`<path d="${q}" fill="none" stroke="#ffd27a" stroke-width="2.4"/>`;
+  c.hops.forEach(h=>{if(h.km>DM)return;const ok=h.S>=-20,col=h.S>=12?'#9be36d':h.S>=-15?'#5fd3f3':h.S>=-20?'#e9c46a':'#e05555',x=X(h.km),y=YG(h.km);g+=`<circle cx="${x}" cy="${y}" r="5" fill="${col}" stroke="#111"/><text x="${x}" y="${y+18}" fill="${col}" font-size="11" text-anchor="middle">${h.n}ホップ</text><text x="${x}" y="${y+31}" fill="#dfe6ea" font-size="10.5" text-anchor="middle">${Math.round(h.km/100)*100}km</text><text x="${x}" y="${y+43}" fill="${col}" font-size="10.5" text-anchor="middle">${ok?(h.S>0?'+':'')+Math.round(h.S)+'dB':'届かない'}</text>`})}
+ else{const dm=c.g.km/2;g+=`<path d="M${X(0)} ${YG(0)}L${X(dm)} ${YL(dm)}" stroke="#ffd27a" stroke-width="2.4"/><path d="M${X(dm)} ${YL(dm)}L${X(dm*1.5)} 8" stroke="#ffd27a" stroke-width="2" stroke-dasharray="5 5" opacity=".7"/><text x="${X(dm*1.5)+8}" y="22" fill="#ffd27a" font-size="12">電離層を突き抜けて、宇宙へ</text>`}
+ g+=`<circle cx="${X(0)}" cy="${YG(0)}" r="5" fill="#ff3b3b"/><text x="${X(0)}" y="${YG(0)-10}" fill="#ffe08a" font-size="12">日本（${ha}°）</text>`;
+ // 距離の目盛りと地域
+ const RG=[[1000,'国内・韓国'],[2500,'中国・台湾'],[5000,'東南アジア'],[8000,'豪州・北米西部'],[9500,'欧州'],[11000,'北米東部'],[17500,'南米']];
+ RG.forEach(([d,t])=>{if(d>DM)return;g+=`<text x="${X(d)}" y="${Hh-6}" fill="#8a94a0" font-size="10.5" text-anchor="middle">${t}</text>`});
+ $('rhG').innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="打ち上げ角とホップの模式図">${g}</svg>`;
+ // 文
+ const t=[];t.push(`電離層：${c.src}の 1 ホップの MUF ${c.muf}MHz${c.cap?' 以上':''}から、真上で跳ね返る上限 foF2 を約 ${c.fo.toFixed(1)}MHz${c.cap?' 以上':''}と推定しました。`);
+ if(c.closed)t.push(`<b>${hb}（${c.f}MHz）は、${ht=='now'?'いま':'この時刻'}はどの打ち上げ角でも電離層を突き抜けます</b>。このバンドは閉じています。`);
+ else if(!c.refl)t.push(`<b>${ha}° では高すぎて、${hb} は突き抜けます</b>（この角度で跳ね返る上限は ${c.mufA.toFixed(1)}MHz）。角度を下げてみてください。`);
+ else{const last=c.hops.filter(h=>h.S>=-20).pop();t.push(`${ha}° で出すと、1 ホップは約 ${Math.round(c.g.km/100)*100} km。${last?`${hb}・${hp>=1000?'1kW':hp+'W'} では、${last.n} ホップ・約 ${(Math.round(last.km/100)*100).toLocaleString()} km${last.km>=19000?'（地球のほぼ裏側）':''}まで FT8 で届く強さです（この角度で跳ね返る上限は ${c.mufA.toFixed(1)}MHz）。`:'1 ホップ目から、FT8 でも届く強さに足りません。'}`)}
+ if(!c.closed)t.push(c.skip>60?`<b>スキップゾーン</b>：${hb} は約 ${Math.round(c.skip/10)*10} km より近くへは、どの角度でも跳ね返りません。近い国内が聞こえなくなるのはこのためです。`:`${hb} は${ht=='now'?'いま':'この時刻'}真上でも跳ね返るので、スキップゾーンはなく、国内にも届きます（低い角度は遠くへ、高い角度は近くへ）。`);
+ if(c.day>.05&&c.f<12)t.push(`日本側は昼なので、D 層が ${hb} を 1 ホップあたり約 ${Math.round(c.Ah)}dB 吸収しています（目安）。`);
+ $('rhX').innerHTML=t.join('<br>')}
+root.addEventListener('click',e=>{const b=e.target.closest('#rdH button');if(!b)return;if(b.dataset.hb)hb=b.dataset.hb;if(b.dataset.ha)ha=+b.dataset.ha;if(b.dataset.hp)hp=+b.dataset.hp;hopDraw()});
 // 段階（1 静か ～ 5 激しい）
 const L={sp:v=>v<400?1:v<500?2:v<600?3:v<800?4:5,bz:v=>v>=2?1:v>-2?2:v>-5?3:v>-10?4:5,kp:v=>v<2?1:v<3?2:v<4?3:v<5?4:5,xr:v=>v<1e-6?1:v<1e-5?2:v<1e-4?4:5,au:v=>v<10?1:v<30?2:v<50?3:v<70?4:5};
 const mode=()=>{try{if(window.RD_MODE)return window.RD_MODE}catch(e){}try{if(typeof MODE!=='undefined')return MODE}catch(e){}return'FT8'};
@@ -257,4 +322,4 @@ function loop(t){raf=0;if(!seen||document.hidden)return;if(t-(loop.t||0)>33){loo
 const kick=()=>{if(!raf&&seen&&!document.hidden)raf=requestAnimationFrame(loop)};
 new IntersectionObserver(e=>{seen=e[0].isIntersecting;kick()}).observe(C);document.addEventListener('visibilitychange',kick);new ResizeObserver(()=>{if(!run)frame(1500);kick()}).observe(C);
 const rl=document.getElementById('reload');if(rl)rl.addEventListener('click',load);
-text();graph();nightWin();kick();load();mufLoad();setInterval(mufLoad,6e5);setInterval(load,6e5);setInterval(()=>{text();nightWin();if(!run)frame(1500)},6e4)})();
+text();graph();nightWin();hopDraw();kick();load();mufLoad();setInterval(mufLoad,6e5);setInterval(load,6e5);setInterval(()=>{text();nightWin();if(!run)frame(1500)},6e4)})();
