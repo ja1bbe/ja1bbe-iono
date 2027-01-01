@@ -176,27 +176,30 @@ function frame(t){const dpr=Math.min(2,devicePixelRatio||1),W=Math.round(C.clien
  const sx=70,sy=165,fl=xr!=null&&xr>=1e-5;const gr=g.createRadialGradient(sx,sy,10,sx,sy,fl?120:90);gr.addColorStop(0,'#fff6c8');gr.addColorStop(.25,'#ffb23f');gr.addColorStop(.6,'#ff6a1a55');gr.addColorStop(1,'#ff6a1a00');g.fillStyle=gr;g.beginPath();g.arc(sx,sy,fl?120:90,0,7);g.fill();
  g.fillStyle='#ffcf5a';g.beginPath();g.arc(sx,sy,44,0,7);g.fill();
  if(fl){g.strokeStyle='#ffffffaa';g.lineWidth=3;const r=(t/8%200)+50;g.globalAlpha=Math.max(0,1-r/250);g.beginPath();g.arc(sx,sy,r,0,7);g.stroke();g.globalAlpha=1}
- // 地球
- const ex=640,ey=165;
+ // 地球（その日その時刻の向き。太陽を左に置き、夕方の側から見た姿）
+ const ex=640,ey=170,R=62,GB=globe();
  // 磁気圏（太陽風の強さで押しつぶす）
  const pr=Math.max(.65,Math.min(1.1,Math.pow(400*400*4/(sp*sp*Math.max(.5,den)),1/6)));const mc=bz<=-5?'#f08a4b':bz<0?'#e9c46a':'#5fd3f3';
- g.strokeStyle=mc;g.lineWidth=1.6;for(let i=1;i<=4;i++){g.globalAlpha=.55-i*.09;g.beginPath();g.ellipse(ex+20*i,ey,(40+i*28)*pr+i*18,40+i*24,0,Math.PI*.5,Math.PI*1.5);g.stroke();g.beginPath();g.ellipse(ex+40*i,ey,(40+i*34)+i*30,40+i*24,0,-Math.PI*.5,Math.PI*.5);g.stroke()}g.globalAlpha=1;
+ g.strokeStyle=mc;g.lineWidth=1.6;for(let i=1;i<=4;i++){g.globalAlpha=.55-i*.09;g.beginPath();g.ellipse(ex+20*i,ey,(R+6+i*26)*pr+i*14,R+6+i*22,0,Math.PI*.5,Math.PI*1.5);g.stroke();g.beginPath();g.ellipse(ex+40*i,ey,(R+6+i*32)+i*26,R+6+i*22,0,-Math.PI*.5,Math.PI*.5);g.stroke()}g.globalAlpha=1;
  // 太陽風の粒
  const want=Math.round(20+Math.min(80,den*6));while(P.length<want)P.push({x:130+Math.random()*850,y:60+Math.random()*210,v:.6+Math.random()*.6});if(P.length>want)P.length=want;
  const vx=sp/400*2.2;g.fillStyle=bz<=-5?'#ffb46b':'#cfe8ff';
- for(const p of P){if(run)p.x+=vx*p.v;const bow=ex-(40+28)*pr-40;if(p.x>bow){const dy=p.y-ey;if(Math.abs(dy)<110*pr&&bz>-5){p.y+=Math.sign(dy||1)*2.2}else if(bz<=-5&&Math.abs(dy)<80&&p.x>ex-40){p.x=130+Math.random()*40;p.y=60+Math.random()*210}if(p.x>990){p.x=130+Math.random()*40;p.y=60+Math.random()*210}}
+ for(const p of P){if(run)p.x+=vx*p.v;const bow=ex-(R+32)*pr-40;if(p.x>bow){const dy=p.y-ey;if(Math.abs(dy)<(R+70)*pr&&bz>-5){p.y+=Math.sign(dy||1)*2.2}else if(bz<=-5&&Math.abs(dy)<R+40&&p.x>ex-R){p.x=130+Math.random()*40;p.y=60+Math.random()*210}if(p.x>990){p.x=130+Math.random()*40;p.y=60+Math.random()*210}}
   g.globalAlpha=.85;g.fillRect(p.x,p.y-1.2,3.4,2.6);g.globalAlpha=.3;g.fillRect(p.x-vx*5,p.y-.6,vx*5,1.4)}g.globalAlpha=1;
- // 南向きなら、粒が極へ流れ込む
- if(bz<0){const n=bz<=-5?14:5;g.strokeStyle='#ffb46b';g.lineWidth=1.4;for(let i=0;i<n;i++){const ph=((t/1200+i/n)%1);g.globalAlpha=(1-ph)*.8;const yy=ey-60-ph*0,ang=-Math.PI/2-.5+ph*.4;g.beginPath();g.arc(ex,ey,70-ph*30,ang,ang+.25);g.stroke();g.beginPath();g.arc(ex,ey,70-ph*30,-ang-.25,-ang);g.stroke()}g.globalAlpha=1}
- // 電離層とオーロラ帯
- g.strokeStyle='#7fd3c655';g.lineWidth=6;g.beginPath();g.arc(ex,ey,40,0,7);g.stroke();
- const ao=au!=null?Math.min(1,au/60):Math.min(1,k/7),aw=.35+ao*.55;g.strokeStyle=`rgba(80,255,150,${.35+ao*.55})`;g.lineWidth=5+ao*6;g.shadowColor='#50ff96';g.shadowBlur=10+ao*14;
- g.beginPath();g.arc(ex,ey,42,-Math.PI/2-aw,-Math.PI/2+aw);g.stroke();g.beginPath();g.arc(ex,ey,42,Math.PI/2-aw,Math.PI/2+aw);g.stroke();g.shadowBlur=0;
- const eg=g.createRadialGradient(ex-10,ey-10,4,ex,ey,34);eg.addColorStop(0,'#5fb0ff');eg.addColorStop(1,'#123a73');g.fillStyle=eg;g.beginPath();g.arc(ex,ey,34,0,7);g.fill();
+ // 南向きなら、粒が極へ流れ込む（極の向きに合わせる）
+ if(bz<0&&GB){const n=bz<=-5?14:5;g.strokeStyle='#ffb46b';g.lineWidth=1.4;const pa=Math.atan2(-GB.np[1],GB.np[0]);for(let i=0;i<n;i++){const ph=((t/1200+i/n)%1);g.globalAlpha=(1-ph)*.8;for(const s0 of[0,Math.PI]){const c=pa+s0;g.beginPath();g.arc(ex,ey,R+34-ph*26,c-.45+ph*.2,c-.2+ph*.2);g.stroke();g.beginPath();g.arc(ex,ey,R+34-ph*26,c+.2-ph*.2,c+.45-ph*.2);g.stroke()}}g.globalAlpha=1}
+ // 地球の本体（昼夜・陸・いまのオーロラ）
+ g.save();g.shadowColor='#5fb0ff';g.shadowBlur=14;g.fillStyle='#0a1a33';g.beginPath();g.arc(ex,ey,R,0,7);g.fill();g.restore();
+ if(GB)g.drawImage(GB.c,ex-R,ey-R,2*R,2*R);
+ // 地軸
+ let jx=ex+18,jy=ey-12,jb=false;
+ if(GB){const[nx,ny]=GB.np,L1=R*1.42;g.strokeStyle='#ffffffcc';g.lineWidth=1.6;g.setLineDash([5,4]);g.beginPath();g.moveTo(ex-nx*L1,ey+ny*L1);g.lineTo(ex+nx*L1,ey-ny*L1);g.stroke();g.setLineDash([]);
+  g.fillStyle='#fff';g.font='700 12px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';g.textAlign='center';g.fillText('N',ex+nx*(L1+9),ey-ny*(L1+9)+4);g.fillText('S',ex-nx*(L1+9),ey+ny*(L1+9)+4);
+  jx=ex+R*GB.jp[0];jy=ey-R*GB.jp[1];jb=GB.jp[2]<0}
  // 短波の経路（日本から2本）
- const hp=hiPath(),hc=col(hp?hp[0]:2),lc=col(k>=4.5?3:1),jx=ex+18,jy=ey-12;
+ const hp=hiPath(),hc=col(hp?hp[0]:2),lc=col(k>=4.5?3:1);
  const arc=(x2,y2,cy,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(jx,jy);g.quadraticCurveTo((jx+x2)/2,cy,x2,y2);g.stroke();const ph=(t/1600)%1;const bx=(1-ph)*(1-ph)*jx+2*(1-ph)*ph*(jx+x2)/2+ph*ph*x2,by=(1-ph)*(1-ph)*jy+2*(1-ph)*ph*cy+ph*ph*y2;g.fillStyle='#fff';g.beginPath();g.arc(bx,by,3,0,7);g.fill()};
- arc(930,86,0,hc,hp&&hp[0]>=4?2:3.5);arc(930,262,250,lc,3.5);g.fillStyle='#ff3b3b';g.beginPath();g.arc(jx,jy,4,0,7);g.fill();
+ arc(930,86,0,hc,hp&&hp[0]>=4?2:3.5);arc(930,262,250,lc,3.5);if(jb){g.strokeStyle='#ff3b3b';g.lineWidth=2;g.beginPath();g.arc(jx,jy,4,0,7);g.stroke()}else{g.fillStyle='#ff3b3b';g.beginPath();g.arc(jx,jy,4,0,7);g.fill()}
  // 文字
  g.font='700 15px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';g.textAlign='center';g.fillStyle='#ffe7a8';g.fillText('太陽',sx,sy+70);
  g.font='600 12.5px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';g.fillStyle='#dfe6ea';
@@ -205,9 +208,27 @@ function frame(t){const dpr=Math.min(2,devicePixelRatio||1),W=Math.round(C.clien
  g.font='600 12.5px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';g.fillStyle='#dfe6ea';g.fillText(`秒速 ${V.sp!=null?Math.round(V.sp):'―'} km・密度 ${V.den!=null?V.den.toFixed(1):'―'}`,330,58);
  g.fillStyle=mc;g.fillText(`Bz ${V.bz!=null?(V.bz>0?'+':'')+V.bz.toFixed(1):'―'} nT（${bz<=-5?'南向き：扉が開く':bz<0?'やや南向き':'北向き：扉は閉じる'}）`,330,300);
  g.font='700 15px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';g.fillStyle='#ececec';g.fillText('地球の磁気圏',ex-70,40);g.font='600 12.5px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';g.fillStyle=col(V.kp==null?2:L.kp(k));g.fillText(`Kp ${V.kp!=null?k.toFixed(1):'―'}`,ex-70,58);
- g.fillStyle='#7dffb0';g.fillText(`オーロラ帯 ${au!=null?Math.round(au)+'％':'―'}`,ex,ey+62);
+ g.fillStyle='#7dffb0';g.fillText(`いまのオーロラ（最大 ${au!=null?Math.round(au)+'％':'―'}）`,ex-180,106);if(GB){g.fillStyle='#dfe6ea';g.font='600 11.5px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';g.fillText(GB.tx.replace('（','\n（').split('\n')[0],ex-180,123);g.fillText(GB.tx.split('（')[1]?'（'+GB.tx.split('（')[1]:'',ex-180,138);if(jb){g.fillStyle='#ff9a9a';g.fillText('日本は裏側（朝の側）',ex-180,154)}}
  g.textAlign='right';g.font='700 13px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';g.fillStyle=hc;g.fillText(`高緯度の経路：${hp?hp[1]:'―'}`,990,26);g.fillStyle=lc;g.fillText(`低い緯度の経路：${k>=4.5?'上のバンドで少し弱まる':'影響小'}`,990,292);
- g.textAlign='left';g.font='11px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';g.fillStyle='#8a94a0';g.fillText('図は模式図です（大きさ・距離は実際とは違います）。粒の速さと数は太陽風の速度と密度、色は Bz の向きで変わります。',12,322)}
+ g.textAlign='left';g.font='11px "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';g.fillStyle='#8a94a0';g.fillText('模式図です（大きさ・距離は実際とは違います）。地球はいまの日時の向きで、太陽を左に、夕方の側から見た姿です。オーロラは NOAA OVATION。',12,322)}
+
+// ---- いまの地球（昼夜・陸・オーロラ・地軸）。1分ごとに描き直す
+let LM=null,GBc=null,GBt=0,GBa=null;
+fetch('land.json').then(r=>r.json()).then(x=>{const c=document.createElement('canvas');c.width=360;c.height=180;const q=c.getContext('2d');q.fillStyle='#fff';for(const r of x.rings){q.beginPath();r.forEach(([lo,la],k)=>{const X=lo+180,Y=90-la;k?q.lineTo(X,Y):q.moveTo(X,Y)});q.fill()}LM=q.getImageData(0,0,360,180).data;GBt=0}).catch(()=>{});
+const aurGrid=()=>{try{if(typeof AUR!=='undefined'&&AUR){if(AUR.grid)return AUR.grid;if(AUR.length===360*181)return AUR}}catch(e){}return null};
+function globe(){const ag=aurGrid(),now=Date.now();if(GBc&&now-GBt<6e4&&ag===GBa)return GBc;GBt=now;GBa=ag;
+ const d=new Date(now),n=(now-Date.UTC(d.getUTCFullYear(),0,0))/864e5,gg=2*Math.PI*(n-81)/365,h=d.getUTCHours()+d.getUTCMinutes()/60,eq=9.87*Math.sin(2*gg)-7.53*Math.cos(gg)-1.5*Math.sin(gg),dec=23.44*Math.sin(gg),r=Math.PI/180;
+ const V3=(la,lo)=>[Math.cos(la*r)*Math.cos(lo*r),Math.cos(la*r)*Math.sin(lo*r),Math.sin(la*r)],dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nz=a=>{const m=Math.hypot(...a);return a.map(x=>x/m)};
+ const S=V3(dec,(12-h-eq/60)*15),NP=[0,0,1],RT=S.map(x=>-x),UP=nz(NP.map((x,i)=>x-dt(NP,S)*S[i])),OB=cr(RT,UP),J=V3(35.7,139.7);
+ const N=150,c=document.createElement('canvas');c.width=N;c.height=N;const q=c.getContext('2d'),I=q.createImageData(N,N),D=I.data;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=(x+.5)/N*2-1,Y=1-(y+.5)/N*2,rr=X*X+Y*Y;if(rr>1)continue;const Z=Math.sqrt(1-rr),Pt=[0,1,2].map(i=>X*RT[i]+Y*UP[i]+Z*OB[i]),la=Math.asin(Math.max(-1,Math.min(1,Pt[2])))/r,lo=Math.atan2(Pt[1],Pt[0])/r;
+  const li=LM?LM[((Math.min(179,Math.floor(90-la)))*360+((Math.floor(lo+180)%360+360)%360))*4]>128:false,sd=dt(Pt,S),day=Math.max(0,Math.min(1,(sd+.08)/.16)),lit=.18+.82*day,limb=.75+.25*Z;
+  let R0=li?62:22,G0=li?104:70,B0=li?70:140;R0*=lit*limb;G0*=lit*limb;B0*=lit*limb;
+  if(ag){const A=ag[((Math.round(lo)%360+360)%360)*181+Math.round(la)+90]||0;if(A>=3){const w=Math.min(1,A/35)*(day>.5?.55:.95);R0=R0*(1-w)+70*w;G0=G0*(1-w)+255*w;B0=B0*(1-w)+150*w}}
+  const k=(y*N+x)*4;D[k]=R0;D[k+1]=G0;D[k+2]=B0;D[k+3]=255}
+ q.putImageData(I,0,0);
+ const np=[dt(NP,RT),dt(NP,UP)],jp=[dt(J,RT),dt(J,UP),dt(J,OB)],tl=Math.abs(dec).toFixed(1),mo=new Date(now+9*36e5).getUTCMonth()+1,sn=[12,1,2].includes(mo)?'冬':[6,7,8].includes(mo)?'夏':[3,4,5].includes(mo)?'春':'秋';
+ GBc={c,np,jp,tx:`地軸：北極が太陽の${dec<0?'反対側':'側'}へ ${tl}° 傾いている（北半球は${sn}）`};return GBc}
 function loop(t){raf=0;if(!seen||document.hidden)return;if(t-(loop.t||0)>33){loop.t=t;frame(t)}if(run)raf=requestAnimationFrame(loop)}
 const kick=()=>{if(!raf&&seen&&!document.hidden)raf=requestAnimationFrame(loop)};
 new IntersectionObserver(e=>{seen=e[0].isIntersecting;kick()}).observe(C);document.addEventListener('visibilitychange',kick);new ResizeObserver(()=>{if(!run)frame(1500);kick()}).observe(C);

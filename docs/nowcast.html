@@ -586,6 +586,7 @@ function render(v){
   if(v.sfi!=null)c.push(card('SFI',v.sfi.toFixed(0),'sfu',lvSfi(v.sfi),'高いほどハイバンド向き'));
   $('cards').innerHTML=c.join('')||'<p style="color:var(--muted)">値を取得できていません。</p>';
   SW_NOW={bz30:v.bz30??v.bz,sp:v.speed30??v.speed,kp:v.kp,south:gSouthMin((v.series&&v.series.bz)||[])};stormNoteSet();
+  window.SW_NOW=SW_NOW;
   verdict(v);bandGuide(v);kpChart(v.kpHist||[]);kpfChart(v.kpf||[]);bzChart((v.series&&v.series.bz)||[]);
   const at=v.rtswAt||(v.kpHist&&v.kpHist.length&&v.kpHist[v.kpHist.length-1][0]);
   $('upd').textContent=(v.demo?'サンプルデータ表示中':'最終データ時刻 ')+(at&&!v.demo?fmtUTC(at)+'（日本時間 '+fmtJST(at)+'）':'');
@@ -1798,7 +1799,7 @@ const MODE_NOTE={
   FT8:'FT8：PSK Reporter の受信報告をもとにした表示です（このページの標準）。',
   CW:'CW：Reverse Beacon Network（CW を自動で聞き取る世界の受信局）の記録と、DXクラスターの日本の局のスポットで示します。2026年12月28日から集め始めたので、過去の記録による見通しは、データがたまってから加えます。下の地図や「直近3時間に開いていたエンティティ」は FT8 の実測のままです。届く強さの見込みは CW の目安で計算します。',
   SSB:'SSB：SSB は機械が自動で聞き取って報告するしくみがないため、DXクラスターの日本の局のスポットと、届く強さの見込み（SSB の目安）で示します。下の地図や「直近3時間に開いていたエンティティ」は FT8 の実測のままです。'};
-function setMode(m){m=['FT8','CW','SSB'].includes(m)?m:'FT8';MODE=m;
+function setMode(m){m=['FT8','CW','SSB'].includes(m)?m:'FT8';MODE=m;window.RD_MODE=m;
   try{localStorage.setItem('pc.mode',m)}catch(e){}
   document.querySelectorAll('#modebar button').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});
   const n=$('modeNote');if(n)n.textContent=MODE_NOTE[m];
@@ -1908,7 +1909,7 @@ async function load(){
       if(k==='wind'){const o=parseRtsw(d,{speed:'proton_speed',density:'proton_density'});if(o)Object.assign(v,{speed:o.speed,speed30:o.speed30,density:o.density,density30:o.density30})}
       if(k==='scales')Object.assign(v,parseScales(d));
       if(k==='sfi'){v.sfi=parseSfi(d);SFI_NOW=v.sfi}
-      if(k==='aur'){AUR=parseAur(d);v.aurMax=AUR.nmax}
+      if(k==='aur'){AUR=parseAur(d);window.AUR=AUR;v.aurMax=AUR.nmax}
       if(k==='kpf')v.kpf=parseKpf(d);
     }catch(e){errs.push(e)}}
   if(errs.length===Object.keys(URLS).length){
